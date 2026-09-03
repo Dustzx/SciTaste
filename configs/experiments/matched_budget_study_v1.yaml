@@ -1,5 +1,6 @@
 study_id: scitaste-matched-budget-v1
 version: "1.0"
+scope: formal
 description: Preregistered four-category system study; execution remains pending until frozen search assets, external competitors, and expert panel operations are available.
 base_model: qwen3.8-max
 base_model_revision: bailian-model-snapshot-required-at-execution
