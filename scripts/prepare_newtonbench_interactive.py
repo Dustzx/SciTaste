@@ -139,6 +139,7 @@ def prepare(args: argparse.Namespace) -> InteractiveTasteExecutionProtocol:
         benchmark_id="newtonbench",
         task_id=task.task_id,
         task_sha256=toolbox.task_sha256,
+        environment_sha256=toolbox.environment_sha256,
         toolbox_sha256=toolbox.fingerprint,
         target_domain=args.target_domain,
         target_venue=args.target_venue,
