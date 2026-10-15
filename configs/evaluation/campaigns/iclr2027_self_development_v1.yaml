@@ -1,0 +1,761 @@
+schema_version: "1.2"
+dossier_id: iclr2027-scitaste-self-development-v1
+project_id: scitaste-self-development
+paper_title: "SciTaste: Improving Autonomous Research through Scientific Taste"
+target_venue: ICLR 2027
+central_question: >-
+  Under matched information and resource budgets, does explicit,
+  precedent-informed scientific Taste improve autonomous research decisions and
+  evidence-valid idea-to-paper trajectories?
+claim_boundary: >-
+  The title-level claim requires a complete positive held-out native Taste
+  intervention with content-grounded--prestige-only reference selection,
+  abstracted-Taste--raw-RAG, matched--mismatched-Taste,
+  decision-grounded--lexical selection, and Full--Base confirmation, plus
+  complete separately interpreted component-only diagnostics. The current
+  prepilots do not contain that complete design.
+  Best-native external comparisons are model-confounded ecological evidence;
+  engineering, pilot, model-review, and self-iteration outputs establish neither.
+artifacts:
+  - artifact_id: iclr-evaluation-contract
+    path: docs/ICLR_2027_EVALUATION_PLAN.md
+    sha256: 0f7bc5df26dfa7071a143b2cf68b3741e6921c27b48fe34adf35444e9e5539e9
+  - artifact_id: iclr-core-experiment-strategy
+    path: docs/ICLR_2027_EXPERIMENT_STRATEGY_V1.md
+    sha256: 97c9c42b567878a7ec5eff4514891bcc2374b1f959cb07770a811f26d55d0746
+  - artifact_id: clustered-power-analysis
+    path: docs/CLUSTERED_POWER_ANALYSIS.md
+    sha256: d452119a33a9a26726f0d32eeff9853853437a137cf816274f7fedac4281764a
+  - artifact_id: iclr-evidence-program
+    path: configs/evaluation/programs/iclr2027_scitaste_evidence_program_v1.yaml
+    sha256: 4aa7aadb5c07a3d65805bccfae7527939dda168bd370002e7fcdcb1df58cd71d
+  - artifact_id: dual-estimand-addendum
+    path: docs/ICLR_2027_EVALUATION_ADDENDUM_V2.md
+    sha256: b0e65c77620983a6e529c9d2b32e53faf0bdbf3d0b9431d9a5188d67f0b48760
+  - artifact_id: dossier-guide
+    path: docs/EXPERIMENT_DECISION_DOSSIER.md
+    sha256: 703c52389d5a818e6b1a8f3ace2414f6b8e4f134748b9a7011a2abec88eac484
+  - artifact_id: experiment-decision-brief
+    path: docs/research/SCITASTE_EXPERIMENT_DECISION_BRIEF_V1.md
+    sha256: ed57093e0f6047b093e45a2ffebef92205ab439aa4e3382ec25ddb3e71d4d8d5
+  - artifact_id: scientific-reference-quality
+    path: docs/SCIENTIFIC_REFERENCE_QUALITY.md
+    sha256: 1b6d01a3e76ad79ee3a0773379ea683cdf73274fcba025f3c033c608e5df1a54
+  - artifact_id: scientific-reference-mining
+    path: docs/SCIENTIFIC_REFERENCE_MINING.md
+    sha256: a35c26b4fd8f265f4ce1ff4ff6deef18ba0acfd759296253c7dfc9cfbf1886d4
+  - artifact_id: reference-search-config
+    path: configs/taste/reference_search_openalex_crossref_v1.yaml
+    sha256: 0029f9f30c0f78e19724be4cbab541c103c3ab7dfd030ecc4d868da1978f1b9d
+  - artifact_id: self-reference-mining-need
+    path: configs/taste/scitaste_self_reference_need_v1.yaml
+    sha256: 8e0f9fd48dcd007df764b845cb482bea2290aa064d43286deaa330fee70a69f3
+  - artifact_id: reference-mining-profiles
+    path: configs/model_nodes/runtime_profiles.reference_mining_v2.yaml
+    sha256: 99ea209d1bacb898e4cfa6a8587820c54f30c52cb48b15f9afac78fc443cc9bd
+  - artifact_id: reference-quality-profiles
+    path: configs/model_nodes/runtime_profiles.reference_quality_v3.yaml
+    sha256: 29ab946e34d423319913aaeea70deb5af5077eca73b324cacd1ee71ce60152cb
+  - artifact_id: reference-quality-pipeline
+    path: configs/evaluation/admission/aaar_post_acquisition_pipeline_v4.yaml
+    sha256: 909e95aaf78af71e04ab9edd70b3e76702e6667309563e79a7ab7c98c24677e7
+  - artifact_id: standing-local-read-policy
+    path: configs/evaluation/acquisition/standing_owner_local_read_policy_v1.yaml
+    sha256: 0f1fdbe7393a128d9b4af455ec23a0cc3831df32993e0eac01cc9ebda4041cf5
+  - artifact_id: aaar-rights-pilot-scope
+    path: docs/research/data/aaar_experiment_design_rights_pilot_scope_v1.yaml
+    sha256: e7234c2475d3a73b70ef85d30ef3613b026eb373f5f65ef8cb375a6ee27c11ec
+  - artifact_id: aaar-rights-pilot-request
+    path: configs/evaluation/acquisition/aaar_experiment_design_rights_pilot_v1.yaml
+    sha256: ce9905d441ee85c5da086b90f96c0ce2127b04da0e393831d3908104e0ab5741
+  - artifact_id: aaar-rights-pilot-acquisition
+    path: docs/research/data/aaar_experiment_design_rights_pilot_acquisition_v1.yaml
+    sha256: 83c4dff3bacf1c3280d075ff2b0c67c138bb97f218847e219e4c03018e40128a
+  - artifact_id: aaar-quality-projection
+    path: docs/research/data/aaar_experiment_design_quality_projection_v1.yaml
+    sha256: c541566d8cc2a218ef1cf41f692e64a504ea1bfbfc3ab35f8ad523c5350a85c7
+  - artifact_id: aaar-quality-local-calibration
+    path: docs/research/data/aaar_reference_quality_local_calibration_v2.yaml
+    sha256: ea8fbcddfb648b4e92f6d4300994bc1f9e6256286adf38b0b49755736c264551
+  - artifact_id: f1000-multidomain-pilot-result
+    path: docs/research/data/f1000_multidomain_taste_pilot_result_v1.yaml
+    sha256: a7578e65243324d5d0b6ace69ec715a8be73598e61583e7342839bb8e136e06e
+  - artifact_id: f1000-source-review-policy
+    path: configs/evaluation/human_review/f1000_multidomain_taste_source_review_v1.yaml
+    sha256: 84f647b407f13ba17dda1717b2e0dfcffa2b6532e0a9274a639f8781f5dd4b49
+  - artifact_id: f1000-source-review-campaign
+    path: docs/research/data/f1000_multidomain_taste_source_review_campaign_v1.yaml
+    sha256: 7cf0059b0490f9907a5f68cf9f997601b0cea4737109f0e47e6c7346f57dfe1e
+  - artifact_id: mechanism-source-screen
+    path: docs/research/data/scitastebench_v2_source_candidates_v1.yaml
+    sha256: 75ce17f2936ca3f716afde796fffd247b6ebfe487d59ca5b90308d5c57f55cdb
+  - artifact_id: mechanism-governance
+    path: docs/research/protocols/SCITASTEBENCH_V2_CURATION_GOVERNANCE_V1.md
+    sha256: 000b426c473163b1791fd8364ce40f6df50e0d3db5b53b17ae7eeeebd39cdddc
+  - artifact_id: dual-estimand-governance
+    path: docs/research/protocols/ICLR27_DUAL_ESTIMAND_PREPILOT_GOVERNANCE_V1.md
+    sha256: c1cdf9fff130043bbf77c1279cdb2bb6a1645f78ae6913d4ee86234733a26812
+  - artifact_id: resource-corpus-v8
+    path: docs/research/data/autoresearch_evaluation_resources_v8.yaml
+    sha256: fe125229fa0477b1828b26854dc36f2d68ee23496426021150a3eb22553ca6c6
+  - artifact_id: native-taste-causal-proposal
+    path: configs/evaluation/prelaunch/qwen3vl2b_native_taste_causal_prepilot_v11.yaml
+    sha256: cc92d2a699174a752b56e470be7f758e91afdf9036522207399c265d84f5125c
+  - artifact_id: native-condition-path-preflight
+    path: configs/evaluation/preflight/qwen3vl2b_native_condition_path_v4.yaml
+    sha256: 36d2d6254ed92be68625ad971091780b591ee1415264c19990c2c8b227009025
+  - artifact_id: native-condition-implementation-attestation
+    path: docs/research/data/native_condition_implementation_attestation_v1.yaml
+    sha256: 6e516f82d0b1819c5c75931b370c6069b57f5dceef28fd041a1e9acadec3167e
+  - artifact_id: taste-corpus-curation-guide
+    path: docs/TASTE_CORPUS_CURATION.md
+    sha256: d091ece13eaa71e80bd9b9a51ba7babba2f4166b169c8033e18804a3632e373a
+  - artifact_id: grounded-taste-distillation
+    path: docs/GROUNDED_TASTE_DISTILLATION.md
+    sha256: e95c0160c4821fabf0759421ae5f4a46ed17e9644c589f6eeb3a3dc91a6de49d
+  - artifact_id: decision-grounded-taste-selection
+    path: docs/TASTE_DELIBERATIVE_SELECTION.md
+    sha256: 8596879c8addadbe9bbb9788907e86ff6212c61aa57c63d80d0c1acf9bdb19fb
+  - artifact_id: taste-deliberation-profiles
+    path: configs/model_nodes/runtime_profiles.taste_deliberation_v2.yaml
+    sha256: 39f477f165026c09d3187e0deae01f4b3e79dcacc9168fec89b3649393f347a8
+  - artifact_id: grounded-taste-abstraction-profiles
+    path: configs/model_nodes/runtime_profiles.grounded_taste_abstraction_v2.yaml
+    sha256: cb11d5dcaf24d209c3f3cdf552abc475701e5a97079ae659917e8b3a1951ce8b
+  - artifact_id: current-compute-catalog
+    path: configs/resources/compute_catalog_v8.yaml
+    sha256: d4aa55427196e182f3a1c4c1fe1df0213abf80f263cfe320dcceffec49a386b9
+  - artifact_id: current-project-resource-binding
+    path: configs/resources/projects/scitaste_self_development_v8.yaml
+    sha256: d5f95baf65996f20090227f7610fc01abd65c531ab64a173aa6d8d76574e08cd
+  - artifact_id: current-api-identity-protocol
+    path: configs/evaluation/model_identity/iclr2027_api_identity_v3.yaml
+    sha256: 237f79c76b873a32b2c2b06f510aef5179e16bdace9b9de2af4ad56257db9fac
+  - artifact_id: current-review-followup-activation
+    path: configs/evaluation/activation/iclr2027_review_followup_v5.yaml
+    sha256: c2b838c35ed05440c6175954be516652498172a8551df6cec682ad8cdb5b607e
+  - artifact_id: external-best-native-proposal
+    path: configs/evaluation/prelaunch/external_best_native_prepilot_v7.yaml
+    sha256: 22d0043d22caabbd132702ac893eb352b234b8de80105545efc8b983f6ab60dd
+  - artifact_id: agent-laboratory-contract
+    path: configs/evaluation/adapters/agent_laboratory_best_native_contract_v1.yaml
+    sha256: 13f3e4a968b1cb8fd7bafd0e95cde34d7405c80277f1c5f803aff76518eabaff
+  - artifact_id: tiny-scientist-contract
+    path: configs/evaluation/adapters/tiny_scientist_best_native_contract_v1.yaml
+    sha256: 6a8ded504b3f6adfaf1730d69c435558e14de39fdecfe34d8cf9b52c7dc3fcde
+  - artifact_id: mlrc-first-assets
+    path: configs/evaluation/acquisition/mlrc_first_preflight_assets_v1.yaml
+    sha256: 6f66d4e4e9f197a629d8e4be6a62efe293f1868a63d04ec4cc0518dd14c12c8a
+  - artifact_id: mlrc-first-acquisition
+    path: docs/research/data/mlrc_first_preflight_acquisition_v1.yaml
+    sha256: 9e761677a981a6e81cc102c6042b235d6ec46f68bf58bd875a1093d4043d9e5e
+  - artifact_id: mlrc-archive-qualification
+    path: docs/research/data/mlrc_archive_qualification_v1.yaml
+    sha256: 980e72fd1759e652dc04f4dddda2f7ce29baabba5dfb69e96827d1d71fab92d0
+  - artifact_id: mlrc-license-policy
+    path: configs/evaluation/acquisition/mlrc_first_preflight_license_policy_v1.yaml
+    sha256: d88c818ceacae51ac51a5db2266a10a8224a973dcb7cd596094ed1c09a93a27d
+  - artifact_id: gpu-host-inventory
+    path: docs/research/data/gpu_host_3090_2_inventory_v1.yaml
+    sha256: 2727e3f040a980fc22303f31070825989877a94b257521e2c1108d44d655b541
+  - artifact_id: paper-review-loop
+    path: docs/PAPER_REVIEW_LOOP.md
+    sha256: 7ce5e0bd9acd44ddfde1948e9df5665c4f7239f703023446981596e0ae38d3bb
+tracks:
+  - track_id: scientific-taste-decisions
+    role: scientific_taste_mechanism
+    state: design_only
+    scientific_question: >-
+      From a fixed broad pool, does content-grounded quality admission improve
+      decisions over prestige-only selection; under fixed admitted sources and
+      context budgets, does reviewed Taste abstraction improve decisions beyond same-source raw RAG,
+      is domain match rather than generic context causal, and can SciTaste select
+      applicable source-disjoint precedents without oracle relation labels?
+    primary_endpoint: >-
+      Condition-blinded independent-expert preference on decision quality and
+      claim calibration for registered H0, H1, H2a, and H2b contrasts. Agreement with
+      pre-collected action labels is diagnostic only.
+    comparison_design: >-
+      Resource-independent SciTasteBench v3 design: content-grounded versus
+      prestige-only reference selection from one pool, then Base plus same-source raw
+      RAG, same-source abstracted Taste, and source-disjoint mismatched Taste;
+      a separate paired same-pool selector contrast compares decision-grounded
+      deliberation with lexical retrieval. Full SciTaste is optional supporting
+      evidence; legacy component cells are not required by H1 or H2a.
+    model:
+      kind: unselected
+      usage_scope: >-
+        One capable model identity will be frozen across all conditions only
+        after a task-excluded conformance pilot; inventory cannot select it.
+    data:
+      dataset_id: scitastebench-v3
+      role: >-
+        At least 120 natural, source-group-disjoint research decisions across
+        at least three domains and all six SciTaste decision families. The
+        rights-filtered sixteen-record AAAR experiment-design pilot has bounded
+        prestige-blind quality projections and a two-record local calibration
+        plan. A separate F1000 pilot contributes 77 review-response-revision
+        candidates from 39 ecology/public-health source groups and has an
+        executable outcome-blind 2+1 human-review campaign. Neither population
+        has completed independent admission, grounded abstraction, or held-out
+        benchmark allocation.
+      item_ids:
+        - aaar-1.0
+        - aries
+        - openreview-public-comments
+        - f1000review-ecology
+        - f1000review-public-health
+      population_floor: 120
+      exact_bytes_available: false
+      held_out_verified: false
+      acquisition_approved: false
+    matrix:
+      system_ids:
+        - quality-grounded-reference-admission
+        - prestige-only-reference-selection
+        - native-base
+        - raw-source-rag
+        - matched-abstracted-taste
+        - mismatched-taste
+      task_ids: []
+      seeds: []
+      repetitions: 1
+      order_arms: 2
+      planned_cells: null
+      planned_model_calls: null
+    budget:
+      api_requests: null
+      total_tokens: null
+      api_cost_usd: null
+      allocated_gpu_hours: null
+      output_storage_bytes: 107374182400
+      human_hours: null
+      compute_unallocated: true
+    claim_allowed: >-
+      After a powered formal split and bound blind reviews, this track may support
+      causal H0/H1/H2 claims under one frozen capable-model setting.
+    claim_forbidden: >-
+      It cannot establish idea-to-paper improvement, frontier-model robustness,
+      or an executable-cell count before natural cases and labels are frozen.
+    evidence_artifact_ids:
+      - iclr-evaluation-contract
+      - iclr-evidence-program
+      - scientific-reference-mining
+      - reference-search-config
+      - self-reference-mining-need
+      - reference-mining-profiles
+      - scientific-reference-quality
+      - reference-quality-profiles
+      - reference-quality-pipeline
+      - aaar-rights-pilot-scope
+      - aaar-rights-pilot-request
+      - aaar-rights-pilot-acquisition
+      - standing-local-read-policy
+      - aaar-quality-projection
+      - aaar-quality-local-calibration
+      - f1000-multidomain-pilot-result
+      - f1000-source-review-policy
+      - f1000-source-review-campaign
+      - grounded-taste-distillation
+      - grounded-taste-abstraction-profiles
+      - current-compute-catalog
+      - current-project-resource-binding
+      - current-api-identity-protocol
+      - current-review-followup-activation
+      - dual-estimand-addendum
+      - experiment-decision-brief
+      - mechanism-source-screen
+      - mechanism-governance
+      - taste-corpus-curation-guide
+      - gpu-host-inventory
+    blocker_codes:
+      - natural-case-population:not-frozen
+      - f1000-source-review:not-owner-authorized-or-collected
+      - grounded-taste-abstractions:not-generated-or-reviewed
+      - quality-screen-model-traces:not-collected
+      - quality-screen-local-calibration:not-executed
+      - expert-labels:not-collected
+      - held-out-split:not-verified
+      - exact-cell-plan:not-compilable-before-curation
+      - primary-model:not-selected-before-outcomes
+      - blinded-endpoint-reviews:not-collected
+
+  - track_id: native-taste-causal-prepilot
+    role: native_taste_causal
+    state: blocked
+    scientific_question: >-
+      With executor, model, task, controller-owned candidate templates and
+      admission, tools, seed, and budgets fixed, do the complete Taste bundle and matched Taste context improve
+      objective task progress, and what mechanisms do component-only arms suggest?
+    primary_endpoint: >-
+      Equal-task paired objective progress for two confirmatory Full-versus-Base
+      and Full-versus-mismatched-Taste contrasts, with three mandatory
+      component-only diagnostics and valid failures retained at the floor.
+    comparison_design: >-
+      One matched GPU lane with six native conditions, two objective-task
+      candidates, one prepilot seed, two confirmation obligations, three
+      mechanism diagnostics, and no model confounding.
+    model:
+      kind: gpu
+      usage_scope: One identical checkpoint and execution envelope for every native condition.
+      model_id: Qwen3-VL-2B-Instruct
+      model_revision: local-tree-47f9c0e0
+      checkpoint_source_path: /local/weights/Qwen3-VL-2B-Instruct
+      checkpoint_sha256: 47f9c0e0e48a54c74fb0b2b0ffa7a182fed381d5ed49a0200872038d1c286d34
+      device_count: 8
+      device_name: NVIDIA GeForce RTX 3090
+    data:
+      dataset_id: mlrc-first-preflight
+      role: Two qualified 16-GB objective-task candidates for feasibility only.
+      item_ids: [perception-temporal-action-loc, meta-learning]
+      population_floor: null
+      exact_bytes_available: true
+      held_out_verified: false
+      acquisition_approved: true
+    matrix:
+      system_ids:
+        - full-scitaste
+        - native-base
+        - native-knowledge
+        - native-taste
+        - native-critics
+        - mismatched-taste-placebo
+      task_ids: [perception-temporal-action-loc, meta-learning]
+      seeds: [7]
+      repetitions: 1
+      order_arms: 1
+      planned_cells: 12
+      planned_model_calls: null
+    budget:
+      api_requests: null
+      total_tokens: null
+      api_cost_usd: null
+      allocated_gpu_hours: 5.0
+      output_storage_bytes: 107374182400
+      human_hours: 12.0
+    claim_allowed: >-
+      A complete prepilot may establish feasibility and treatment isolation,
+      report all confirmation and diagnostic analyses, expose failures and
+      reviewer burden, and supply variance inputs for a new powered proposal.
+    claim_forbidden: >-
+      One seed and two candidate tasks cannot establish the title, a formal
+      causal effect, broad generality, external-system superiority, or marginal
+      effects of any individual component.
+    evidence_artifact_ids:
+      - iclr-evaluation-contract
+      - dual-estimand-addendum
+      - dual-estimand-governance
+      - resource-corpus-v8
+      - native-taste-causal-proposal
+      - native-condition-path-preflight
+      - native-condition-implementation-attestation
+      - taste-corpus-curation-guide
+      - mlrc-first-assets
+      - mlrc-first-acquisition
+      - mlrc-archive-qualification
+      - mlrc-license-policy
+      - gpu-host-inventory
+    blocker_codes:
+      - taste-corpora:source-and-review-bytes-not-present
+      - taste-corpora:paired-qualification-not-complete
+      - task-assets:post-acquisition-license-not-qualified
+      - task-assets:task-layout-and-baseline-not-qualified
+      - held-out-audit:not-complete
+      - remote-checkpoint:not-attested
+      - independent-reviewers:not-secured
+      - proposal:not-owner-approved
+
+  - track_id: external-best-native-prepilot
+    role: end_to_end_external_systems
+    state: blocked
+    scientific_question: >-
+      Under common task/output budgets and each accepted system's pinned native
+      model, how do complete research packages, failures, and costs compare?
+    primary_endpoint: >-
+      Condition-blinded independent-expert preference for scientific value and
+      evidence validity, retaining ties and valid failed trajectories.
+    comparison_design: >-
+      Three real systems over two objective-task candidates and one feasibility
+      seed; per-system models are explicit and model effects remain confounded.
+    model:
+      kind: api
+      usage_scope: >-
+        This immutable best-native proposal preserves its superseded per-system
+        identities and is non-launchable; a current V4 proposal would require new
+        IDs, hashes, adapter evidence, and approval.
+      system_api_models:
+        - system_id: scitaste-native
+          provider_id: deepseek
+          model_id: deepseek-flash
+          model_revision: DeepSeek-V4.1-Flash
+          api_key_env: DEEPSEEK_API_KEY
+        - system_id: agent-laboratory
+          provider_id: openai
+          model_id: o3-mini
+          model_revision: o3-mini-2025-01-31
+          api_key_env: OPENAI_API_KEY
+        - system_id: tiny-scientist
+          provider_id: openai
+          model_id: gpt-4o-2024-08-06
+          model_revision: gpt-4o-2024-08-06
+          api_key_env: OPENAI_API_KEY
+    data:
+      dataset_id: mlrc-first-preflight
+      role: Two qualified 16-GB objective-task candidates for adapter feasibility only.
+      item_ids: [perception-temporal-action-loc, meta-learning]
+      population_floor: null
+      exact_bytes_available: true
+      held_out_verified: false
+      acquisition_approved: true
+    matrix:
+      system_ids: [scitaste-native, agent-laboratory, tiny-scientist]
+      task_ids: [perception-temporal-action-loc, meta-learning]
+      seeds: [7]
+      repetitions: 1
+      order_arms: 1
+      planned_cells: 6
+      planned_model_calls: null
+    budget:
+      api_requests: 300
+      total_tokens: 3000000
+      api_cost_usd: 80.0
+      allocated_gpu_hours: null
+      output_storage_bytes: 107374182400
+      human_hours: 8.0
+    claim_allowed: >-
+      A complete prepilot may establish adapter feasibility, ecological failures,
+      reviewer burden, cost variance, and whether a powered comparison is justified.
+    claim_forbidden: >-
+      Model-confounded best-native evidence cannot establish the causal value of
+      Taste, a matched framework effect, title-level improvement, or broad superiority.
+    evidence_artifact_ids:
+      - iclr-evaluation-contract
+      - dual-estimand-addendum
+      - dual-estimand-governance
+      - resource-corpus-v8
+      - external-best-native-proposal
+      - agent-laboratory-contract
+      - tiny-scientist-contract
+      - mlrc-first-assets
+      - mlrc-first-acquisition
+      - mlrc-archive-qualification
+      - mlrc-license-policy
+    blocker_codes:
+      - api-identity:superseded-deepseek-v41-proposal
+      - task-assets:post-acquisition-license-not-qualified
+      - task-assets:task-layout-and-baseline-not-qualified
+      - agent-laboratory:adapter-not-qualified
+      - tiny-scientist:adapter-not-qualified
+      - api-credentials:deepseek-and-openai-not-bound
+      - independent-reviewers:not-secured
+      - proposal:not-owner-approved
+stages:
+  - stage_id: audit-evaluation-basis
+    kind: design_decision
+    state: complete
+    track_ids:
+      - scientific-taste-decisions
+      - native-taste-causal-prepilot
+      - external-best-native-prepilot
+    depends_on: []
+    external_actions: []
+    owner_approval_required: false
+    blocker_codes: []
+    completion_artifact_ids:
+      - iclr-evaluation-contract
+      - experiment-decision-brief
+      - mechanism-source-screen
+      - mechanism-governance
+      - resource-corpus-v8
+      - gpu-host-inventory
+      - paper-review-loop
+    next_decision: Evaluation roles, resources, and title boundary are content-bound.
+
+  - stage_id: freeze-dual-estimand-design
+    kind: design_decision
+    state: complete
+    track_ids: [native-taste-causal-prepilot, external-best-native-prepilot]
+    depends_on: [audit-evaluation-basis]
+    external_actions: []
+    owner_approval_required: false
+    blocker_codes: []
+    completion_artifact_ids:
+      - dual-estimand-addendum
+      - dual-estimand-governance
+      - native-taste-causal-proposal
+      - native-condition-path-preflight
+      - taste-corpus-curation-guide
+      - external-best-native-proposal
+      - agent-laboratory-contract
+      - tiny-scientist-contract
+    next_decision: >-
+      Preserve native causality and model-confounded external validity as two
+      separately admitted result contracts.
+
+  - stage_id: approve-exact-source-acquisition
+    kind: asset_acquisition
+    state: complete
+    track_ids:
+      - scientific-taste-decisions
+      - native-taste-causal-prepilot
+      - external-best-native-prepilot
+    depends_on: [freeze-dual-estimand-design]
+    external_actions: [download_data]
+    owner_approval_required: true
+    blocker_codes: []
+    completion_artifact_ids:
+      - aaar-rights-pilot-scope
+      - aaar-rights-pilot-request
+      - aaar-rights-pilot-acquisition
+      - mlrc-first-assets
+      - mlrc-first-acquisition
+      - mlrc-license-policy
+    next_decision: >-
+      The exact sixteen-file, 2,636,951-byte AAAR pilot and 39-asset,
+      3,761,168,137-byte MLRC package are acquired and independently rehashed.
+      The standing local-read policy now permits bounded inspection without a
+      per-artifact conversational approval. AAAR JSON audit and projection are
+      complete; archive extraction, ingestion, model calls, and execution remain
+      separate decisions.
+
+  - stage_id: qualify-scientific-taste-source-pilot
+    kind: human_curation
+    state: blocked
+    track_ids: [scientific-taste-decisions]
+    depends_on: [approve-exact-source-acquisition]
+    external_actions: [run_gpu, recruit_humans, call_api]
+    owner_approval_required: true
+    blocker_codes:
+      - reference-quality-local-calibration:not-owner-approved-or-executed
+      - f1000-source-review:not-owner-authorized-or-collected
+      - f1000-grounded-abstraction:not-generated-or-reviewed
+      - reference-quality-model-proposals:not-collected
+      - dual-independent-human-reviews:not-collected
+      - source-isolation:not-qualified
+      - source-admission:not-reviewed
+    completion_artifact_ids:
+      - aaar-rights-pilot-scope
+      - aaar-rights-pilot-request
+      - aaar-rights-pilot-acquisition
+      - reference-quality-pipeline
+      - standing-local-read-policy
+      - aaar-quality-projection
+      - aaar-quality-local-calibration
+      - f1000-multidomain-pilot-result
+      - f1000-source-review-policy
+      - f1000-source-review-campaign
+      - grounded-taste-distillation
+    next_decision: >-
+      Coordinate two non-pooling source-qualification branches. For F1000, the
+      project owner must first settle ethics, compensation, consent, conflicts,
+      and two scientific plus one privacy reviewer; after 3/3 blind returns,
+      resolve adjudication and replace the 77-item capacity forecast with exact
+      grounded-abstraction demand before any API call. Separately decide whether
+      to authorize the two-record, no-upload local Qwen3-VL-2B AAAR calibration
+      bounded to one RTX 3090 and one GPU hour. Neither branch may claim source,
+      corpus, benchmark, or experimental admission before its independent gates.
+
+  - stage_id: qualify-held-out-task-bytes
+    kind: human_curation
+    state: future
+    track_ids: [native-taste-causal-prepilot, external-best-native-prepilot]
+    depends_on: [approve-exact-source-acquisition]
+    external_actions: []
+    owner_approval_required: false
+    blocker_codes:
+      - awa-license-coverage:not-qualified
+      - task-layout-and-baselines:not-reproduced
+      - held-out-signal:not-verified
+    completion_artifact_ids:
+      - mlrc-first-assets
+      - mlrc-first-acquisition
+      - mlrc-archive-qualification
+      - mlrc-license-policy
+    next_decision: >-
+      The exact 39 acquired archives now pass outer-byte rehash and no-extraction
+      structural qualification over 178,325 members. Close AWA per-image license
+      coverage, freeze safe task-layout materialization, reproduce baselines, and
+      verify held-out signal before selecting either task for a SciTaste run.
+
+  - stage_id: attest-native-condition-implementations
+    kind: runtime_preflight
+    state: blocked
+    track_ids: [native-taste-causal-prepilot]
+    depends_on: [freeze-dual-estimand-design]
+    external_actions: []
+    owner_approval_required: false
+    blocker_codes:
+      - taste-corpora:paired-qualification-not-complete
+    completion_artifact_ids:
+      - native-taste-causal-proposal
+      - native-condition-path-preflight
+      - native-condition-implementation-attestation
+    next_decision: >-
+      All six first-party conditions completed the same four-stage offline
+      fixture, and knowledge, matched/mismatched Taste, critic, single-factor,
+      and invariant-integrity routes were behaviorally attested. Independently
+      review task-specific sources and qualify matched/placebo parity before
+      clearing this stage for a real model/task preflight.
+
+  - stage_id: qualify-best-native-adapters
+    kind: runtime_preflight
+    state: future
+    track_ids: [external-best-native-prepilot]
+    depends_on: [freeze-dual-estimand-design]
+    external_actions: [download_data]
+    owner_approval_required: true
+    blocker_codes:
+      - upstream-checkouts:not-approved-or-present
+      - adapter-contracts:not-qualified
+    completion_artifact_ids: [agent-laboratory-contract, tiny-scientist-contract]
+    next_decision: >-
+      After separate approval, preserve upstream cores while closing exact task,
+      sandbox, telemetry, artifact, and failure-resume mappings.
+
+  - stage_id: attest-remote-qwen-runtime
+    kind: runtime_preflight
+    state: future
+    track_ids: [native-taste-causal-prepilot]
+    depends_on: [qualify-held-out-task-bytes, attest-native-condition-implementations]
+    external_actions: [connect_remote_host, transfer_checkpoint]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:tasks-model-backed-parity-and-corpora-not-ready
+      - remote-checkpoint:not-present
+    completion_artifact_ids: [gpu-host-inventory]
+    next_decision: >-
+      Recheck eight RTX 3090 devices, storage, runtime, and copied Qwen3-VL-2B
+      hash without starting a benchmark trajectory.
+
+  - stage_id: freeze-independent-review
+    kind: human_curation
+    state: future
+    track_ids: [native-taste-causal-prepilot, external-best-native-prepilot]
+    depends_on: [qualify-held-out-task-bytes]
+    external_actions: [recruit_humans]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:task-population-not-frozen
+      - reviewers-and-rubric:not-secured
+    completion_artifact_ids: [paper-review-loop]
+    next_decision: >-
+      Freeze conflict checks, condition blinding, two reviewers per artifact,
+      adjudication, and reviewer-time ceilings.
+
+  - stage_id: run-gpu-native-prepilot
+    kind: pilot_execution
+    state: future
+    track_ids: [native-taste-causal-prepilot]
+    depends_on: [attest-remote-qwen-runtime, freeze-independent-review]
+    external_actions: [connect_remote_host, run_gpu]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:runtime-review-and-cell-plan-not-ready
+      - exact-pilot-proposal:not-approved
+    completion_artifact_ids: []
+    next_decision: >-
+      Run only the approved 12-trajectory block, retain every failure, inspect
+      variance and telemetry, then stop before any formal scale-out.
+
+  - stage_id: run-api-best-native-prepilot
+    kind: pilot_execution
+    state: future
+    track_ids: [external-best-native-prepilot]
+    depends_on:
+      - qualify-held-out-task-bytes
+      - qualify-best-native-adapters
+      - freeze-independent-review
+    external_actions: [call_api]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:tasks-adapters-and-review-not-ready
+      - exact-pilot-proposal:not-approved
+    completion_artifact_ids: []
+    next_decision: >-
+      Run only the approved six-trajectory ecological block and stop after
+      feasibility review; never promote it to the native causal claim.
+
+  - stage_id: freeze-and-run-formal-scaleout
+    kind: formal_scale_out
+    state: future
+    track_ids:
+      - scientific-taste-decisions
+      - native-taste-causal-prepilot
+      - external-best-native-prepilot
+    depends_on: [run-gpu-native-prepilot, run-api-best-native-prepilot]
+    external_actions: [call_api, connect_remote_host, run_gpu, recruit_humans]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:pilot-results-not-admitted
+      - formal-power-analysis:not-frozen
+      - exact-formal-proposal:not-approved
+    completion_artifact_ids: []
+    next_decision: >-
+      Approve new powered formal protocols only after inspecting both pilots;
+      never relabel prepilot trajectories as formal evidence.
+
+  - stage_id: bind-results-and-revise-paper
+    kind: paper_revision
+    state: future
+    track_ids:
+      - scientific-taste-decisions
+      - native-taste-causal-prepilot
+      - external-best-native-prepilot
+    depends_on: [freeze-and-run-formal-scaleout]
+    external_actions: []
+    owner_approval_required: false
+    blocker_codes:
+      - dependency:formal-results-not-admitted
+    completion_artifact_ids: [paper-review-loop]
+    next_decision: >-
+      Bind exact result assessments into a new paper revision and preserve every
+      unsupported claim, failure, and limitation.
+
+  - stage_id: run-internal-model-review
+    kind: internal_model_review
+    state: future
+    track_ids: []
+    depends_on: [bind-results-and-revise-paper]
+    external_actions: [call_api]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:evidence-bound-paper-not-built
+      - review-runtime:not-hash-approved
+    completion_artifact_ids: [paper-review-loop]
+    next_decision: >-
+      Use current DeepSeek V4 Flash or GLM-5.3-Flash as an internal critic only; model
+      review never substitutes for independent expert review.
+
+  - stage_id: obtain-independent-expert-review
+    kind: independent_review
+    state: future
+    track_ids: []
+    depends_on: [run-internal-model-review]
+    external_actions: [recruit_humans]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:internal-concerns-not-routed
+      - reviewers:two-conflict-cleared-experts-not-secured
+    completion_artifact_ids: [paper-review-loop]
+    next_decision: >-
+      Obtain at least two conflict-checked external reviews of the exact paper
+      packet, retain disagreements, and create typed concern routes.
+
+  - stage_id: verify-review-response-closure
+    kind: response_verification
+    state: future
+    track_ids: []
+    depends_on: [obtain-independent-expert-review]
+    external_actions: [recruit_humans]
+    owner_approval_required: true
+    blocker_codes:
+      - dependency:independent-reviews-not-complete
+      - original-reviewer-verification:not-complete
+    completion_artifact_ids: [paper-review-loop]
+    next_decision: >-
+      Rebuild, respond, and require original reviewers to verify every material
+      concern before declaring the top-venue loop complete.
+authorizes_download: false
+authorizes_api_calls: false
+authorizes_gpu_work: false
+authorizes_human_recruitment: false
