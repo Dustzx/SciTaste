@@ -49,30 +49,67 @@ function buildIndexes() {
 
 function navigation() {
   const current = route()[0];
-  const nav = [['overview','◫','研究总览',''],['progress','↗','研究进展',''],['experience','◎','共享经验池',''],['skills','✧','核心技能',''],['race','⇄','分支赛马',''],['benchmarks','▦','Benchmark',registry.benchmarks.length],['scores','≋','文献成绩',registry.results.length],['methods','⌘','方法候选池',registry.methods.length],['resources','▤','模型与资源',''],['experiments','⚗','实验工作台',''],['program','◈','投稿规划',''],['hotspots','↗','近期热点',app.inbox.items.length],['ideas','◇','研究 Idea',registry.ideas.length],['shortlist','☆','研究清单',Object.values(bookmarks).filter(Boolean).length],['evidence','⌁','证据与维护','']];
+  const nav = [['overview','◫','研究总览',''],['progress','↗','研究进展',''],['experience','◎','共享经验池',''],['skills','✧','核心技能',''],['figure-assets','▧','绘图参考与素材',''],['race','⇄','分支赛马',''],['benchmarks','▦','Benchmark',registry.benchmarks.length],['scores','≋','文献成绩',registry.results.length],['methods','⌘','方法候选池',registry.methods.length],['resources','▤','模型与资源',''],['experiments','⚗','实验工作台',''],['program','◈','投稿规划',''],['hotspots','↗','近期热点',app.inbox.items.length],['ideas','◇','研究 Idea',registry.ideas.length],['shortlist','☆','研究清单',Object.values(bookmarks).filter(Boolean).length],['evidence','⌁','证据与维护','']];
   $('#navigation').innerHTML = nav.map(([path,symbol,text,count]) => `<a href="#/${path}" class="nav-link ${current === path ? 'active' : ''}" ${current === path ? 'aria-current="page"' : ''}><span class="nav-symbol" aria-hidden="true">${symbol}</span>${text}${count !== '' ? `<span class="nav-count">${count}</span>` : ''}</a>`).join('') + '<a class="nav-link" href="/studio/#/?lang=zh-CN"><span class="nav-symbol">▣</span>完整研究桌面</a>';
   $('#breadcrumb').textContent = nav.find(x => x[0] === current)?.[2] || '研究文档';
   $('#sidebar-date').textContent = '核实截止 ' + registry.as_of;
 }
 
+function readingDetailsKey(node) {
+  const scope=node.closest('[data-rb-slot],[data-rg-evidence-detail],[data-route-fragment],section.panel');
+  const identity=scope?.dataset.rbSlot || scope?.dataset.rgEvidenceDetail || scope?.dataset.routeFragment || scope?.querySelector('h2,h3')?.textContent || '';
+  return node.id || (node.dataset.rbSlot ? 'review:'+node.dataset.rbSlot : identity+'|'+node.querySelector(':scope > summary')?.textContent.trim());
+}
+function captureReadingState() {
+  const root=$('#main');
+  return {hash:location.hash,top:window.scrollY,
+    details:new Map([...root.querySelectorAll('details')].map(n=>[readingDetailsKey(n),n.open])),
+    scrollers:['.rg-matrix-scroll','.rg-opinion-grid','.rg-chart-scroll','.rg-original pre'].flatMap(selector=>[...root.querySelectorAll(selector)].map((n,index)=>({selector,index,top:n.scrollTop,left:n.scrollLeft})))
+  };
+}
+function restoreReadingState(state) {
+  if(!state || state.hash!==location.hash)return;
+  for(const node of $('#main').querySelectorAll('details')){const key=readingDetailsKey(node);if(state.details.has(key))node.open=state.details.get(key);}
+  for(const saved of state.scrollers){const node=$('#main').querySelectorAll(saved.selector)[saved.index];if(node){node.scrollTop=saved.top;node.scrollLeft=saved.left;}}
+  window.scrollTo(0,state.top);
+}
+function showPendingUpdate(pending) {
+  const node=$('#sync-button'),label=node.querySelector('.sync-label');
+  node.dataset.pendingUpdate=String(pending);
+  node.title=pending?'本地资料有更新；点击载入，保留当前阅读位置':'同步本地最新资料';
+  if(label)label.textContent=pending?'有更新 · 点击载入':'同步资料';
+}
+
 async function sync(manual = false) {
   if (syncRunning) return;
-  syncRunning = true; $('#sync-button').disabled = true; $('#sync-icon').classList.add('spinning');
+  const foreground=manual || !registry;
+  const reading=manual && registry?captureReadingState():null;
+  syncRunning = true;
+  if(foreground){$('#sync-button').disabled=true;$('#sync-icon').classList.add('spinning');}
   try {
     const response = await fetch('/api/state', {cache:'no-cache'});
     if (!response.ok) throw new Error((await response.json()).error || '资料服务不可用');
     const payload = await response.json();
     const changed = dataVersion !== response.headers.get('ETag');
-    app = payload; registry = app.registry; dataVersion = response.headers.get('ETag'); buildIndexes();
-    if (changed || manual) await render();
+    if(foreground){
+      app = payload; registry = app.registry; dataVersion = response.headers.get('ETag'); buildIndexes();
+      await render({preserve:Boolean(reading),readingState:reading});
+      showPendingUpdate(false);
+    }else{
+      // Polling reports available changes; only an explicit action replaces the page.
+      showPendingUpdate(changed);
+    }
     $('#footer-status').classList.remove('status-error');
-    $('#footer-status').textContent = `核实 ${registry.as_of} · 本地资料已同步`;
+    $('#footer-status').textContent = !foreground && changed ? '本地资料有更新 · 点击右上角载入；当前阅读保持不变' : `核实 ${registry.as_of} · 本地资料已同步`;
     if (manual) toast(changed ? '已载入本地最新资料' : '资料已同步，当前没有新的本地更改');
   } catch (error) {
     $('#footer-status').textContent = '资料同步失败'; $('#footer-status').classList.add('status-error');
     if (!registry) $('#main').innerHTML = empty('暂时无法读取资料', error.message, button('重新连接','sync'));
-    toast(error.message);
-  } finally { syncRunning = false; $('#sync-button').disabled = false; $('#sync-icon').classList.remove('spinning'); }
+    if(foreground)toast(error.message);
+  } finally {
+    syncRunning = false;
+    if(foreground){$('#sync-button').disabled=false;$('#sync-icon').classList.remove('spinning');}
+  }
 }
 
 function selectFilter(name, label, values, selected) {
@@ -318,16 +355,17 @@ async function documentsPage() {
 function notFound() { return pageTitle('页面不存在','') + empty('暂未找到这条研究资料','通过导航或搜索返回现有任务与方法。',`<a class="button primary" href="#/overview">返回总览</a>`); }
 
 let renderSequence = 0;
-async function render() {
+async function render(options={}) {
   if (!registry) return;
   const sequence = ++renderSequence, [page,id] = route();
   const active = document.activeElement;
   const restore = active?.dataset?.filter ? {key:active.dataset.filter,start:active.selectionStart,end:active.selectionEnd} : null;
   let html;
   navigation();
-  if (['experiments','resources'].includes(page)) $('#main').innerHTML = '<div class="loading"><span class="loader"></span>正在读取项目证据…</div>';
+  if (['experiments','resources'].includes(page) && !options.preserve) $('#main').innerHTML = '<div class="loading"><span class="loader"></span>正在读取项目证据…</div>';
   switch (page) {
     case 'overview': html = `<section class="panel program-entry"><div><div class="eyebrow">SCITASTE / IDEA RESEARCH & DISCOVERY</div><h2>用科学判断构造值得研究的 Idea</h2><p>快速检索 → 证据综合 → Idea 构造 → Taste 指导优化。共享判断与经验逐步贯穿实验、写作、图表和评审。</p></div><div class="actions"><a class="button primary" href="#/program">选择投稿目标 →</a><a class="button" href="/studio/#/?lang=zh-CN">完整研究桌面 ↗</a></div></section>` + overview(); break;
+    case 'figure-assets': html = await SciTasteFigureAssets.render(params()); break;
     case 'skills': html = await SciTasteSkills.render(id); break;
     case 'program': html = await SciTasteProgram.render(params()); break;
     case 'progress': html = await FastResearchProgress.progress(params()); break;
@@ -355,6 +393,7 @@ async function render() {
   }
   updateCompareBar();
   document.title = ($('#main h1')?.textContent || '研究工作台') + ' · SciTaste';
+  restoreReadingState(options.readingState);
 }
 
 function dialog(title, body) {

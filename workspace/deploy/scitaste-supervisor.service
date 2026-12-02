@@ -1,0 +1,16 @@
+[Unit]
+Description=SciTaste project progress and GPU supervisor
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+ExecStart=@PYTHON@ @ROOT@/scripts/research_supervisor.py watch
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+UMask=0077
+KillMode=process
+
+[Install]
+WantedBy=default.target

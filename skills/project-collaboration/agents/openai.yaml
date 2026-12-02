@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Collaboration"
+  short_description: "同项目跨聊天窗口同步需求、交付与版本签收，识别变更并协调共享文件编辑"
+  default_prompt: "使用 $project-collaboration 对齐本项目各窗口的当前需求、交付与待签收变化。"

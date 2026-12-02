@@ -1,0 +1,6 @@
+interface:
+  display_name: "GPU资源绑定与协调"
+  short_description: "按实测峰值和剩余显存主动评估共享，兼顾吞吐并跨项目原子预约"
+  default_prompt: "使用 $gpu-resource-coordination 为已有授权任务评估剩余显存、完整峰值预算和计算吞吐，优先在允许范围内共享，记录独占理由并原子预约；保留私有信息，不自行启动实验。"
+policy:
+  allow_implicit_invocation: true

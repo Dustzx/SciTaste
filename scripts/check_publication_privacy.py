@@ -16,6 +16,7 @@ from pathlib import Path
 
 PRIVATE_DIRECTORIES = (
     "private/",
+    "workspace/private/",
     "report/",
     "reports/",
     "workspace/report/",
@@ -26,6 +27,8 @@ PRIVATE_DIRECTORIES = (
     "workspace/data/research_introductions/",
     "workspace/web/assets/projects/",
     "workspace/web/assets/research-introductions/",
+    "workspace/web/assets/rebuttal-cases/",
+    "workspace/web/assets/rebuttal-figures/",
     "workspace/scripts/cvpr_",
 )
 PRIVATE_RECORDS = {
@@ -35,12 +38,32 @@ PRIVATE_RECORDS = {
     "API_LEDGER.json",
     "PREDICTIONS.json",
     "calls.jsonl",
+    "coordination.sqlite",
+    "GPU_OBSERVATION.json",
+    "GPU_REQUEST.json",
+    "GPU_RELEASE_PROOF.json",
+    "LAUNCH_STARTED.json",
+    "LAUNCH_EXIT.json",
+    "PROBE_ATTEMPTS.json",
+    "PROJECT_STATE.json",
+    "UTILIZATION_AUDIT.json",
+    "LATEST_MEMORY_AUDIT.json",
+    "gateway.json",
+    "ACCESS.txt",
+    "server.key",
+    "server.crt",
 }
 
 
 def check(root: Path, policy: dict, staged: bool = False, ref: str | None = None) -> dict:
     paths = subprocess.check_output(
-        ["git", "ls-tree", "-rz", "--name-only", ref] if ref else ["git", "ls-files", "-z"],
+        ["git", "ls-tree", "-rz", "--name-only", ref]
+        if ref
+        else (
+            ["git", "ls-files", "-z"]
+            if staged
+            else ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"]
+        ),
         cwd=root,
     ).split(b"\0")
     terms = [
@@ -51,25 +74,22 @@ def check(root: Path, policy: dict, staged: bool = False, ref: str | None = None
     host_path = re.compile(
         rb"(?<![A-Za-z0-9.])/(?:home/(?!example/|user/|runner/)[^/\s\"']+|media/[^/\s\"']+/[^/\s\"']+)/"
     )
-    media_manifest = root / "site/assets/platform-screenshots.json"
-    if ref:
-        media = subprocess.run(
-            ["git", "show", ref + ":site/assets/platform-screenshots.json"],
-            cwd=root,
-            capture_output=True,
-        )
-        reviewed_media = (
-            json.loads(media.stdout).get("approved_media_sha256", {})
-            if media.returncode == 0
-            else {}
-        )
-    else:
-        reviewed_media = (
-            json.loads(media_manifest.read_text()).get("approved_media_sha256", {})
-            if media_manifest.is_file()
-            else {}
-        )
-    reviewed_media.update(policy.get("approved_media_sha256", {}))
+    reviewed_media = dict(policy.get("approved_media_sha256", {}))
+    manifests = [
+        "site/assets/platform-screenshots.json",
+        "workspace/web/assets/figure-references/manifest.json",
+    ]
+    for manifest_name in manifests:
+        if staged or ref:
+            result = subprocess.run(
+                ["git", "show", (ref or "") + ":" + manifest_name], cwd=root, capture_output=True
+            )
+            content = result.stdout if result.returncode == 0 else None
+        else:
+            manifest_path = root / manifest_name
+            content = manifest_path.read_bytes() if manifest_path.is_file() else None
+        if content:
+            reviewed_media.update(json.loads(content).get("approved_media_sha256", {}))
     findings = []
     if ref:
         message = subprocess.check_output(
@@ -112,6 +132,22 @@ def check(root: Path, policy: dict, staged: bool = False, ref: str | None = None
         if name.startswith("site/assets/platform-") and path.suffix in {".png", ".webp", ".jpg"}:
             if hashlib.sha256(body).hexdigest() != reviewed_media.get(name):
                 reasons.append("platform-screenshot-needs-review")
+        if name.startswith("workspace/web/assets/figure-references/") and path.suffix.lower() in {
+            ".png",
+            ".jpg",
+            ".webp",
+            ".pdf",
+            ".svg",
+            ".zip",
+        }:
+            if hashlib.sha256(body).hexdigest() != reviewed_media.get(name):
+                reasons.append("drawing-reference-needs-review")
+        if re.search(rb"(?m)^-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\r?$", body):
+            reasons.append("private-key-material")
+        if content is not None and re.search(
+            r"\b(?:sk-[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16})\b", content
+        ):
+            reasons.append("credential-shaped-literal")
         if name == "workspace/data/research_registry.json":
             registry = json.loads(body)
             if registry.get("ideas") or registry.get("research_candidates"):

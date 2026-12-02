@@ -4,43 +4,59 @@
     {
       "id": "research-report",
       "name": "科研 Idea 汇报整理",
-      "version": "1.0.1",
-      "description": "把研究动机、近邻差异、训练与推理、例子和当前证据讲清楚，维护已有汇报。",
+      "version": "1.4.2",
+      "description": "整理科研简报、项目进度或汇报材料，解释研究增量、可比证据与下一判别；纯汇报不启动实验。",
       "entry": "research-report/SKILL.md",
       "files": [
         "SKILL.md",
         "agents/openai.yaml",
         "references/workbench.md",
-        "references/report-template.md"
+        "references/report-template.md",
+        "references/paper-main-table.md",
+        "references/prediction-feedback.md",
+        "references/progress-visualization.md"
       ],
       "when_to_use": [
         "整理课题简介、项目简报或PPT资料",
         "审视motivation、核心机制与近邻差别",
-        "同步已有报告、页面与导出"
+        "同步已有报告、页面与导出",
+        "已验收实验需要逐例可视化诊断与人类反馈",
+        "逐项目优化进度入口、解释相对前版变化与研究迭代关系"
       ],
       "outputs": [
-        "清楚的研究问题与机制",
-        "具体近邻的已覆盖范围与实质差别",
-        "训练/推理及输入输出例子",
-        "证据、未知与下一判别",
-        "已有报告与平台入口的对齐"
+        "权威主表入口、版本及源核查截止",
+        "当前比较骨架、可比结果与必要缺口",
+        "本轮成绩或相关线索变化及科学影响",
+        "下一判别及建议/批准/排队/执行身份"
       ],
       "authority": "procedure-only",
       "execution": "assistant-handoff",
-      "default_goal": "整理项目汇报，讲清Motivation、近邻差异、具体实现与证据，并对齐现有展示入口。"
+      "default_goal": "核每个授权项目的前一状态与当前证据，先说明做了什么、多知道什么和判断如何变化，再适配关键图表、已核版本关系及现有简报；按本次授权和项目既有事实源执行。",
+      "workflow": [
+        "读取每个授权项目的前态、结果、唯一计划与核心定义",
+        "分开研究增量、方法臂比较与浏览器阅读变化",
+        "按读者问题选择主图，凝练动作、新认识和判断影响",
+        "绑定同版证据与正负、未知、代价",
+        "适配原生入口与独立主线/支线时间轴",
+        "同步既有简报、来源与可用导出",
+        "实际验收首屏语义、图表、窄屏和跳转"
+      ],
+      "companions": []
     },
     {
       "id": "research-paper-iteration",
       "name": "科研论文实证迭代",
-      "version": "1.1.1",
-      "description": "判断idea与实测支持，以完整意向终稿、独立会议审稿和关键实验闭环收敛到实际终稿。",
+      "version": "1.3.6",
+      "description": "在已授权范围内迭代论文主张、完整意向稿、独立审稿、判别实验与实测重写；纯润色或进展询问不启动此循环。",
       "entry": "research-paper-iteration/SKILL.md",
       "files": [
         "SKILL.md",
         "agents/openai.yaml",
         "references/review-and-evidence.md",
         "references/iteration-record.md",
-        "references/project-lessons.md"
+        "references/project-lessons.md",
+        "references/main-table-and-experiment-design.md",
+        "references/overleaf-and-figures.md"
       ],
       "when_to_use": [
         "持续推进已授权的论文或idea迭代",
@@ -50,21 +66,358 @@
       "outputs": [
         "贡献潜力与当前实测支持的分别判断",
         "完整意向稿、随稿证据说明和写作参考",
-        "新上下文审稿及意见到关键实验的映射",
-        "冻结主张与真实结果的逐项偏差记录",
-        "有实测支持的实际终稿与可迁移经验"
+        "三个不同模型的新上下文审稿、实际配置与意见到关键实验的映射",
+        "主窗口归纳约3个共同核心问题，附原评语定位与优先处理方向"
       ],
       "workflow": [
-        "贡献与证据判断",
+        "贡献与主表设计",
         "完整意向终稿",
-        "独立会议审稿",
-        "关键实验",
-        "预期与实测对齐",
-        "偏离：重写复审／一致：稳定定稿"
+        "三个不同模型独立审稿与核心问题归纳",
+        "已授权判别实验",
+        "主表/主张与实测对齐",
+        "偏离重写／一致稳定定稿并汇报"
       ],
       "authority": "procedure-only",
       "execution": "assistant-handoff",
-      "default_goal": "先核项目idea与正向实测证据，按当前目标会议推进完整意向终稿、独立审稿与关键实验；实测偏离则重写复审，一致则保留主线填入真实结果定稿。仅在现有授权范围执行。"
+      "default_goal": "联合核科学主张、拟投稿主表和判别实验，在已有授权内推进完整意向稿、必要独立审稿和实测对齐，并逐轮汇报主表或相关线索进展；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "experiment-autopilot",
+      "name": "持续证据驱动实验推进",
+      "version": "1.6.1",
+      "description": "执行、估时、等待并按证据接续已授权实验；直到约定终点，不以单次job完成代替研究完成。",
+      "entry": "experiment-autopilot/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/wait_window.py",
+        "references/platform-sync.md"
+      ],
+      "when_to_use": [
+        "执行、接续或排队已授权实验",
+        "按实测吞吐估时并主动等待",
+        "核验证据后决定有界后续任务"
+      ],
+      "outputs": [
+        "主表行列或关键依赖到实验的对应",
+        "实际产出与完整正负证据",
+        "吞吐/ETA与真实等待记录",
+        "验收后的科学判断和授权内接续"
+      ],
+      "workflow": [
+        "定位主表与授权",
+        "执行并确认实际产出",
+        "实测速率估时",
+        "实际等待与醒后核查",
+        "验收、回填并决策接续"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "围绕已有主表缺口或关键科学依赖，在明确授权的资源和数据范围内执行、等待、核验并接续实验，每次实质验收汇报主表变化或相关线索；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "gpu-resource-coordination",
+      "name": "GPU资源绑定与协调",
+      "version": "1.5.1",
+      "description": "按完整峰值预算协调共享GPU，原子预约、单次启动并按退出证据释放；资源问询不连接远端或启动实验。",
+      "entry": "gpu-resource-coordination/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/local-admission.md",
+        "references/project-state.md",
+        "references/utilization.md"
+      ],
+      "when_to_use": [
+        "登记或核查共享GPU资源",
+        "为已授权实验绑定物理卡并协调窗口冲突",
+        "按实际进程证据释放与交接资源",
+        "低显存利用率、整卡独占或剩余容量共享优化"
+      ],
+      "outputs": [
+        "启动前固定状态、主表/授权来源与版本防冲突",
+        "核验状态与未知项",
+        "项目/run到物理卡的私有预约",
+        "优先级等待及冲突处理"
+      ],
+      "workflow": [
+        "定位任务授权与配置峰值",
+        "评估剩余显存、共享范围与吞吐",
+        "维护项目状态并原子预约",
+        "单次启动并确认实际产出",
+        "复核峰值与并行收益",
+        "退出释放与授权内接续"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "围绕已有授权任务，按完整阶段峰值、实际剩余显存及吞吐主动评估共享；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-progress-supervision",
+      "name": "项目推进感知与管理",
+      "version": "1.1.1",
+      "description": "核项目真实产出、授权后继与资源一致性；明确启用后管理有界接续，纯进度问询不启动任务。",
+      "entry": "research-progress-supervision/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/supervisor-contract.md"
+      ],
+      "when_to_use": [
+        "统筹多个项目与共享GPU",
+        "感知实际产出、停滞和后继缺口",
+        "登记授权任务并部署常驻接续"
+      ],
+      "outputs": [
+        "项目真实推进及未知状态",
+        "有主表关联的后继契约",
+        "跨项目资源接续与保护",
+        "科研验收和异常交接缺口"
+      ],
+      "workflow": [
+        "读取主表与项目授权",
+        "监听产出和物理卡",
+        "签收有界后继契约",
+        "原子预约并启动",
+        "核退出与覆盖后接续",
+        "验收汇报或项目交接"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "先核项目端固定状态、实际产出与GPU占用的一致性；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-rebuttal",
+      "name": "科研 Rebuttal 逐条核查与回复",
+      "version": "1.3.4",
+      "description": "逐条组织真实投稿的审稿问题、证据与回复，核当届规则和提交版本，并独立检查完整修订；不自动实验或投稿。",
+      "entry": "research-rebuttal/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/issue-ledger.md",
+        "references/handoff.md",
+        "references/evidence-priority.md",
+        "references/simulated-review.md",
+        "references/writing-and-quantification.md"
+      ],
+      "when_to_use": [
+        "真实投稿进入作者回复阶段",
+        "逐条核对reviewer问题和已有证据",
+        "撰写、压缩、检查回复并衔接平台展示",
+        "恢复长会话后的rebuttal工作"
+      ],
+      "outputs": [
+        "原意见与全部子问覆盖台账",
+        "逐条策略、证据位置及真实缺口",
+        "当届规则与实际提交件版本绑定",
+        "可视化联动、草稿检查及明确提交身份"
+      ],
+      "workflow": [
+        "冻结提交版本与当届规则",
+        "枚举原意见并拆解子问",
+        "逐项核已有证据和缺口",
+        "限定正式回复范围并组织草稿",
+        "核字符、链接、事实及表单",
+        "回复版本更新后，独立子智能体模拟原审稿人并记录改分判断与未决诉求",
+        "维护联动视图、真实提交身份和交接"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "先核实际提交件和当届规则，逐条覆盖每位reviewer的weakness、追问、建议及minor，映射已有证据、直接回复策略和未决项；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-knowledge",
+      "name": "研究证据图与跨窗口协作",
+      "version": "1.0.2",
+      "description": "检索并关联研究问题、实验和证据，用科学签名防重复工作，保留来源与迁移边界。",
+      "entry": "research-knowledge/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/platform.md"
+      ],
+      "when_to_use": [
+        "同话题多个窗口并行推进",
+        "实验前复用证据与判重复",
+        "实验后建立来源绑定证据图",
+        "跨项目检索与经验迁移"
+      ],
+      "outputs": [
+        "话题—问题—实验—证据—经验图",
+        "科学签名及原子意向处置",
+        "真实来源与执行/验收分离状态",
+        "可迁移条件、反例和待验证边界"
+      ],
+      "workflow": [
+        "检索相关问题与原始事实源",
+        "比较科学签名和真实运行状态",
+        "复用、等待或原子认领新对照",
+        "按原授权与资源门执行",
+        "验收后追加证据关系和经验",
+        "在原图交接并核可视化"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "先检索同一问题的已有实验、活跃意向与来源，再决定复用、等待或执行必要的新对照。知识索引不代替项目权威结果、资源准入或实验授权；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-writing-figures",
+      "name": "科研写作、绘图与经验积累",
+      "version": "1.3.6",
+      "description": "打磨论文叙述、teaser与方法图，结合参考进行原生制作、视觉迭代和有来源的经验总结。",
+      "entry": "research-writing-figures/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/experience-loop.md",
+        "references/scientific-visual-style.md",
+        "references/figure-assets.md",
+        "references/manuscript-prose.md",
+        "scripts/crop_figure_pdf.py"
+      ],
+      "when_to_use": [
+        "论文摘要、引言、相关工作、正文与teaser绘图的连续打磨",
+        "总结本轮写作画图经验",
+        "从真实用户反馈更新对应技能"
+      ],
+      "outputs": [
+        "连贯且可独立理解的论文叙述、核心论证与配图契约",
+        "版本绑定的图稿与自检记录",
+        "私有反馈条目及适用边界",
+        "主动汇报的经验总结和技能更新状态"
+      ],
+      "workflow": [
+        "核原稿与核心创新",
+        "确定写作或teaser修改范围",
+        "核参考职责，将关键机制转成可见表示并确定同一案例的信息流",
+        "按语义查询、复用与登记共享素材",
+        "按可编辑交付需求选制作路线，原生绘制结构并组合必要素材",
+        "分维度评价图意逻辑、视觉语言与整体版面，实改并复看实际导出与论文缩印",
+        "保存版本并接入实际展示",
+        "记录反馈与取舍",
+        "阶段总结并主动汇报实质内容",
+        "成熟或显式要求时更新对应技能"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "先核原稿和用户确认的核心创新，按本轮授权打磨写作或图稿；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "browser-session-reuse",
+      "name": "网页会话复用",
+      "version": "1.0.1",
+      "description": "在已有授权范围内复用本机浏览器登录，用隔离会话读取或局部更新登录站点；不绕过登录挑战。",
+      "entry": "browser-session-reuse/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/session.py",
+        "references/browser.md",
+        "references/site-adapters.md"
+      ],
+      "when_to_use": [
+        "浏览器已登录，CLI 或新浏览器没有凭据",
+        "需要后台读取在线文档或有权限的数据文件",
+        "已有授权的在线局部更新与结果核验"
+      ],
+      "outputs": [
+        "实际会话身份与目标访问状态",
+        "限定域名、仅内存使用的独立会话",
+        "有界读取或授权修改的来源与结果验证",
+        "可复用脚本及网络/权限故障判断"
+      ],
+      "workflow": [
+        "确认目标、域名与已有授权",
+        "选择 HTTP 读取或独立浏览器",
+        "仅在内存复用目标站点会话",
+        "验证身份及实际对象访问",
+        "按范围读取或局部更新并核产物",
+        "关闭临时会话并交付核验结果"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "复用本人已有浏览器登录，检查指定网页或文件的实际访问；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "project-collaboration",
+      "name": "同项目跨窗口需求与交付协作",
+      "version": "1.0.2",
+      "description": "用版本化需求、来源检查和明确签收协调同项目多个窗口的交付与共享文件编辑；不调度实验资源。",
+      "entry": "project-collaboration/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/protocol.md",
+        "scripts/collab.py",
+        "scripts/test_collab.py"
+      ],
+      "when_to_use": [
+        "同一项目由多个独立聊天窗口推进",
+        "主线任务变化需要影响数据/实现等专业窗口",
+        "共享文件并发修改、交付采用与交接"
+      ],
+      "outputs": [
+        "来源绑定的需求、发现与交付版本",
+        "具体 revision 的真实签收与待重审提示",
+        "原子路径认领及当前来源基线",
+        "不替代原计划的凝练交接摘要"
+      ],
+      "workflow": [
+        "定位原项目事实源及当前角色",
+        "读当前需求与变更并签收",
+        "认领必要路径及当前版本依赖",
+        "交付来源绑定证据与缺口",
+        "核采用决策和新需求版本"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "对齐同一项目各窗口的当前需求、交付和版本签收，识别来源变化及并发编辑；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-supplement",
+      "name": "科研补充材料打磨",
+      "version": "1.0.2",
+      "description": "打磨正文已定稿或提交后的补充材料，核正文承诺、证据、排版和同版交付；不自动改正文或运行实验。",
+      "entry": "research-supplement/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/layout-and-delivery.md"
+      ],
+      "when_to_use": [
+        "整理或打磨论文补充材料／附录",
+        "正文已提交后的补充材料对齐与修订",
+        "比较指定交付基线与当前补充材料的实质增量",
+        "修订补充材料的图表位置、提示卡和PDF导航"
+      ],
+      "outputs": [
+        "正文承诺到补充位置及真实来源的对应",
+        "有力证据的纳入判断、过强主张修正及科学内容／表达变化的分层比较",
+        "实际PDF阅读顺序、最终字号和链接验收",
+        "同版PDF、源包、预览及剩余缺口"
+      ],
+      "workflow": [
+        "核当前稿件、提交基线与修改边界",
+        "映射正文承诺和已有证据",
+        "收紧主张并统一叙述",
+        "逐组调整图文并核实际PDF",
+        "验收引用与同版源工程",
+        "按授权比较审稿条件并交付增量"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "沿当前正文、补充材料和指定基线核正文承诺及真实证据，在本轮范围内打磨叙述、图表位置和交叉引用，交付同版PDF与源工程；按本次授权和项目既有事实源执行。",
+      "companions": []
     }
   ]
 }

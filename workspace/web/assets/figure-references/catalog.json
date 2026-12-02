@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "teaser-observer-task",
+      "project": "作者参考",
+      "kind": "teaser",
+      "collection": "author",
+      "name": "观察任务与偏好差异",
+      "version": "public-reference-1",
+      "description": "同一场景下的观察目标、对象及任务差别。",
+      "source_label": "作者授权提供的绘图参考预览",
+      "source_url": null,
+      "preference_level": "reference",
+      "reference_note": "仅供比较信息职责、构图与视觉语言；不作为SciTaste实测结果或通用方法模板。",
+      "original": {
+        "sha256": "3ab446c6d43495a08611904bd2cd06061303c63862fa2cc8a7dd62f979bab064",
+        "format": "png",
+        "bytes": 1299564,
+        "url": "/assets/figure-references/files/teaser-observer-task.png"
+      },
+      "preview": {
+        "sha256": "3ab446c6d43495a08611904bd2cd06061303c63862fa2cc8a7dd62f979bab064",
+        "format": "png",
+        "bytes": 1299564,
+        "url": "/assets/figure-references/files/teaser-observer-task.png"
+      },
+      "extras": []
+    },
+    {
+      "id": "method-reflection-loop",
+      "project": "作者参考",
+      "kind": "method",
+      "collection": "author",
+      "name": "预测与反思调整循环",
+      "version": "public-reference-1",
+      "description": "模型、分割、可见反馈和终止分支的组织。",
+      "source_label": "作者授权提供的绘图参考预览",
+      "source_url": null,
+      "preference_level": "reference",
+      "reference_note": "仅供比较信息职责、构图与视觉语言；不作为SciTaste实测结果或通用方法模板。",
+      "original": {
+        "sha256": "9aab5bd83e4bfee64cbbad1b860c19deb42866fdb190cd2c94ad77b5640e7be2",
+        "format": "png",
+        "bytes": 1133685,
+        "url": "/assets/figure-references/files/method-reflection-loop.png"
+      },
+      "preview": {
+        "sha256": "9aab5bd83e4bfee64cbbad1b860c19deb42866fdb190cd2c94ad77b5640e7be2",
+        "format": "png",
+        "bytes": 1133685,
+        "url": "/assets/figure-references/files/method-reflection-loop.png"
+      },
+      "extras": []
+    },
+    {
+      "id": "method-evidence-acquisition",
+      "project": "作者参考",
+      "kind": "method",
+      "collection": "author",
+      "name": "分步取证与训练结构",
+      "version": "public-reference-1",
+      "description": "具体轨迹、中间证据、门控和监督的表达。",
+      "source_label": "作者授权提供的绘图参考预览",
+      "source_url": null,
+      "preference_level": "reference",
+      "reference_note": "仅供比较信息职责、构图与视觉语言；不作为SciTaste实测结果或通用方法模板。",
+      "original": {
+        "sha256": "137efdc9fa640e1325da505d690f72716a999599e8671a2f8e6777e640b5b679",
+        "format": "png",
+        "bytes": 922432,
+        "url": "/assets/figure-references/files/method-evidence-acquisition.png"
+      },
+      "preview": {
+        "sha256": "137efdc9fa640e1325da505d690f72716a999599e8671a2f8e6777e640b5b679",
+        "format": "png",
+        "bytes": 922432,
+        "url": "/assets/figure-references/files/method-evidence-acquisition.png"
+      },
+      "extras": []
+    },
+    {
+      "id": "method-multiview-report",
+      "project": "作者参考",
+      "kind": "method",
+      "collection": "author",
+      "name": "多视图与结构化报告",
+      "version": "public-reference-1",
+      "description": "多视图条件、训练/冻结身份与解释输出的布局。",
+      "source_label": "作者授权提供的绘图参考预览",
+      "source_url": null,
+      "preference_level": "reference",
+      "reference_note": "仅供比较信息职责、构图与视觉语言；不作为SciTaste实测结果或通用方法模板。",
+      "original": {
+        "sha256": "2fa4d6b4efaecc762657e7e5cda185c8b58d01eb384f30793f2f7bdb2cab130d",
+        "format": "png",
+        "bytes": 463030,
+        "url": "/assets/figure-references/files/method-multiview-report.png"
+      },
+      "preview": {
+        "sha256": "2fa4d6b4efaecc762657e7e5cda185c8b58d01eb384f30793f2f7bdb2cab130d",
+        "format": "png",
+        "bytes": 463030,
+        "url": "/assets/figure-references/files/method-multiview-report.png"
+      },
+      "extras": []
+    },
+    {
+      "id": "method-reference-relations",
+      "project": "作者参考",
+      "kind": "method",
+      "collection": "author",
+      "name": "参照与关系证据",
+      "version": "public-reference-1",
+      "description": "同一场景下的候选、关系编码与推理消费者。",
+      "source_label": "作者授权提供的绘图参考预览",
+      "source_url": null,
+      "preference_level": "reference",
+      "reference_note": "仅供比较信息职责、构图与视觉语言；不作为SciTaste实测结果或通用方法模板。",
+      "original": {
+        "sha256": "d94e64d118adb54c041d5f6fe6889eb2d5a0c574279a8dc167fdaf484215586e",
+        "format": "png",
+        "bytes": 959652,
+        "url": "/assets/figure-references/files/method-reference-relations.png"
+      },
+      "preview": {
+        "sha256": "d94e64d118adb54c041d5f6fe6889eb2d5a0c574279a8dc167fdaf484215586e",
+        "format": "png",
+        "bytes": 959652,
+        "url": "/assets/figure-references/files/method-reference-relations.png"
+      },
+      "extras": []
+    }
+  ],
+  "package_url": null,
+  "download_note": "逐图下载已审阅预览；不分发本地论文工程、隐藏元数据或研究台账。"
+}

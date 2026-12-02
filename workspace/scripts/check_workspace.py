@@ -35,6 +35,10 @@ def main():
         env = {k: v for k, v in os.environ.items()
                if not any(word in k.upper() for word in ["API_KEY", "TOKEN", "PASSWORD", "SECRET"])}
         env["SCITASTE_REPORT_ROOT"] = str(fixture / "report")
+        env["SCITASTE_SYNC_REGISTRY"] = str(fixture / "registry.json")
+        env["SCITASTE_SYNC_DATABASE"] = str(fixture / "sync.sqlite")
+        env["SCITASTE_RESOURCE_HOME"] = str(fixture / "private-resources")
+        env["SCITASTE_SUPERVISOR_HOME"] = str(fixture / "private-supervisor")
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
         def request(path, method="GET", body=None, headers=None):
@@ -43,7 +47,7 @@ def main():
                 f"http://127.0.0.1:{port}" + path, data=data, method=method,
                 headers={"Content-Type": "application/json", **(headers or {})})
             try:
-                response = opener.open(req, timeout=15)
+                response = opener.open(req, timeout=60)
             except urllib.error.HTTPError as exc:
                 response = exc
             with response:
@@ -84,6 +88,15 @@ def main():
                 check("catalogue_etag", request("/api/venues", headers={"If-None-Match": headers["ETag"]})[0] == 304)
                 check("catalogue_read_only", request("/api/venues", "POST", {})[0] == 405)
                 check("workspace_brand", b"SciTaste" in request("/")[2])
+                sync = request("/api/experiment-sync")[2]
+                check("empty_completion_sync_supported", sync["projects"] == [] and sync["events"] == [])
+                check("completion_sync_read_only", request("/api/experiment-sync", "POST", {})[0] == 405)
+                resource = request("/api/resource-coordination")[2]
+                check("empty_resource_coordination_supported", resource["resources"] == [] and resource["claims"] == [])
+                check("resource_coordination_read_only", request("/api/resource-coordination", "POST", {})[0] == 405)
+                check("fresh_supervisor_is_not_running", request("/api/research-supervisor")[2]["state"] == "not_running")
+                check("supervisor_read_only", request("/api/research-supervisor", "POST", {})[0] == 405)
+                check("resource_coordination_rejects_cross_site", request("/api/resource-coordination", headers={"Origin": "https://external.invalid"})[0] == 403)
                 path = "/api/experiments/fastresearch/projects"
                 body = {"project_id": "fresh-fixture", "title": "Fresh workspace",
                         "research_direction": "Temporary offline metadata check"}

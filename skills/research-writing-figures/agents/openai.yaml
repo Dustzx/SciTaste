@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研写作与绘图经验"
+  short_description: "打磨论文叙事与teaser图，积累可追溯反馈并主动汇报总结及技能更新"
+  default_prompt: "使用 $research-writing-figures 打磨当前论文与图稿，并总结本轮可复用经验、适用范围和技能更新。"
