@@ -1,0 +1,6 @@
+interface:
+  display_name: "持续证据驱动实验推进"
+  short_description: "依据每轮实测证据决策、实现、等待并接续实验，直至授权阶段终点而非单次验收"
+  default_prompt: "使用 $experiment-autopilot 持续推进已授权研究：依据实测证据选择并执行下一步，按吞吐估时实际等待，直至约定阶段终点或真实阻塞。"
+policy:
+  allow_implicit_invocation: true

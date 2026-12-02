@@ -17,7 +17,16 @@ def main():
     parser.add_argument(
         "--skill",
         default="research-report",
-        choices=["research-report", "research-paper-iteration"],
+        choices=[
+            "research-report",
+            "research-rebuttal",
+            "research-paper-iteration",
+            "experiment-autopilot",
+            "gpu-resource-coordination",
+            "research-progress-supervision",
+            "research-writing-figures",
+            "research-supplement",
+        ],
     )
     args = parser.parse_args()
     base = args.url.rstrip("/")
@@ -31,25 +40,34 @@ def main():
 
     with sync_playwright() as engine:
         browser = engine.chromium.launch(headless=True)
-        page = browser.new_page(viewport=dict(width=1440, height=1000), accept_downloads=True)
+        page = browser.new_page(
+            viewport=dict(width=1440, height=1000), accept_downloads=True
+        )
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on(
             "request",
-            lambda r: mutations.append(r.url) if r.method not in {"GET", "HEAD"} else None,
+            lambda r: (
+                mutations.append(r.url) if r.method not in {"GET", "HEAD"} else None
+            ),
         )
         page.goto(base + "/#/skills")
         card = page.locator('[data-core-skill="' + args.skill + '"]')
         card.wait_for(timeout=60000)
         check(
-            page.locator("nav a[aria-current=page]").inner_text().strip().endswith("核心技能"),
+            page.locator("nav a[aria-current=page]")
+            .inner_text()
+            .strip()
+            .endswith("核心技能"),
             "core skill discoverable in platform navigation",
         )
         card.locator("a").click()
         page.locator("[data-skill-prepare]").wait_for()
+        with urlopen(base + "/api/skills?skill=" + args.skill) as response:
+            registered = json.load(response)
         check(
             page.locator(".skill-documents details").count()
-            == (3 if args.skill == "research-report" else 4),
-            "full selected skill and references visible",
+            == sum(d["path"].endswith((".md", ".py")) for d in registered["documents"]),
+            "full linked skill references and helper source visible",
         )
         malicious = '<img src=x onerror="window.__skillXSS=1">'
         page.locator("#skill-project").fill("my-paper")
@@ -63,7 +81,10 @@ def main():
             and "SKILL.md" in value,
             "project goal and full skill enter task",
         )
-        check(not page.evaluate("Boolean(window.__skillXSS)"), "task user content stays literal")
+        check(
+            not page.evaluate("Boolean(window.__skillXSS)"),
+            "task user content stays literal",
+        )
         check(
             "等待执行助手" in page.locator("#skill-status").inner_text(),
             "preparation not labelled execution",
@@ -77,7 +98,8 @@ def main():
             archive = zipfile.ZipFile(path)
             metadata = json.loads(archive.read("TASK.json"))
             check(
-                archive.read("TASK.md").decode() == value, "download is the exact prepared prompt"
+                archive.read("TASK.md").decode() == value,
+                "download is the exact prepared prompt",
             )
             manifest = json.loads(archive.read("MANIFEST.json"))
             check(
@@ -105,12 +127,15 @@ def main():
         # Registered content must render as literal text even if future instructions include HTML.
         if args.skill == "research-paper-iteration":
             check(
-                page.locator(".skill-workflow li").count() == 6, "paper iteration workflow visible"
+                page.locator(".skill-workflow li").count() == 6,
+                "paper iteration workflow visible",
             )
         with urlopen(base + "/api/skills?skill=" + args.skill) as response:
             doc = json.load(response)
         doc["documents"][0]["content"] = malicious
-        page.route("**/api/skills?skill=" + args.skill, lambda route: route.fulfill(json=doc))
+        page.route(
+            "**/api/skills?skill=" + args.skill, lambda route: route.fulfill(json=doc)
+        )
         page.goto(base + "/#/skills/" + args.skill)
         page.reload()
         page.locator(".skill-documents").wait_for()
@@ -119,7 +144,9 @@ def main():
             and not page.evaluate("Boolean(window.__skillXSS)"),
             "instruction text escaped literally",
         )
-        check(not errors and not mutations, "browser has no errors or mutating requests")
+        check(
+            not errors and not mutations, "browser has no errors or mutating requests"
+        )
         browser.close()
     print(json.dumps(dict(passed_checks=len(checks), checks=checks, model_calls=0)))
 

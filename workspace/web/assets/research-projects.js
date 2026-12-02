@@ -35,7 +35,7 @@ window.ResearchProjects = (() => {
   }
 
   async function load() {
-    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 45000);
     try {
       const r = await fetch('/api/research/projects', {cache:'no-cache', signal:controller.signal});
       if (!r.ok) throw new Error('研究档案暂时不可读；原生项目仍可使用');
@@ -156,8 +156,13 @@ window.ResearchProjects = (() => {
     const branches=array(r.arms || r.branches), controls=array(r.controls || r.shared_controls), nextActions=array(r.next_actions);
     return panel('共享赛马与经验',`<p>${e(text(r.summary || r.objective || r.description || '在同一协议下比较机制，保留跨实现扩展入口。'))}</p>${r.status?badge(stateLabels[r.status] || text(r.status)):''}${r.resource?rows([['共享远端入口',r.resource.endpoint || '待核实'],['访问身份',r.resource.identity_verified?'已核实':'尚未核实'],['可用资源窗口',r.resource.window_verified?'已核实':'尚未核实']]):''}${r.current?note('当前状态',r.current):''}${r.protocol?note('共同协议',r.protocol):''}${branches.length?`<div class="rp-race-arms">${branches.map(b=>`<article><h3>${e(text(b.title || b.name || b.label || b.id || b.branch_id))}</h3>${b.state?badge(stateLabels[b.state] || b.state):''}<p>${e(text(b.summary || b.mechanism || b.hypothesis || b.next_gate || b.status))}</p>${b.stop_condition?note('停止条件',b.stop_condition,true):''}</article>`).join('')}</div>`:''}${list(controls)}${nextActions.length?list(nextActions):''}<div class="actions"><a class="button" href="#/experience">共享经验池 →</a></div>${sources(p,r.source_keys)}`,'rp-shared-race');
   }
+  function rebuttalBanner(p) {
+    if (!p.rebuttal) return '';
+    const deadline = new Date(p.rebuttal.rules.deadline_aoe).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+    return `<div class="rb-stage-banner"><p><strong>当前阶段：Rebuttal</strong> · 北京时间 ${e(deadline)} 截止 · 每review ${e(p.rebuttal.rules.response_character_limit)} 字符</p><a class="button primary" href="${link(p.project_id,{view:'rebuttal'})}">进入作者回复工作区 →</a></div>`;
+  }
   function progress(p) {
-    return (liveRace(p)?panel('当前实验进展',raceSnapshot(p),'rp-live-panel'):'')
+    return rebuttalBanner(p) + (liveRace(p)?panel('当前实验进展',raceSnapshot(p),'rp-live-panel'):'')
       + panel('研究问题与当前证据',`<p class="rp-lead">${e(p.summary || p.brief?.intro || '')}</p>${note(liveRace(p)?'研究证据历史':'当前做到',p.current || '进展待核实')}${note('当前主张',p.claim || '尚未形成已验证主张')}${axes(p)}${note('关键证据缺口',p.gap || '见版本与来源边界',true)}<div class="actions"><a class="button primary" href="${link(p.project_id,{view:'project-overview'})}">方法与版本 →</a><a class="button" href="${link(p.project_id,{view:'run-stage-explorer'})}">完整结果 →</a><a class="button" href="${link(p.project_id,{view:'data'})}">数据与案例 →</a></div>`)
       + sharedRace(p)
       + panel('下一步优先级',list(p.next_actions) || empty(p.next || '下一步待核实'));
@@ -186,16 +191,16 @@ window.ResearchProjects = (() => {
   function card(record) {
     const p=find(record.project_id);
     if (!p) return null;
-    const isTrainingFree=p.project_id==='fastresearch-cvpr2027', mainLink=isTrainingFree?'#/experiments/fastresearch-cvpr2027':link(p.project_id);
-    return `<article class="card rp-project-card" data-lab-project="${e(p.project_id)}" data-research-report="${e(p.report_id)}"><div class="card-top">${badge(projectStatus(p),'blue')}<span class="card-id">${e(p.report_id)}</span></div><h3><a href="${mainLink}">${e(p.title)}</a></h3>${raceSnapshot(p,true)}<p class="description clamp-three">${e(p.summary || '')}</p>${liveRace(p)?`<details class="rp-card-history"><summary>研究证据历史</summary><p>${e(p.current || '待核实')}</p></details>`:`<div class="rp-card-current"><small>当前做到</small><p>${e(p.current || '待核实')}</p></div>`}<div class="tags">${badge(array(p.methods).length+' 个方法档案')}${badge(array(p.results).length+' 组来源结果')}${badge(p.cases?.available?'案例来源已登记':'真实案例待接入')}</div>${isTrainingFree?`<div class="actions rp-card-entries"><a class="button button-small" href="${mainLink}">分支实验工作区 →</a><a class="button button-small" href="${link(p.project_id,{view:'project-overview'})}">研究简报 / 版本档案 →</a></div>`:''}<div class="card-foot"><span>${record.native_available===false?'只读证据档案':'原生计划＋证据档案'}</span><a href="${mainLink}">打开研究 →</a></div></article>`;
+    const isTrainingFree=p.project_id==='fastresearch-cvpr2027', mainLink=p.rebuttal?link(p.project_id,{view:'rebuttal'}):isTrainingFree?'#/experiments/fastresearch-cvpr2027':link(p.project_id);
+    return `<article class="card rp-project-card" data-lab-project="${e(p.project_id)}" data-research-report="${e(p.report_id)}"><div class="card-top">${badge(projectStatus(p),'blue')}<span class="card-id">${e(p.report_id)}</span></div><h3><a href="${mainLink}">${e(p.title)}</a></h3>${p.rebuttal?`<div class="rb-card-stage" data-rebuttal-card><strong>Rebuttal · 每review ${e(p.rebuttal.rules.response_character_limit)}字符</strong><span>北京时间 ${e(new Date(p.rebuttal.rules.deadline_aoe).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}))} 截止</span><a href="${link(p.project_id,{view:'rebuttal'})}">审稿意见与作者回复 →</a></div>`:''}${raceSnapshot(p,true)}<p class="description clamp-three">${e(p.summary || '')}</p>${liveRace(p)?`<details class="rp-card-history"><summary>研究证据历史</summary><p>${e(p.current || '待核实')}</p></details>`:`<div class="rp-card-current"><small>当前做到</small><p>${e(p.current || '待核实')}</p></div>`}<div class="tags">${badge(array(p.methods).length+' 个方法档案')}${badge(array(p.results).length+' 组来源结果')}${badge(p.cases?.available?'案例来源已登记':'真实案例待接入')}</div>${isTrainingFree?`<div class="actions rp-card-entries"><a class="button button-small" href="${mainLink}">分支实验工作区 →</a><a class="button button-small" href="${link(p.project_id,{view:'project-overview'})}">研究简报 / 版本档案 →</a></div>`:''}<div class="card-foot"><span>${record.native_available===false?'只读证据档案':'原生计划＋证据档案'}</span><a href="${mainLink}">打开研究 →</a></div></article>`;
   }
   async function render(id, params, options={}) {
     const p=find(id);
     if (!p) throw new Error('该研究的结构化档案尚未接入');
-    const method=params.get('view')==='method', pane=method?'project-overview':params.get('view')==='cases'?'data':navs.some(([key])=>key===params.get('view'))?params.get('view'):'project-progress';
+    const method=params.get('view')==='method', pane=method?'project-overview':params.get('view')==='cases'?'data':(params.get('view')==='rebuttal' || navs.some(([key])=>key===params.get('view')))?params.get('view'):'project-progress';
     const nativeAvailable=options.nativeAvailable ?? p.native_available ?? false;
-    const tabs=[...navs,...(nativeAvailable?nativeNavs:[])];
-    const content=pane==='project-introduction'?await window.ResearchIntroduction.render(id,p.cases):method?methodPage(p,params):pane==='project-overview'?overview(p):pane==='run-stage-explorer'?results(p,params):pane==='data'?cases(p):pane==='paper-evidence'?evidence(p):progress(p);
+    const tabs=[...navs,...(p.rebuttal || p.lifecycle==='submitted'?[['rebuttal','Rebuttal · 作者回复']]:[]),...(nativeAvailable?nativeNavs:[])];
+    const content=pane==='rebuttal'?window.ResearchRebuttal.render(p):pane==='project-introduction'?await window.ResearchIntroduction.render(id,p.cases):method?methodPage(p,params):pane==='project-overview'?overview(p):pane==='run-stage-explorer'?results(p,params):pane==='data'?cases(p):pane==='paper-evidence'?evidence(p):progress(p);
     return `<div class="rp-dossier" data-research-project="${e(p.project_id)}" data-research-view="${e(method?'method':pane)}"><a class="back-link" href="#/experiments">← 全部课题</a><div class="page-title"><div><h1>${e(p.title)}</h1><p>${e(p.subtitle || '')}</p></div>${badge(projectStatus(p),'blue')}</div><nav class="tabs lab-tabs" aria-label="研究课题工作区">${tabs.map(([key,label])=>`<a class="tab ${pane===key?'active':''}" ${pane===key?'aria-current="page"':''} href="${link(id,{view:key})}">${e(label)}</a>`).join('')}</nav><div class="rp-provenance"><span>内容复核 ${e(p.reviewed_at || '待核实')}</span><span>${e(p.source_time_note || '来源时间不等于当前运行状态')}</span><a href="#/progress?project=${encodeURIComponent(p.report_id)}">整体研究进展 ↗</a>${nativeAvailable?`<a href="/studio/#/projects/${encodeURIComponent(id)}?lang=zh-CN">完整研究桌面 ↗</a>`:badge('只读证据档案')}</div>${content}</div>`;
   }
   return {load, projects:projectList, card, has:id=>Boolean(find(id)), render, exportControls};

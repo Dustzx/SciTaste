@@ -180,3 +180,9 @@ For explicitly authorized paper/idea iteration, read
 fresh-context venue review, claim-critical experiments, evidence reconciliation,
 and either substantive rewrite/review or structure-preserving finalization.
 Skill maintenance alone does not start that research loop or grant resources.
+
+For shared GPU registration or admission, read `skills/gpu-resource-coordination/SKILL.md`. The workspace coordinator maintains private runtime claims alongside native project bindings; it never launches or preempts research. Keep connections, device observations and capacity values in the installation's private resource directory, outside publications and skill packages.
+
+Project-side GPU utilization takes priority: use the coordination skill to refresh the explicitly allowed pool, atomically reserve an appropriate idle device set, execute authorized work once, verify exit, release and continue. Existing allocations require reconciliation before any launch. The optional manager remains disabled by default and is not a prerequisite for project execution.
+
+Before reserving or launching an integrated project run, maintain its canonical `integration_dir/runtime/PROJECT_STATE.json` using `workspace/scripts/project_runtime.py prepare`, referencing the existing main table, plan and authorization SHA. Reserve next, then record a single `begin-launch` before invoking the approved launcher. Publish actual local summaries through the already authorized channel; heartbeats do not prove progress. Follow `workspace/docs/PROJECT_RUNTIME.md`. Missing/stale/conflicting state must not qualify scheduling. Manager automation remains disabled by default. Keep all real state and task records private.

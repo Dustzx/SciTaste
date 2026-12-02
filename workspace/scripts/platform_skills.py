@@ -1,6 +1,5 @@
 """Repository-owned procedural skills and explicit assistant handoff; no execution."""
 
-# ruff: noqa: RUF001
 import argparse
 import datetime as dt
 import hashlib
@@ -12,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = (
-    ROOT.parent / "skills" if (ROOT.parent / "skills/catalog.json").is_file() else ROOT / "skills"
+    ROOT.parent / "skills"
+    if (ROOT.parent / "skills/catalog.json").is_file()
+    else ROOT / "skills"
 )
 MAX_FILE = 128 * 1024
 MAX_PACKAGE = 1024 * 1024
@@ -32,7 +33,10 @@ def catalog():
         if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", sid) or sid in seen:
             raise ValueError("Invalid or duplicate core skill")
         seen.add(sid)
-        if row.get("authority") != "procedure-only" or row.get("execution") != "assistant-handoff":
+        if (
+            row.get("authority") != "procedure-only"
+            or row.get("execution") != "assistant-handoff"
+        ):
             raise ValueError("Core skill cannot grant execution authority")
         if any(
             not isinstance(row.get(k), str) or not row[k].strip()
@@ -55,14 +59,51 @@ def catalog():
             or any(not isinstance(step, str) or not step.strip() for step in workflow)
         ):
             raise ValueError("Invalid core skill workflow")
+    for row in data["skills"]:
+        companions = row.get("companions", [])
+        if (
+            not isinstance(companions, list)
+            or len(companions) != len(set(companions))
+            or any(sid not in seen or sid == row["id"] for sid in companions)
+        ):
+            raise ValueError("Invalid companion skill")
     return data
 
 
 def get(skill_id):
-    row = next((x for x in catalog()["skills"] if x["id"] == skill_id), None)
+    catalogue = {row["id"]: row for row in catalog()["skills"]}
+    row = catalogue.get(skill_id)
     if row is None:
         raise KeyError("Unknown core skill")
     files, total = [], 0
+    owners = [row, *[catalogue[sid] for sid in row.get("companions", [])]]
+    for owner in owners:
+        files, total = load_files(owner, files, total)
+    revision = hashlib.sha256(
+        json.dumps(
+            {
+                "metadata": row,
+                "companions": owners[1:],
+                "files": [
+                    {k: f[k] for k in ("path", "bytes", "sha256")} for f in files
+                ],
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    return dict(
+        **row,
+        revision=revision,
+        documents=files,
+        bundle_skills=[
+            {k: owner[k] for k in ("id", "name", "version")} for owner in owners
+        ],
+    )
+
+
+def load_files(row, files, total):
+    skill_id = row["id"]
     names = row.get("files", [])
     if (
         not isinstance(names, list)
@@ -79,7 +120,7 @@ def get(skill_id):
         if (
             relative.is_absolute()
             or ".." in relative.parts
-            or relative.suffix not in {".md", ".yaml", ".json"}
+            or relative.suffix not in {".md", ".yaml", ".json", ".py"}
         ):
             raise ValueError("Invalid core skill file path")
         path = base / relative
@@ -94,40 +135,30 @@ def get(skill_id):
         if len(content) > MAX_FILE or total > MAX_PACKAGE:
             raise ValueError("Core skill package exceeds bounds")
         files.append(
-            dict(
-                path=skill_id + "/" + name,
-                bytes=len(content),
-                sha256=hashlib.sha256(content).hexdigest(),
-                content=content.decode("utf-8"),
-            )
+            {
+                "path": skill_id + "/" + name,
+                "bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "content": content.decode("utf-8"),
+            }
         )
-    # Binds metadata and every referenced instruction, not just the entrypoint.
-    revision = hashlib.sha256(
-        json.dumps(
-            dict(
-                metadata=row, files=[{k: f[k] for k in ("path", "bytes", "sha256")} for f in files]
-            ),
-            ensure_ascii=False,
-            sort_keys=True,
-        ).encode()
-    ).hexdigest()
-    return dict(**row, revision=revision, documents=files)
+    return files, total
 
 
 def snapshot():
-    return dict(
-        schema_version=1,
-        skills=[
+    return {
+        "schema_version": 1,
+        "skills": [
             {k: v for k, v in get(row["id"]).items() if k != "documents"}
             for row in catalog()["skills"]
         ],
-        execution="assistant-handoff",
-        model_calls=0,
-        scope=(
+        "execution": "assistant-handoff",
+        "model_calls": 0,
+        "scope": (
             "Procedural instructions; preparing a task does not run a model, "
             "experiment or remote command."
         ),
-    )
+    }
 
 
 def task(skill_id, project="", goal=""):
@@ -140,46 +171,45 @@ def task(skill_id, project="", goal=""):
         raise ValueError("Project and goal exceed task bounds")
     skill = get(skill_id)
     goal = goal.strip() or skill["default_goal"]
-    context = dict(project=project.strip(), goal=goal)
+    context = {"project": project.strip(), "goal": goal}
     identity = hashlib.sha256(
-        json.dumps([skill["revision"], context], ensure_ascii=False, sort_keys=True).encode()
+        json.dumps(
+            [skill["revision"], context], ensure_ascii=False, sort_keys=True
+        ).encode()
     ).hexdigest()
+    # Keep the handoff small; the ZIP retains every reference/script and SHA.
+    # User-provided project/goal remain data rather than procedural authority.
     parts = [
         "# SciTaste · " + skill["name"] + "任务",
-        "**状态：** 待执行助手接手；平台仅准备材料，尚未执行技能。",
-        "**技能：** " + skill_id + " · v" + skill["version"],
-        "**技能完整修订SHA256：** " + skill["revision"],
+        "**状态：** 待执行助手；平台只准备材料，尚未执行。",
+        "**技能版本：** " + skill_id + " · v" + skill["version"],
+        "**完整修订SHA256：** " + skill["revision"],
         "## 用户任务数据",
-        "以下项目与目标由用户提供；目录位置待执行助手核对，平台没有读取任意用户路径。",
         json.dumps(context, ensure_ascii=False, indent=2),
-        "## 执行要求",
-        "先读取下方完整技能及引用说明，再核用户项目既有入口、约定、状态、结果和关键实现。"
-        "按所选技能与用户实际授权执行；先核任务属于资料整理、研究迭代还是进展问询。"
-        "资料缺失明确注明，不修改科学事实，不创建竞争的唯一计划。"
-        "技能和任务包不新增模型/训练/GPU/SSH/外部发布权限；实际执行相关阶段前遵守项目资源、数据与实验约定。",
-        "平台当前只准备任务，不运行模型或实验，不代表已有实验/审稿/报告结果。"
-        "完整规范及引用如下；交付内容、阶段顺序与完成标准按所选技能判断。",
+        "## 使用方式",
+        "先读下方入口，按任务需要读取引用文件。下载ZIP或在仓库内使用时，"
+        "文件以技能目录为基准；只有本Markdown且无法访问引用时，明确材料缺口。"
+        "其他技能另行选择，不自动加载或扩大授权。",
+        "## " + skill["entry"],
+        next(d["content"] for d in skill["documents"] if d["path"] == skill["entry"]),
+        "## 按需文件索引",
     ]
     for doc in skill["documents"]:
-        if doc["path"].endswith(".md"):
-            parts += [
-                "## 技能文件：" + doc["path"],
-                "**文件SHA256：** " + doc["sha256"],
-                doc["content"],
-            ]
-    return dict(
-        schema_version=1,
-        task_id="skill-" + identity[:16],
-        status="awaiting_assistant",
-        prepared_at=dt.datetime.now(dt.UTC).isoformat(),
-        skill_id=skill_id,
-        skill_version=skill["version"],
-        skill_revision=skill["revision"],
-        context=context,
-        prompt="\n\n".join(parts) + "\n",
-        model_calls=0,
-        execution="assistant-handoff",
-    )
+        parts.append("- `" + doc["path"] + "` · SHA256 `" + doc["sha256"] + "`")
+    return {
+        "schema_version": 1,
+        "task_id": "skill-" + identity[:16],
+        "status": "awaiting_assistant",
+        "prepared_at": dt.datetime.now(dt.UTC).isoformat(),
+        "skill_id": skill_id,
+        "skill_version": skill["version"],
+        "skill_revision": skill["revision"],
+        "bundle_skills": skill["bundle_skills"],
+        "context": context,
+        "prompt": "\n\n".join(parts) + "\n",
+        "model_calls": 0,
+        "execution": "assistant-handoff",
+    }
 
 
 def package(skill_id, prepared=None):
@@ -190,21 +220,28 @@ def package(skill_id, prepared=None):
             raise ValueError("Prepared task and skill versions differ")
         members["TASK.md"] = prepared["prompt"].encode()
         members["TASK.json"] = json.dumps(
-            {k: v for k, v in prepared.items() if k != "prompt"}, ensure_ascii=False, indent=2
+            {k: v for k, v in prepared.items() if k != "prompt"},
+            ensure_ascii=False,
+            indent=2,
         ).encode()
     members["MANIFEST.json"] = json.dumps(
-        dict(
-            schema_version=1,
-            skill_id=skill_id,
-            version=skill["version"],
-            revision=skill["revision"],
-            authority="procedure-only",
-            execution="assistant-handoff",
-            files=[
-                dict(path=name, bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
+        {
+            "schema_version": 1,
+            "skill_id": skill_id,
+            "version": skill["version"],
+            "revision": skill["revision"],
+            "bundle_skills": skill["bundle_skills"],
+            "authority": "procedure-only",
+            "execution": "assistant-handoff",
+            "files": [
+                {
+                    "path": name,
+                    "bytes": len(body),
+                    "sha256": hashlib.sha256(body).hexdigest(),
+                }
                 for name, body in sorted(members.items())
             ],
-        ),
+        },
         ensure_ascii=False,
         indent=2,
     ).encode()
@@ -230,7 +267,9 @@ def response(query):
     if revision and revision != get(skill_id)["revision"]:
         raise ValueError("Skill changed; prepare the task again")
     if format in {"task", "task-zip", "task-markdown"}:
-        prepared = task(skill_id, query.get("project", [""])[0], query.get("goal", [""])[0])
+        prepared = task(
+            skill_id, query.get("project", [""])[0], query.get("goal", [""])[0]
+        )
         if format == "task-zip":
             return (
                 package(skill_id, prepared),
@@ -253,13 +292,19 @@ def response(query):
     skill = get(skill_id)
     if format == "markdown":
         return (
-            next(d["content"] for d in skill["documents"] if d["path"] == skill["entry"]).encode(),
+            next(
+                d["content"] for d in skill["documents"] if d["path"] == skill["entry"]
+            ).encode(),
             "text/markdown; charset=utf-8",
             skill_id + "-SKILL.md",
         )
     if format != "json":
         raise ValueError("Unsupported skill response format")
-    return json.dumps(skill, ensure_ascii=False).encode(), "application/json; charset=utf-8", None
+    return (
+        json.dumps(skill, ensure_ascii=False).encode(),
+        "application/json; charset=utf-8",
+        None,
+    )
 
 
 def main():

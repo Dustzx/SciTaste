@@ -22,7 +22,7 @@ window.FastResearchLab = (() => {
   async function api(path, options={}) {
     if (options.method && options.method !== 'GET' && !status) await loadStatus();
     const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),120000);
+    const timer = setTimeout(()=>controller.abort(),options.timeoutMs ?? 120000);
     try {
       const response = await fetch('/api/experiments/' + path, {cache:'no-cache', ...options, signal:controller.signal,
         headers:{'Content-Type':'application/json', ...(status && options.method && options.method !== 'GET' ? {'X-FastResearch-CSRF':status.csrf_token} : {}), ...options.headers}});
@@ -83,7 +83,7 @@ window.FastResearchLab = (() => {
 
   async function gallery() {
     current=null;
-    const responses=await Promise.allSettled([window.ProjectEvidence.cards(),window.ResearchProjects.load(),api('fastresearch/projects')]);
+    const responses=await Promise.allSettled([window.ProjectEvidence.cards(),window.ResearchProjects.load(),api('fastresearch/projects',{timeoutMs:8000})]);
     const failures=[], merged=new Map();
     if (responses[1].status==='fulfilled') for (const p of window.ResearchProjects.projects()) merged.set(p.project_id,{...p,origin:'fastresearch'});
     else failures.push(responses[1].reason.message);
@@ -114,7 +114,7 @@ window.FastResearchLab = (() => {
         await window.ResearchProjects.load();
         if (epoch!==renderEpoch) return '';
         const profile=window.ResearchProjects.projects().find(item=>item.project_id===project);
-        const researchView=['project-introduction','project-progress','project-overview','method','run-stage-explorer','data','cases','paper-evidence'].includes(pane);
+        const researchView=['project-introduction','project-progress','project-overview','method','run-stage-explorer','data','cases','paper-evidence','rebuttal'].includes(pane);
         if (profile && (researchView || !profile.native_available)) {
           current=null;
           return window.ResearchProjects.render(project,p,{nativeAvailable:profile.native_available});

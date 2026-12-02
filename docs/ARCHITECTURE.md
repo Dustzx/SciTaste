@@ -42,6 +42,10 @@ Knowledge 保存已知事实，Taste 保存“此情境为何选择这个行动�
 
 第一方可复用流程随仓库`skills/catalog.json`与`skills/<id>/`分发。workspace的`platform_skills.py`按显式文件清单加载、绑定完整内容SHA，并为执行助手准备任务；`/#/skills`提供规范、模板、流程展示、技能包和任务下载。research-report用于汇报整理；research-paper-iteration用于完整意向稿、独立会议审稿、关键实验及证据驱动定稿。任务编排提示遵循所选技能，准备任务与实际执行分别记录。注册/准备不调用模型，也不自动进入原生harness动作选择；科学事实、Taste策略与执行授权仍由原模块维护。
 
+GPU资源协调由项目端按任务峰值和剩余显存选择同卡共享或有理由的独占，统一私有台账原子保护完整预约预算。受核验的同项目/owner常驻显存抵扣只避免重复计账，不削减旧峰值；共享范围一直保留到启动复核。利用诊断区分预算差距与小预算整卡独占，网页仅投影定性提示，诊断不启动、抢占或改变现有预约。
+
+资源看板通过只读投影每30秒同步资源卡片、任务分栏和本次浏览的变化记录。台账同步与设备观测使用独立时间，断线保留并明确标记上次快照。分布图按任务记录计数，不推断显存利用率或设备空闲；显示更新与管理端执行保持分离。
+
 ## 数据与信息权威
 
 | 信息 | 唯一维护位置 |
@@ -72,3 +76,22 @@ Knowledge 保存已知事实，Taste 保存“此情境为何选择这个行动�
 - [评测和科学合同](evaluation/README.md)
 - [界面使用说明](guides/GENERATIVE_UI.md)
 - [范围与长期验收](ROADMAP.md)
+
+
+## Optional private-network gateway
+
+The integrated workspace can expose its loopback service through a separate authenticated HTTPS gateway. The gateway validates its external host and origin before translating legitimate requests to the owned loopback service, retaining the upstream CSRF gate. Its generated credentials, endpoint, certificate and key belong to the installation’s private directory. This is a single trusted installation user’s remote interface, not a multi-tenant authorization system or a research scheduler. Deployment details live in `workspace/docs/REMOTE_ACCESS.md`.
+
+资源观测后台与任务调度分离：页面进入、手动查询或显式开启的实时监测触发固定私有登记的只读传感器，跨窗口/进程去重，60秒冷却、最多2个并发。实时监测默认关闭；到期入口跳过，失败不刷新旧观测。状态与控制沿用本机同源、CSRF和可选认证网关边界，连接、测量及错误详情不进入公开资产。
+
+作者回复工作区以当届规则、实际提交件SHA、review原文和问题—证据映射为来源，作为已投稿课题的独立子页与卡片状态。浏览器草稿与原项目事实、会议提交分别维护；冻结PDF仅由登记来源且校验SHA后提供。格式检查不认证证据，界面不向会议系统写入。
+
+逐条意见图通过来源索引读取原评语清单、子问、策略与共享证据节点，后端验证引用并计算遗漏/来源变更，前端按reviewer和意见联动展示。research-rebuttal作为独立流程技能维护当届规则、事实边界、正式回复范围及交接；不将覆盖率、事实核实、草稿、真实提交或科学验收混为一谈。
+
+The author-response projection computes minimum evidence coverage and shared work ordering from source-owned contracts. It keeps full collection, limited response readiness, draft status and actual submission separate. Reviewer coverage rounds and bounded source-specific rating/confidence priors are planning hints; they do not dispatch research tasks.
+
+## Portable procedure loading
+
+The core-skill handoff embeds only the selected entrypoint plus a SHA-index of supporting files. A ZIP contains all declared references and helpers; other skills are selected separately. Revision identity covers the entire declared package, so a reference edit invalidates stale downloads without requiring unrelated procedures in context.
+
+The figure library serves registered local assets by ID/SHA and a separately reviewed public reference catalog. Public reference media are pinned in their manifest; installation-private source paths and manuscripts are outside the package.

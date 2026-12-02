@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研 Rebuttal 逐条核查与回复"
+  short_description: "逐条对应审稿意见、回复策略和证据，守住当届规则、真实来源与正式回复范围"
+  default_prompt: "使用 $research-rebuttal 核对实际提交件和当届规则，逐条映射每位reviewer的问题、策略与已有证据，维护可视化和交接，不主动启动实验或提交回复。"

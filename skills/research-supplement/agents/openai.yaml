@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研补充材料打磨"
+  short_description: "对齐正文承诺与真实证据，打磨补充材料叙述、图表、引用并交付同版工程"
+  default_prompt: "使用 $research-supplement 核对当前正文与补充材料，按指定基线整理实质增量、调整叙述和版面，并交付可核验的同版PDF与源包。"

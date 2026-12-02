@@ -1,0 +1,16 @@
+[Unit]
+Description=SciTaste authenticated private-network HTTPS gateway
+After=network.target fastresearch-web.service
+Wants=fastresearch-web.service
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+ExecStart=@PYTHON@ @SCRIPT@ --config @CONFIG@
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

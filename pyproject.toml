@@ -78,6 +78,10 @@ select = ["E", "F", "I", "B", "UP", "RUF"]
 ignore = ["UP040", "UP046", "UP047"]
 
 [tool.ruff.lint.per-file-ignores]
+# Standalone helpers also run on Python 3.9; the project runtime targets 3.12.
+"skills/experiment-autopilot/scripts/wait_window.py" = ["UP017"]
+# Keep SQL statements and Chinese diagnostic text readable in this portable CLI.
+"skills/project-collaboration/scripts/collab.py" = ["UP017", "E501", "RUF001"]
 # Research output templates retain full source identifiers and paragraphs.
 "scripts/analyze_researchclawbench_system_pair.py" = ["E501"]
 "scripts/compile_researchclawbench_taste_overlay.py" = ["E501"]

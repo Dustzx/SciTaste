@@ -15,7 +15,7 @@ from scitaste.model_nodes import (
 
 def test_runtime_config_rejects_embedded_secret_without_reflecting_value(tmp_path: Path) -> None:
     config = tmp_path / "secret.json"
-    secret = "sk-do-not-reflect-this-value"
+    secret = "fixture-secret-do-not-reflect"
     config.write_text(json.dumps({"secret": secret}), encoding="utf-8")
 
     with pytest.raises(ModelNodeRuntimeError) as error:

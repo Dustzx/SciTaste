@@ -38,3 +38,7 @@
 - 通用能力变更更新对应模块文档；本页仅在方向或退出条件改变时修改。
 - 会议日期以版本化场所目录及具体项目计划为准，旧十天计划和会议名称不作为当前调度依据。
 - 文献和冻结合同见[研究资料](research/README.md)与[评测入口](evaluation/README.md)；以前的阶段流水见[历史档案](archive/README.md)。
+
+作者回复工作台已支持最低回复依据与完整实证的独立状态、跨review证据联动和有界评分/confidence优先级建议。后续验收持续要求：来源变化能使旧就绪状态待复核；不因建议排序自动启动实验或推断会议提交。
+
+Public procedure maintenance: keep entrypoints focused, route conditional detail to references, and validate portable packages in an empty installation. Preserve scientific/operational contracts when reducing repetition; do not infer research effectiveness from engineering checks.

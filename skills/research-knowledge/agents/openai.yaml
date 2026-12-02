@@ -1,0 +1,3 @@
+interface:
+  display_name: "Research Knowledge Coordination"
+  short_description: "关联同话题实验，跨窗口判重复并检索来源绑定证据与经验"

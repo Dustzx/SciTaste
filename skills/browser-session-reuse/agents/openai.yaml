@@ -1,0 +1,4 @@
+interface:
+  display_name: "网页会话复用"
+  short_description: "复用本人已有网页登录，在独立会话中验证访问并完成范围内操作"
+  default_prompt: "使用 $browser-session-reuse 复用已有浏览器登录，核验目标网页访问并按本次授权执行。"

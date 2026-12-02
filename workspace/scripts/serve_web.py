@@ -23,9 +23,16 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import research_registry
 import progress_board
 import research_dossiers
+import research_rebuttal
 import research_introductions
 import research_export
 import platform_skills
+import figure_assets
+import experiment_sync
+import resource_coordinator
+import resource_monitor
+import research_supervisor
+import project_runtime
 import venue_catalog
 from scitaste_bridge import BRIDGE, BridgeError
 from studio_gateway import StudioGateway
@@ -244,6 +251,30 @@ class Handler(BaseHTTPRequestHandler):
                         "counts": {k: len(registry[k]) for k in ("benchmarks", "results", "methods", "ideas")},
                         "uptime_seconds": round(time.time() - STARTED), "data_version": snapshot["etag"].strip('"')}
                 self.respond(json.dumps(body).encode(), "application/json; charset=utf-8", head=head)
+            elif path == "/api/resource-monitor":
+                self.monitor_request(head)
+            elif path in {'/api/resource-coordination', '/api/research-supervisor', '/api/project-runtime'}:
+                expected = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
+                origin = self.headers.get('Origin')
+                if (self.client_address[0] not in {'127.0.0.1', '::1'} or self.headers.get('Host', '') not in expected
+                        or (origin and origin not in {'http://' + host for host in expected})
+                        or self.headers.get('Sec-Fetch-Site') == 'cross-site'):
+                    self.error_json(403, '资源接口仅接受本机同源访问', head)
+                    return
+                body = project_runtime.snapshot() if path == '/api/project-runtime' else research_supervisor.snapshot() if path == '/api/research-supervisor' else resource_coordinator.snapshot(include_hardware=True)
+                self.respond(json.dumps(body, ensure_ascii=False).encode(), 'application/json; charset=utf-8', head=head)
+            elif path == '/api/experiment-sync':
+                body = experiment_sync.snapshot()
+                self.respond(json.dumps(body, ensure_ascii=False).encode(), 'application/json; charset=utf-8', head=head)
+            elif path == '/api/figure-assets':
+                try:
+                    body, mime, filename = figure_assets.response(parse_qs(request.query, keep_blank_values=True))
+                except KeyError:
+                    self.error_json(404, '素材未登记', head)
+                except (ValueError, OSError):
+                    self.error_json(400, '素材请求或内容校验失败', head)
+                else:
+                    self.respond(body, mime, filename=filename, head=head)
             elif path == '/api/skills':
                 try:
                     body, mime, filename = platform_skills.response(parse_qs(request.query))
@@ -265,6 +296,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(json.dumps(research_introductions.snapshot(), ensure_ascii=False).encode(), 'application/json; charset=utf-8', head=head)
             elif path == '/api/research/projects':
                 self.respond(json.dumps(research_dossiers.snapshot(), ensure_ascii=False).encode(), 'application/json; charset=utf-8', head=head)
+            elif path == '/api/research/rebuttal/artifact':
+                query = parse_qs(request.query)
+                try:
+                    body, filename = research_rebuttal.artifact(research_dossiers.PROFILES,
+                        query.get('project', [''])[0], query.get('artifact', [''])[0])
+                    self.respond(body, 'application/pdf', filename=filename, head=head)
+                except (ValueError, KeyError, OSError):
+                    self.error_json(409, '提交件缺失或与冻结SHA不一致，请重新核对来源', head)
             elif path == '/api/research/export':
                 query = parse_qs(request.query)
                 try:
@@ -312,8 +351,38 @@ class Handler(BaseHTTPRequestHandler):
             print("Research file read failed:", type(exc).__name__, str(exc), flush=True)
             self.error_json(503, "研究数据未通过读取或校验，请修复本地数据后重新同步", head)
 
+    def monitor_request(self, head=False):
+        expected = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
+        if (self.client_address[0] not in {'127.0.0.1', '::1'} or self.headers.get('Host', '') not in expected
+                or (self.headers.get('Origin') and self.headers['Origin'] not in {'http://' + h for h in expected})
+                or self.headers.get('Sec-Fetch-Site') == 'cross-site'):
+            self.error_json(403, '资源查询仅接受同源访问', head)
+            return
+        try:
+            if self.command in {'GET', 'HEAD'}:
+                result = dict(resource_monitor.snapshot(), csrf_token=CSRF_TOKEN)
+            else:
+                if not secrets.compare_digest(self.headers.get('X-FastResearch-CSRF', ''), CSRF_TOKEN):
+                    self.error_json(403, '请刷新页面后查询资源', head)
+                    return
+                size = int(self.headers.get('Content-Length', '0'))
+                if self.headers.get_content_type() != 'application/json' or not 0 < size <= 1024:
+                    raise ValueError('Invalid monitor request')
+                payload = json.loads(self.rfile.read(size))
+                if payload == {'action': 'refresh'}:
+                    result = resource_monitor.trigger()
+                elif set(payload) == {'action', 'enabled'} and payload['action'] == 'configure':
+                    result = resource_monitor.configure(payload['enabled'])
+                else:
+                    raise ValueError('Invalid monitor action')
+            self.respond(json.dumps(result).encode(), 'application/json; charset=utf-8', head=head)
+        except (OSError, ValueError, TypeError, KeyError):
+            self.error_json(503, '设备观测服务暂不可用', head)
+
     def do_POST(self):
-        if re.match(r"^/api/v[1-4]/", urlsplit(self.path).path):
+        if urlsplit(self.path).path == "/api/resource-monitor" and self.command == "POST":
+            self.monitor_request()
+        elif re.match(r"^/api/v[1-4]/", urlsplit(self.path).path):
             self.native_request()
         elif urlsplit(self.path).path.startswith("/api/experiments/"):
             self.experiment_request()
@@ -336,12 +405,19 @@ def main():
         os.chdir(BRIDGE.source)
     state()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
+    sync_stop = threading.Event()
+    sync_worker = threading.Thread(target=experiment_sync.watch, args=(sync_stop,), daemon=True)
+    sync_worker.start()
+    threading.Thread(target=resource_monitor.watch, args=(sync_stop,), daemon=True).start()
+    runtime_worker = threading.Thread(target=project_runtime.watch, args=(sync_stop,), daemon=True)
+    runtime_worker.start()
     print(f"SciTaste serving at http://{args.host}:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        sync_stop.set()
         server.server_close()
         STUDIO.close()
 

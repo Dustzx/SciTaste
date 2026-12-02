@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "approved_media_sha256": {
+    "workspace/web/assets/figure-references/files/teaser-observer-task.png": "3ab446c6d43495a08611904bd2cd06061303c63862fa2cc8a7dd62f979bab064",
+    "workspace/web/assets/figure-references/files/method-reflection-loop.png": "9aab5bd83e4bfee64cbbad1b860c19deb42866fdb190cd2c94ad77b5640e7be2",
+    "workspace/web/assets/figure-references/files/method-evidence-acquisition.png": "137efdc9fa640e1325da505d690f72716a999599e8671a2f8e6777e640b5b679",
+    "workspace/web/assets/figure-references/files/method-multiview-report.png": "2fa4d6b4efaecc762657e7e5cda185c8b58d01eb384f30793f2f7bdb2cab130d",
+    "workspace/web/assets/figure-references/files/method-reference-relations.png": "d94e64d118adb54c041d5f6fe6889eb2d5a0c574279a8dc167fdaf484215586e"
+  },
+  "scope": "Author-authorized drawing references; image contents manually reviewed. No benchmark score charts or experiment tables."
+}

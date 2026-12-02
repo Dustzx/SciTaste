@@ -1,0 +1,6 @@
+interface:
+  display_name: "项目推进感知与管理"
+  short_description: "联合观察真实产出与GPU状态，按授权和证据门跨项目及时接续任务"
+  default_prompt: "使用 $research-progress-supervision 统筹现有项目与GPU资源，检查真实推进、已授权后继和空转原因，沿共享台账接续合法任务并保留科研验收边界。"
+policy:
+  allow_implicit_invocation: true

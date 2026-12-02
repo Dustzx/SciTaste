@@ -190,6 +190,11 @@ Default browsing and project metadata operations do not call model APIs or launc
 GPU jobs. See the [workspace guide](workspace/README.md) for local record integration
 and an optional persistent service.
 
+For access from another machine on a private network or VPN, install the optional
+[authenticated HTTPS gateway](workspace/docs/REMOTE_ACCESS.md). It keeps the app
+on loopback, requires a generated login for pages and APIs, and stores all real
+addresses, passwords and TLS material only in the installation’s private directory.
+
 To inspect the offline controller separately, run the CLI demo:
 
 ```bash
@@ -268,3 +273,9 @@ make check
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. SciTaste is
 released under the [MIT License](LICENSE).
+
+### Portable skills and figure references
+
+The workspace ships eleven focused [core skills](workspace/docs/CORE_SKILLS.md). Task handoffs load only the selected entrypoint; complete supporting references and scripts remain in version-bound ZIPs for use as needed. The public variants are maintained separately from private installations.
+
+The [figure library](workspace/docs/FIGURE_ASSETS.md) includes five author-authorized diagram previews for composition reference and an initially empty local icon registry. These previews are not SciTaste experimental evidence or a redistribution grant for third-party components.

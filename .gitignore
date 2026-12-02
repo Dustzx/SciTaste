@@ -30,3 +30,9 @@ workspace/data/research_introductions/
 workspace/web/assets/research-introductions/
 workspace/platform/
 *.zip
+
+# Private runtime admission and hardware observations.
+workspace/private/
+
+# Project-owned private execution envelopes.
+**/PROJECT_STATE.json

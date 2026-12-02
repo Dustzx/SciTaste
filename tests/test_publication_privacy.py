@@ -69,3 +69,38 @@ def test_project_identities_come_from_local_profiles(tmp_path, monkeypatch):
     profile.write_text(json.dumps({"project_id": "wrong-identity", "report_id": "Example"}))
     with pytest.raises(ValueError, match="identity mismatch"):
         local_research.project_mapping()
+
+
+def test_drawing_review_hashes_come_from_selected_tree(tmp_path):
+    import hashlib
+
+    git(tmp_path, "init", "-q")
+    folder = tmp_path / "workspace/web/assets/figure-references"
+    folder.mkdir(parents=True)
+    image = folder / "example.png"
+    image.write_bytes(b"reviewed reference")
+    name = str(image.relative_to(tmp_path))
+    manifest = folder / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {"approved_media_sha256": {name: hashlib.sha256(image.read_bytes()).hexdigest()}}
+        )
+    )
+    git(tmp_path, "add", ".")
+    assert check(tmp_path, {}, staged=True)["status"] == "PASS"
+    image.write_bytes(b"new unreviewed content")
+    git(tmp_path, "add", str(image.relative_to(tmp_path)))
+    manifest.write_text(
+        json.dumps(
+            {"approved_media_sha256": {name: hashlib.sha256(image.read_bytes()).hexdigest()}}
+        )
+    )
+    assert check(tmp_path, {}, staged=True)["status"] == "FAIL"
+    assert check(tmp_path, {})["status"] == "PASS"
+
+
+def test_secret_material_cannot_be_released(tmp_path):
+    git(tmp_path, "init", "-q")
+    (tmp_path / "sample.txt").write_text("-----BEGIN " + "PRIVATE KEY-----")
+    git(tmp_path, "add", ".")
+    assert check(tmp_path, {}, staged=True)["status"] == "FAIL"

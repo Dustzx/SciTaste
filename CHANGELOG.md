@@ -1,5 +1,82 @@
 # Changelog
 
+## 2026-12-02 — Portable procedures and private workspace capabilities
+
+- Publish eleven independently versioned, compact core skills. Load task entrypoints first; retain full references/scripts in SHA-bound ZIPs without eagerly embedding companions.
+- Add author-authorized diagram reference previews and a local content-addressed figure asset library. Keep source manuscripts, score charts and private figure drafts outside this release.
+- Include the prepared generic GPU admission, fixed project runtime, opt-in supervision, authenticated gateway and rebuttal evidence views. Fresh installs carry no managed research or resource credentials.
+- Check staged and committed publication content, including reviewed drawing media hashes; local working skills remain unchanged.
+
+## Reading-preserving updates
+
+- Background synchronization announces available local changes without replacing the current page. Explicit sync preserves reading position and expanded evidence sections; dynamic resource widgets keep their local updates. Candidate evidence inspectors show source counts, selection rules and verification limits.
+
+## Minimum-response coverage and shared evidence priorities
+
+- Rebuttal evidence planning: separate complete collection from minimum-response readiness; link shared evidence across reviewers; balance core coverage with bounded, venue-specific rating/confidence weights and explainable effort estimates. The upgraded skill preserves source freshness, qualified-answer boundaries and read-only execution.
+
+## Opinion-to-evidence graph and rebuttal skill
+
+- Add reviewer-specific opinion grids, compound-subquestion states, linked strategy/evidence inspectors and read-only graph navigation. Validate coverage, references and source revisions without equating mapping with resolution.
+- Bundle research-rebuttal as a portable procedure with venue-rule binding, frozen submissions, targeted responses, private-audit boundaries and persistent handoff. Project evidence remains private.
+
+## Source-audit updates in author responses
+
+- Display newly reviewed evidence and post-submission reporting corrections separately from frozen manuscript results. Allow project-authored audit states and reviewer-specific evidence notes.
+- Preserve browser drafts and source-change warnings. No experiments or conference writes are initiated by synchronizing local records.
+
+## Author-response workspace
+
+- Add project-level Rebuttal navigation, deadline and stage cards, frozen submission artifacts, reviewer-specific slots and concern/evidence mapping.
+- Keep venue rules source-bound. Drafts remain in the current browser; count each response, flag likely external links and export internal plain-text drafts. No conference submission or experiment launch.
+- Verify registered submission PDF hashes and expose source changes. Public distributions include generic code and synthetic checks only.
+
+## Hardware readings on resource cards
+
+- Show per-device used/total/free VRAM, utilization and occupancy meters in the protected local dashboard. Add sampled host CPU usage, logical cores and host RAM, with missing/stale values marked explicitly.
+- Keep host readings separate from container quotas and resource admission. Default coordinator snapshots remain redacted; real measurements and screenshots stay outside public releases.
+
+## On-demand device observations
+
+- Query fixed registered devices on resource-page entry and manual refresh. Coalesce concurrent windows, throttle to one batch per minute and bound sensor concurrency.
+- Add a separate live-monitoring switch, off by default, with persisted settings and visible query results. Skip expired access; failed queries retain their original observation age.
+- Protect controls with same-origin checks and CSRF; keep observations private and task scheduling disabled.
+
+## Resource reservation dashboard
+
+- Replace the flat resource table with interactive pool cards, utilization
+  diagnostics, task distribution and running/reserved/queued lanes.
+- Poll the local ledger every 30 seconds, with manual refresh, pause, observation
+  age and a session-only change feed. Mark stale and disconnected snapshots;
+  preserve filters and expanded task details across view updates.
+- Keep project bindings in their existing cards. Dashboard reads never probe
+  devices, modify reservations or enable automatic management; public assets
+  contain no installation-specific projects, capacities or access details.
+
+## 2026-10-23 — Remaining-memory coordination
+
+- GPU skill 1.5 requires project-side evaluation of remaining memory, complete
+  peak budgets, sharing scope and useful throughput before admission. Reuse valid
+  sharing authority; record a concrete reason when retaining exclusive use.
+- Flag small-budget exclusive reservations separately from inflated budgets.
+  Preserve scoped colocation constraints through selection and launch checks;
+  support verified own-process resident credit without shrinking existing peaks.
+- Keep diagnostics read-only, private observations local and automatic management
+  disabled by default. Synthetic checks exercise capacity, identity and isolation
+  without remote calls or live allocation changes.
+
+## Authenticated private-network access
+
+- Add an optional HTTPS gateway for private-network or VPN access while the original application remains loopback-only.
+- Authenticate pages, assets and APIs, preserve backend CSRF checks, and keep installation-specific login and TLS records private.
+- Include a user-service installer and isolated authentication/proxy checks; deployment does not start research tasks.
+
+## Project-owned execution state
+
+- Register source-bound project/run state before GPU admission; compare revisions to prevent competing windows from overwriting each other.
+- Separate reservation, a durable launch attempt, real output, scoring, GPU release and scientific evidence acceptance.
+- Read explicitly bound local summaries into existing project cards; stale or conflicting state remains unqualified. Optional manager automation stays disabled by default.
+
 ## 2026-10-14 — Evidence-driven paper iteration skill
 
 - Bundle research-paper-iteration with sourced project lessons, independent venue

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import progress_board
 import research_introductions
+import research_rebuttal
 
 ROOT = Path(__file__).resolve().parents[1]
 from local_research import PROFILES, SHARED_RACE as RACE, project_mapping
@@ -60,6 +61,7 @@ def snapshot():
         profile = json.loads(path.read_text())
         if profile.get('project_id') != project_id or profile.get('report_id') != report_id:
             raise ValueError('Research dossier identity mismatch')
+        profile['rebuttal'] = research_rebuttal.load(profile, indexed)
         profile['cases'] = reviewed_cases(profile, indexed)
         profile['presentation'] = research_introductions.get(project_id)
         for kind in ('methods', 'results'):
