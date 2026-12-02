@@ -1,12 +1,11 @@
-<p align="center"><img src="site/assets/scitaste-mascot.png" width="200" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."></p>
-<h1 align="center">SciTaste</h1>
-<p align="center"><strong>Evidence-driven research workflows for your AI coding assistant.</strong></p>
-<p align="center">Scientific Taste for Autonomous Research Decision Making</p>
+<h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."> &nbsp; SciTaste</h1>
+<p align="center"><strong>Your research taste, throughout automated research.</strong></p>
+<p align="center">Idea iteration → Experiment iteration → Writing · Figures · Rebuttal</p>
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
 
-Use SciTaste at three levels: install focused **skills** into an existing assistant, run the optional **local research workspace**, or extend the **native research runtime**. Skills do not require the platform, a Python package installation, an API key, or a GPU.
+SciTaste brings **your own research taste** into automated research: which questions are worth pursuing, what evidence is convincing, and how the work should be presented. It supports **idea iteration → experiment iteration → paper creation**, including writing, figures and tables, and rebuttal.
 
-SciTaste's research goal is to learn which scientific action is worth taking next, why, and when evidence should change the plan. The software provides workflows and traceable decisions; its headline research effectiveness remains unproven. This is a research preview, not an accepted-paper or autonomous-discovery claim.
+Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
 ## Quick start
 

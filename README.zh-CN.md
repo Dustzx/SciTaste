@@ -1,8 +1,11 @@
-<p align="center"><img src="site/assets/scitaste-mascot.png" width="200" alt="SciTaste：手持热咖啡与科研笔记本的研究者"></p>
+<h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste：手持热咖啡与科研笔记本的研究者"> &nbsp; SciTaste</h1>
+<p align="center"><strong>让自动化科研始终带着你的科研品味。</strong></p>
+<p align="center">idea 迭代 → 实验迭代 → 论文创作（写作 · 图表 · rebuttal）</p>
+<p align="center"><a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
 
-# SciTaste：科研工作流与编程助手接入
+AI 工具不断变强，研究者仍需要判断：什么问题值得做、什么证据足够有力、实验该往哪个方向迭代、论文应该怎样表达。**SciTaste 的核心，是让你自己的科研品味参与并引导自动化科研**，并将这些判断延续到 idea、实验、写作、图表绘制与 rebuttal 的全过程。
 
-SciTaste 提供11个独立技能、可选本地科研工作台和原生研究运行时。**只使用技能无需启动平台、安装模型或配置API。** [English README](README.md) · [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
+当前提供11个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
 
 ## 最快接入 Codex
 

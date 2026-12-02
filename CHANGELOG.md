@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02 — Personal research taste and compact README identity
+
+- Put the researcher's own taste and judgment at the center of the README, project page and package descriptions, with the idea → experiment → paper workflow made explicit.
+- Crop the selected mascot without resampling and combine it with the project name in a compact README heading; retain the selected character and cover lettering.
+
 ## 2026-12-02 — Researcher project identity
 
 - Adopt the selected pixel researcher with hot coffee and a SciTaste notebook in both READMEs and the static project page, including navigation and sharing metadata.
