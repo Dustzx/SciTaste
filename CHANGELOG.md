@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02 — Researcher project identity
+
+- Adopt the selected pixel researcher with hot coffee and a SciTaste notebook in both READMEs and the static project page, including navigation and sharing metadata.
+- Document the generated artwork's provenance and publish the selected image without generation metadata.
+
 ## 2026-12-02 — Assistant onboarding and current public status
 
 - Replace stale two-skill README and heavyweight default setup with separate skills-only, workspace and native-runtime paths; add a Chinese quick start and host integration guide.

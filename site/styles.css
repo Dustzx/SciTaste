@@ -124,6 +124,12 @@ img {
   text-transform: uppercase;
 }
 
+.brand img,
+.mock-brand img,
+.cta > img {
+  mix-blend-mode: multiply;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -179,7 +185,7 @@ img {
 }
 
 .hero-art {
-  width: min(680px, 88vw);
+  width: min(260px, 60vw);
   margin: 0 auto 2.3rem;
 }
 
@@ -1024,7 +1030,7 @@ footer {
   }
 
   .hero-art {
-    width: min(620px, 96vw);
+    width: min(220px, 60vw);
     margin-bottom: 1.5rem;
   }
 

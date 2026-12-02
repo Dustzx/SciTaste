@@ -1,4 +1,4 @@
-<p align="center"><img src="site/assets/scitaste-mark.svg" width="80" alt="SciTaste"></p>
+<p align="center"><img src="site/assets/scitaste-mascot.png" width="200" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."></p>
 <h1 align="center">SciTaste</h1>
 <p align="center"><strong>Evidence-driven research workflows for your AI coding assistant.</strong></p>
 <p align="center">Scientific Taste for Autonomous Research Decision Making</p>
