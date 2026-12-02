@@ -34,8 +34,13 @@ creating a failing notification.
 
 ## Visual provenance
 
+- `scitaste-mascot.png` is the current project identity: a pixel researcher with
+  a cowlick, hot coffee and a bound SciTaste notebook. It was created with the
+  built-in image-generation tool and selected by the maintainer on 2026-12-02.
+  The public PNG preserves the selected pixels and omits generation metadata.
 - `scitaste-mark.svg` is a repository-native vector mark representing candidate
-  research paths, a taste decision, and one selected trajectory.
+  research paths, a taste decision, and one selected trajectory, retained as a
+  legacy asset.
 - `scitaste-lineage.webp` is a project-bound generated illustration created on
   2026-09-11 with the built-in image-generation path, then encoded locally as a
   metadata-free WebP. It depicts evidence converging into a taste decision and

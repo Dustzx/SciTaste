@@ -1,3 +1,5 @@
+<p align="center"><img src="site/assets/scitaste-mascot.png" width="200" alt="SciTaste：手持热咖啡与科研笔记本的研究者"></p>
+
 # SciTaste：科研工作流与编程助手接入
 
 SciTaste 提供11个独立技能、可选本地科研工作台和原生研究运行时。**只使用技能无需启动平台、安装模型或配置API。** [English README](README.md) · [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
