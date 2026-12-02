@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 — Assistant onboarding and current public status
+
+- Replace stale two-skill README and heavyweight default setup with separate skills-only, workspace and native-runtime paths; add a Chinese quick start and host integration guide.
+- Add a standard-library installer for Codex, Claude Code, Cursor and explicit skill roots, with subset presets, verification and guarded managed updates.
+- Add portable/Codex plugin manifests and a repo marketplace; no automatic configuration, permissions, MCP servers or hooks.
+- Align the static project page and contributor guidance; report inherited historical-contract failures separately from onboarding validation.
+- Add a lightweight workspace extra for the NumPy import required by native project metadata; verify in a fresh Python 3.12 environment.
+- Add independent no-network installation/handoff CI without weakening the native research tests.
+
 ## 2026-12-02 — Portable procedures and private workspace capabilities
 
 - Publish eleven independently versioned, compact core skills. Load task entrypoints first; retain full references/scripts in SHA-bound ZIPs without eagerly embedding companions.

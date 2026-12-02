@@ -102,17 +102,19 @@ def test_homepage_assets_are_bounded_and_readme_uses_the_current_title() -> None
     assert "<svg" in manuscript_figure.read_text(encoding="utf-8")
 
     homepage = (_SITE / "index.html").read_text(encoding="utf-8")
-    assert "effectiveness claim is not yet established" in homepage
-    assert "No API key" in homepage
+    assert "effectiveness remains unproven" in homepage
+    assert "without a platform or API key" in homepage
     assert "AutoResearchClaw" in homepage
 
     readme = (_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "SciTaste: Learning Scientific Taste for Autonomous Research Decision Making" in readme
-    assert "Learning Scientific Taste for Efficient Research Idea Discovery" in readme
+    assert "Scientific Taste for Autonomous Research Decision Making" in readme
+    assert "scripts/install_skills.py install --tool codex" in readme
+    assert "docs/integrations/AI_ASSISTANTS.md" in readme
+    assert "docs/operations/PUBLIC_RELEASE_STATUS.md" in readme
     assert "workspace/README.md" in readme
     assert "site/assets/scitaste-mark.svg" in readme
-    assert "site/assets/scientific-taste-loop.svg" in readme
-    assert "https://dustzx.github.io/SciTaste/" in readme
+    assert "site/assets/platform-skills.png" in readme
+    assert "https://dustzx.github.io/SciTaste/" not in readme
     assert "actions/workflows/ci.yml/badge.svg" not in readme
     assert "```mermaid" not in readme
     assert len(readme.splitlines()) <= 220

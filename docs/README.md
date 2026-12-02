@@ -2,6 +2,10 @@
 
 这里维护通用设计、操作说明和研究合同。**日常从本页进入；项目进度、实验数值和下一任务读取原项目，不在多份 Markdown 中重复维护。**
 
+## 新用户接入
+
+直接使用技能见 [AI 编程助手接入](integrations/AI_ASSISTANTS.md)；运行平台见[工作台](../workspace/README.md)；测试与研究边界见[公开版本状态](operations/PUBLIC_RELEASE_STATUS.md)。不必先读完整研究合同或安装研究依赖。
+
 ## 先读这三项
 
 1. [架构](ARCHITECTURE.md)：组件边界、数据流和信息权威。
@@ -39,7 +43,7 @@
 
 这些详细文件可从对应模块入口阅读。日常经验和进度不再向它们追加；实际修改研究合同要按已有版本与证据绑定流程进行，不能由整理文档静默重签旧实验。
 
-核心流程技能见[平台接入说明](../workspace/docs/CORE_SKILLS.md)、[research-report](../skills/research-report/SKILL.md)和[research-paper-iteration](../skills/research-paper-iteration/SKILL.md)；经验和证据仍按上述权威维护，技能准备不执行研究。
+核心流程技能见[平台接入说明](../workspace/docs/CORE_SKILLS.md)、[research-report](../skills/research-report/SKILL.md)和[全部11项技能目录](../skills/catalog.json)；经验和证据仍按上述权威维护，技能准备不执行研究。
 
 ## 后续新增和更新规则
 

@@ -1,0 +1,12 @@
+{
+  "name": "scitaste",
+  "interface": {"displayName": "SciTaste Research Workflows"},
+  "plugins": [
+    {
+      "name": "scitaste",
+      "source": {"source": "local", "path": "./"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

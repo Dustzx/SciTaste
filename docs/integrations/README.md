@@ -6,7 +6,7 @@
 
 ## 常用入口
 
-按下面的目录选择对应模块。
+优先阅读 [AI 编程助手接入](AI_ASSISTANTS.md)：Codex、Claude Code、Cursor的技能安装、更新、插件入口与验证边界。其他框架适配见下表。
 
 ## 目录
 

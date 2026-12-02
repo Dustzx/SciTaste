@@ -16,6 +16,10 @@
 | 同项目跨窗口版本交接 | project-collaboration |
 | 已授权浏览器登录复用 | browser-session-reuse |
 
+## 安装到编程助手
+
+无需运行平台：在仓库根目录执行 `python3 scripts/install_skills.py install --tool codex --project <目标项目> --preset writing`。Codex、Claude Code、Cursor、显式目录、版本更新及插件入口见[完整接入说明](../../docs/integrations/AI_ASSISTANTS.md)。安装不会改本机已有技能、项目指令或权限；有同名副本时拒绝覆盖。
+
 ## 交接与按需读取
 
 任务Markdown包含用户项目/目标数据、所选SKILL.md及全部支持文件路径/SHA；不会再粘贴所有参考、脚本源码或其他技能。ZIP仍携带完整支持文件与MANIFEST，便于离线使用。执行助手先读入口，再按当前子任务读取引用；只有Markdown且不能访问引用时应明确材料缺口。关联技能单独选择，不自动进入当前授权。
