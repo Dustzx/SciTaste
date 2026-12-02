@@ -1,6 +1,6 @@
 {
   "name": "scitaste",
   "version": "0.1.0",
-  "description": "Evidence-driven research workflows; no automatic experiments or service setup.",
+  "description": "Your research taste across ideas, experiments, writing, figures and rebuttal; install the workflows you need.",
   "skills": "./skills/"
 }

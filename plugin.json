@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scitaste",
   "version": "0.1.0",
-  "description": "Eleven evidence-driven research workflows for writing, figures, review, reporting and authorized experiments.",
+  "description": "Bring your own research taste into automated research, from ideas and experiments to writing, figures and rebuttal.",
   "author": {"name": "SciTaste contributors"},
   "repository": "https://github.com/Dustzx/SciTaste",
   "homepage": "https://github.com/Dustzx/SciTaste#quick-start",

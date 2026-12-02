@@ -4,7 +4,7 @@
 
 ## 产品与研究对象
 
-SciTaste 是贯穿 Idea、Experiment、Writing、Figure、Review 的科研判断系统。当前产品重点是 Idea Research & Discovery：检索、证据组织、idea 构造与 Taste 指导的改进。长期全流程目标和后续阶段的科学验收条件保留。
+SciTaste 的产品定位是让研究者自身的科研品味参与并引导自动化科研，贯穿 idea 迭代、实验迭代与论文创作（写作、图表、rebuttal）。可移植技能、本地工作台与原生研究运行时分别承载流程指导、证据组织和受约束的执行；各部分的当前实现与验收范围见[公开状态](operations/PUBLIC_RELEASE_STATUS.md)。原生运行时对 Taste 指导行动选择的研究合同与科学验收条件继续按各自版本维护。
 
 FastResearch 保留为本地目录和兼容标识。原生运行时在 `src/scitaste/`；公开产品 workspace 在仓库 `workspace/`，本地迁移布局由其桥接器兼容。外部科研框架是被比较或适配的执行系统，不承载 SciTaste 控制逻辑。
 

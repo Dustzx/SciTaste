@@ -38,6 +38,8 @@ creating a failing notification.
   a cowlick, hot coffee and a bound SciTaste notebook. It was created with the
   built-in image-generation tool and selected by the maintainer on 2026-12-02.
   The public PNG preserves the selected pixels and omits generation metadata.
+- `scitaste-mascot-cropped.png` trims the same selected image for the compact
+  README heading. The character pixels are preserved without resampling.
 - `scitaste-mark.svg` is a repository-native vector mark representing candidate
   research paths, a taste decision, and one selected trajectory, retained as a
   legacy asset.
