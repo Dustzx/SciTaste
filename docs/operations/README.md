@@ -4,6 +4,8 @@
 
 [返回文档入口](../README.md)
 
+先看[公开版本状态与验证范围](PUBLIC_RELEASE_STATUS.md)，再按具体运行依赖查阅。
+
 ## 常用入口
 
 - [数据获取合同](../DATA_ACQUISITION_APPROVAL.md)

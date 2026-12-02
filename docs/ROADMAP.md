@@ -42,3 +42,7 @@
 作者回复工作台已支持最低回复依据与完整实证的独立状态、跨review证据联动和有界评分/confidence优先级建议。后续验收持续要求：来源变化能使旧就绪状态待复核；不因建议排序自动启动实验或推断会议提交。
 
 Public procedure maintenance: keep entrypoints focused, route conditional detail to references, and validate portable packages in an empty installation. Preserve scientific/operational contracts when reducing repetition; do not infer research effectiveness from engineering checks.
+
+## 公开接入
+
+技能、可选平台与原生研究运行时保持独立安装路径。新用户验收覆盖干净目标项目的技能发现、完整参考、更新保护及基础平台启动；历史研究合同错误单独报告，不通过静默改SHA或隐藏失败清理状态。当前检查范围见[公开状态](operations/PUBLIC_RELEASE_STATUS.md)。

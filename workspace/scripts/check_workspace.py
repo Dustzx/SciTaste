@@ -33,8 +33,12 @@ def main():
             "sys.argv=['serve_web','--port',sys.argv[3]];w.main()"
         )
         env = {k: v for k, v in os.environ.items()
-               if not any(word in k.upper() for word in ["API_KEY", "TOKEN", "PASSWORD", "SECRET"])}
+               if not k.startswith("SCITASTE_")
+               and not any(word in k.upper() for word in ["API_KEY", "TOKEN", "PASSWORD", "SECRET"])}
         env["SCITASTE_REPORT_ROOT"] = str(fixture / "report")
+        env["SCITASTE_RESEARCH_PROFILES_ROOT"] = str(fixture / "profiles")
+        env["SCITASTE_RESEARCH_INTRODUCTIONS_ROOT"] = str(fixture / "introductions")
+        env["SCITASTE_SHARED_RACE_PATH"] = str(fixture / "race.json")
         env["SCITASTE_SYNC_REGISTRY"] = str(fixture / "registry.json")
         env["SCITASTE_SYNC_DATABASE"] = str(fixture / "sync.sqlite")
         env["SCITASTE_RESOURCE_HOME"] = str(fixture / "private-resources")
@@ -102,7 +106,10 @@ def main():
                         "research_direction": "Temporary offline metadata check"}
                 check("metadata_requires_csrf", request(path, "POST", body)[0] == 403)
                 auth = {"X-FastResearch-CSRF": status["csrf_token"]}
-                check("native_metadata_creation", request(path, "POST", body, auth)[0] == 201)
+                created_status, _, created = request(path, "POST", body, auth)
+                if created_status != 201:
+                    raise AssertionError(f"native_metadata_creation: HTTP {created_status}; {created}")
+                check("native_metadata_creation", True)
                 check("native_project_persisted", (fixture / "outputs/projects/fresh-fixture/PROJECT.json").is_file())
                 check("native_resource_portfolio_optional", request(path + "/fresh-fixture/resource-portfolio")[0] == 200)
 

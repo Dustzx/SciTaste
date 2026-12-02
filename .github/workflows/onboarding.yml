@@ -1,0 +1,44 @@
+name: Assistant onboarding
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  onboarding:
+    name: Skills install / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test no-dependency assistant installation and updates
+        run: python -m unittest discover -s tests -p test_skill_installation.py
+      - name: Check complete portable references and compact handoffs
+        if: matrix.python == '3.12'
+        run: python workspace/scripts/check_core_skills.py
+      - name: Check publication boundaries
+        if: matrix.python == '3.12'
+        run: python scripts/check_publication_privacy.py
+
+  workspace:
+    name: Fresh workspace / Python 3.12
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install documented lightweight workspace
+        run: python -m pip install -e '.[workspace]'
+      - name: Check isolated workspace without inference or GPUs
+        run: python workspace/scripts/check_workspace.py

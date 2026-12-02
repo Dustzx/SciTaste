@@ -1390,6 +1390,22 @@
       "owner": "module-maintainer",
       "edit_policy": "update-in-place",
       "previous_path": "docs/TASTE_MEMORY_LEARNING.md"
+    },
+    {
+      "path": "integrations/AI_ASSISTANTS.md",
+      "title": "AI coding assistant integration",
+      "category": "integrations",
+      "role": "module-guide",
+      "owner": "module-maintainer",
+      "edit_policy": "update-current-behavior"
+    },
+    {
+      "path": "operations/PUBLIC_RELEASE_STATUS.md",
+      "title": "Public release status and validation",
+      "category": "operations",
+      "role": "module-guide",
+      "owner": "module-maintainer",
+      "edit_policy": "update-current-behavior"
     }
   ]
 }

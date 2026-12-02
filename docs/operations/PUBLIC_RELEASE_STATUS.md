@@ -1,0 +1,48 @@
+# Public release status
+
+Checked 2026-12-02. This page describes the public distribution, not private project progress or a new scientific result. Historical contracts/manuscripts remain separately version-bound.
+
+| Surface | Available | Boundary |
+| --- | --- | --- |
+| Standalone skills | Eleven short entrypoints, conditional references and helpers; subset installer and guarded updates | No platform/runtime/model is required to install; optional workflow tools must exist before use |
+| Codex discovery | Actual local Codex app-server discovered eleven enabled skills in an isolated target project | Discovery only, no model turn or scientific task execution; other client versions can differ |
+| Claude Code / Cursor | Documented folder conventions and temporary-directory installation checks | No claim of end-to-end execution in those clients |
+| Plugin package | Portable manifest, Codex fallback and repository marketplace | Local/Git source, not universal-directory publication; install availability depends on client |
+| Local platform | Skill handoffs, literature/venue snapshots, native metadata, figures and optional project records | Fresh installs have no maintainer projects, credentials or resources; live execution is opt-in |
+| Drawing references | Five separately reviewed author-authorized previews | Composition references, not platform experimental results; see reference-use notice |
+| Native research runtime | Offline controller and historical research contracts | Engineering implementation is not measured headline effectiveness |
+
+## Verified distribution checks
+
+- Standard-library installer tests use temporary projects for the three host roots, a custom root, all eleven skills, conflict handling, local-edit protection, source hashes and managed updates.
+- Portable handoff checks exercise all eleven skills, compact prompts, complete ZIPs, relocation, stale-revision rejection and package hashes.
+- Codex CLI `0.162.0-alpha.2` was queried through `initialize` and `skills/list` after isolated project installation; all eleven were found enabled. No client configuration or personal skill files were changed.
+- A fresh Python 3.12 venv with `pip install -e '.[workspace]'` passed all 24 workspace checks; the documented offline demo also ran. NumPy is required by imported native metadata types, so base-package installation alone is insufficient for those views.
+- Workspace checks use empty report/resource directories and synthetic local metadata, with no model or GPU calls. Screenshots come from that isolated installation.
+- Documentation links/inventory, formatting/lint and selected-tree publication boundaries are checked separately. Their success is not a full test-suite or research-effectiveness claim.
+
+The integration guide explains the minimum dependencies and verification steps for each path. The independent **Assistant onboarding** CI workflow checks no-network skill installation on Python 3.9/3.12, packaging on 3.12, and the lightweight workspace in a separate job. Its result does not replace the native **CI** workflow.
+
+## Known native-suite limitation
+
+The prior full-suite attempt reached 800 passing and 19 skipped tests before being stopped to diagnose 23 failures. The same 23 selected tests failed on unchanged public baseline `18179ac`; they include frozen content/hash contracts affected by historical public-source redaction. The remaining full suite was not certified by that attempt.
+
+This onboarding update does not rewrite historical source/data/model identities, regenerate old scientific receipts, or suppress the native tests. `make check` remains available and may fail. Keep that status visible rather than interpreting a successful skill installation as a clean native research suite.
+
+## Public hosting and repository metadata
+
+The repository default branch is `main`. The GitHub Pages setting was not enabled at the initial check; the README therefore points to working repository docs instead of promising a deployed project page. `site/` is still locally previewable and its setup is documented in `site/README.md`.
+
+The previously empty About description now describes portable research skills and the optional workspace; its homepage points to the repository quick start. Both values were saved and re-read using the owner's existing authorized GitHub session. No authentication settings or hosting configuration were changed.
+
+The unauthenticated Actions API was rate-limited. An authenticated browser recheck confirmed that [native CI for `925ca8b`](https://github.com/Dustzx/SciTaste/actions/runs/46788807948) failed, consistent with the need to keep the full native-suite limitation visible. Results for newer commits must be checked in [Assistant onboarding](https://github.com/Dustzx/SciTaste/actions/workflows/onboarding.yml) and [native CI](https://github.com/Dustzx/SciTaste/actions/workflows/ci.yml); local success is not a remote-CI result.
+
+## Reproduce the basic checks
+
+```bash
+python3 -m unittest discover -s tests -p test_skill_installation.py
+python3.12 workspace/scripts/check_core_skills.py
+python3.12 scripts/check_documentation.py
+```
+
+For the native workspace, create a Python 3.12 environment, install the workspace extra with `python -m pip install -e '.[workspace]'`, then run `python workspace/scripts/check_workspace.py`. Browser tests additionally need Playwright/Chromium; PDF editing needs its declared tools. No check above requires paid model inference, a real GPU or private project records.

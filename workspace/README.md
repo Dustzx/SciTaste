@@ -8,9 +8,11 @@
 
 ## 启动
 
-先按仓库根目录 README 安装 Python 3.12 环境，然后在仓库根目录运行：
+仅使用技能无需运行工作台，见[编程助手接入](../docs/integrations/AI_ASSISTANTS.md)。工作台需要Python 3.12；在仓库根目录运行：
 
 ```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[workspace]'
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
 

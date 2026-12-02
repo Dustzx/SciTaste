@@ -47,7 +47,7 @@
           <a href="#taste">Taste</a>
           <a href="#workflow">Workflow</a>
           <a href="#interface">Interface</a>
-          <a href="#research">Research</a>
+          <a href="#quickstart">Install</a><a href="#research">Status</a>
           <a class="nav-github" href="https://github.com/Dustzx/SciTaste">GitHub ↗</a>
         </nav>
       </div>
@@ -231,8 +231,8 @@
       <section id="quickstart" class="page-section section-shell">
         <div class="section-intro reveal">
           <p class="eyebrow">Quick start</p>
-          <h2>Run the offline path first.</h2>
-          <p>No API key, model download, or external research framework is required.</p>
+          <h2>Start with your existing assistant.</h2>
+          <p>Install selected skills without a platform or API key. Run the local workspace only when you need it.</p>
         </div>
 
         <div class="code-shell reveal">
@@ -242,21 +242,19 @@
           </div>
           <pre><code data-copy-source>git clone https://github.com/Dustzx/SciTaste.git
 cd SciTaste
+
+# Add a focused writing workflow to your existing Codex project
+python3 scripts/install_skills.py install --tool codex \
+  --project /path/to/your-project --preset writing
+
+# Optional local platform (Python 3.12)
 python3.12 -m venv .venv
-.venv/bin/pip install \
-  -c requirements/python312-dev-study.lock \
-  -e '.[dev,study]'
-
-# Run a deterministic trajectory and its checks
-.venv/bin/scitaste run demo --output outputs/demo --seed 7
-.venv/bin/pytest
-
-# Open the credential-free local project workspace
-.venv/bin/scitaste ui serve --outputs-root outputs</code></pre>
+.venv/bin/python -m pip install -e '.[workspace]'
+.venv/bin/python workspace/scripts/serve_web.py --port 8765</code></pre>
         </div>
         <div class="section-actions reveal">
           <a class="button button-primary" href="https://github.com/Dustzx/SciTaste#quick-start">Installation</a>
-          <a class="button" href="https://github.com/Dustzx/SciTaste/blob/main/docs/FULL_WORKFLOW.md">Full workflow</a>
+          <a class="button" href="https://github.com/Dustzx/SciTaste/blob/main/docs/integrations/AI_ASSISTANTS.md">Codex · Claude Code · Cursor</a>
           <a class="button" href="https://github.com/Dustzx/SciTaste/blob/main/docs/operations/API_PROVIDERS.md">Model backends</a>
         </div>
       </section>
@@ -285,22 +283,22 @@ python3.12 -m venv .venv
       <section id="research" class="research-section">
         <div class="section-shell research-grid">
           <div class="research-copy reveal">
-            <p class="eyebrow">Targeting ICLR 2027</p>
+            <p class="eyebrow">Research preview</p>
             <h2>SciTaste: Learning Scientific Taste for Autonomous Research Decision Making</h2>
             <p>
-              The implementation and venue-format pipeline are substantial. The title-level
-              effectiveness claim is not yet established: formal matched-system experiments,
-              verified native evidence lineage, and independent expert review remain pending.
+              Eleven portable workflows and the local workspace are available. Research
+              effectiveness remains unproven. Historical manuscript targets are archival context;
+              the public status record separates focused onboarding checks from full-suite gaps.
             </p>
             <div class="research-actions">
-              <a class="button button-primary" href="https://github.com/Dustzx/SciTaste/blob/main/manuscripts/scitaste/main.md">Read tracked manuscript</a>
-              <a class="text-link" href="https://github.com/Dustzx/SciTaste/blob/main/docs/ICLR_2027_EVALUATION_PLAN.md">Evaluation plan →</a>
+              <a class="button button-primary" href="https://github.com/Dustzx/SciTaste/blob/main/docs/operations/PUBLIC_RELEASE_STATUS.md">Public release status</a>
+              <a class="text-link" href="https://github.com/Dustzx/SciTaste/blob/main/docs/integrations/AI_ASSISTANTS.md">Assistant integration →</a>
             </div>
           </div>
           <div class="status-card reveal">
             <div><span class="status-dot complete"></span><strong>Software control plane</strong><small>implemented and offline tested</small></div>
-            <div><span class="status-dot complete"></span><strong>ICLR paper builder</strong><small>venue-formatted draft and packet path</small></div>
-            <div><span class="status-dot pending"></span><strong>Formal effectiveness study</strong><small>protocol prepared; results pending</small></div>
+            <div><span class="status-dot complete"></span><strong>Eleven portable skills</strong><small>selected installs and complete reference bundles</small></div>
+            <div><span class="status-dot pending"></span><strong>Full historical test suite</strong><small>known frozen-contract failures remain</small></div>
             <div><span class="status-dot pending"></span><strong>Independent review</strong><small>packet prepared; expert review pending</small></div>
           </div>
         </div>

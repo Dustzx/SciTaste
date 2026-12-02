@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "scitaste",
+  "version": "0.1.0",
+  "description": "Eleven evidence-driven research workflows for writing, figures, review, reporting and authorized experiments.",
+  "author": {"name": "SciTaste contributors"},
+  "repository": "https://github.com/Dustzx/SciTaste",
+  "homepage": "https://github.com/Dustzx/SciTaste#quick-start",
+  "license": "MIT",
+  "keywords": ["research", "writing", "figures", "evidence"]
+}

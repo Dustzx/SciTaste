@@ -7,7 +7,7 @@
    `fix/<issue>-description`, or `docs/<issue>-description`.
 3. Keep SciTaste control logic outside `third_party/autoresearchclaw`.
 4. Add or update tests and decision-log fixtures with behavioral changes.
-5. Run `make check` before opening a pull request.
+5. Run the changed-path checks and formatting/lint; use `make check` for the full native integration gate. Report inherited failures separately, following the [public status](docs/operations/PUBLIC_RELEASE_STATUS.md).
 6. Use a conventional commit subject (`feat:`, `fix:`, `docs:`, `test:`,
    `refactor:`, `chore:`).
 
@@ -35,3 +35,7 @@ branch.
 Release from a clean `main` after CI passes. Tag `vMAJOR.MINOR.PATCH`; add a
 changelog section, record the project-spec version, and archive test and benchmark
 metadata (not credentials or large generated artifacts).
+
+## Skills and onboarding
+
+Use the base package plus `.[dev]` for development; study/GPU/browser extras are workload-specific. Skill installation tests use only the standard library and temporary target projects. Keep README, the assistant guide, catalogues and plugin manifests aligned; never test by overwriting a maintainer's global skills. The separate Assistant onboarding workflow checks this distribution path and does not stand in for the full research test suite.
