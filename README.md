@@ -52,11 +52,16 @@ python3.12 -m venv .venv
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
 
-Open **<http://127.0.0.1:8765>**. On Windows, use `.venv\Scripts\python.exe` instead of `.venv/bin/python`. The server runs in the foreground; stop it with Ctrl+C. Refreshing pages and preparing skill tasks do not call a model or launch experiments.
+Open **<http://127.0.0.1:8765>**. Use Linux or WSL for the complete workspace. PDF figure extraction uses Poppler and `prlimit` (Debian/Ubuntu packages `poppler-utils` and `util-linux`). The server runs in the foreground; stop it with Ctrl+C. Refreshing pages and preparing skill tasks do not call a model or launch experiments.
 
 | Page | Purpose |
 | --- | --- |
-| `/#/skills` | Browse eleven skills; prepare a compact task or download its full reference ZIP |
+| `/#/desktop` | Pin tools or combine them into personal workspaces |
+| `/#/my-taste` | Review, scope and withdraw preferences across seven dimensions |
+| `/#/inspiration` | Import supported public papers, compare figures and return choices to a waiting session |
+| `/#/taste-iteration` | Compare candidates and prepare the next iteration |
+| `/#/community` | Explore a local community, try fictional examples and choose what to share on this instance |
+| `/#/skills` | Browse fourteen skills; prepare a compact task or download its full reference ZIP |
 | `/#/figure-assets?view=references` | Five author-authorized composition references, with source/content boundaries |
 | `/#/program` | Browse the bundled venue snapshot; verify dates at the official venue before use |
 | `/#/progress` | Read your connected project evidence; empty until local records are configured |

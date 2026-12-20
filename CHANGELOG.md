@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Personal workspace and collaborative writing
+
+- Add a customizable desktop, a seven-dimension research profile and a community local to the running instance.
+- Support reference selection, public PDF figure import, feedback and return to an active waiting session.
+- Expand the catalogue to fourteen portable skills with research taste iteration, feedback review and manuscript resubmission. Extend paper, figure, handoff and event-wait guidance.
+- Keep personal records and manuscript projects separate from skill packages. Document full installation and collaborative revision checks.
+
 ## 2026-12-02 — Personal research taste and compact README identity
 
 - Put the researcher's own taste and judgment at the center of the README, project page and package descriptions, with the idea → experiment → paper workflow made explicit.

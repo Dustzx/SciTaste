@@ -49,8 +49,8 @@ function buildIndexes() {
 
 function navigation() {
   const current = route()[0];
-  const nav = [['overview','◫','研究总览',''],['progress','↗','研究进展',''],['experience','◎','共享经验池',''],['skills','✧','核心技能',''],['figure-assets','▧','绘图参考与素材',''],['race','⇄','分支赛马',''],['benchmarks','▦','Benchmark',registry.benchmarks.length],['scores','≋','文献成绩',registry.results.length],['methods','⌘','方法候选池',registry.methods.length],['resources','▤','模型与资源',''],['experiments','⚗','实验工作台',''],['program','◈','投稿规划',''],['hotspots','↗','近期热点',app.inbox.items.length],['ideas','◇','研究 Idea',registry.ideas.length],['shortlist','☆','研究清单',Object.values(bookmarks).filter(Boolean).length],['evidence','⌁','证据与维护','']];
-  $('#navigation').innerHTML = nav.map(([path,symbol,text,count]) => `<a href="#/${path}" class="nav-link ${current === path ? 'active' : ''}" ${current === path ? 'aria-current="page"' : ''}><span class="nav-symbol" aria-hidden="true">${symbol}</span>${text}${count !== '' ? `<span class="nav-count">${count}</span>` : ''}</a>`).join('') + '<a class="nav-link" href="/studio/#/?lang=zh-CN"><span class="nav-symbol">▣</span>完整研究桌面</a>';
+  const nav = [['overview','◫','研究总览',''],['progress','↗','研究进展',''],['experience','◎','共享经验池',''],['skills','✧','核心技能',''],['figure-assets','▧','绘图参考与素材',''],['my-taste','◇','我的科研画像',''],['community','⌂','研究社区',''],['inspiration','✦','灵感选图',''],['taste-iteration','◐','参考与候选迭代',''],['race','⇄','分支赛马',''],['benchmarks','▦','Benchmark',registry.benchmarks.length],['scores','≋','文献成绩',registry.results.length],['methods','⌘','方法候选池',registry.methods.length],['resources','▤','模型与资源',''],['experiments','⚗','实验工作台',''],['program','◈','投稿规划',''],['hotspots','↗','近期热点',app.inbox.items.length],['ideas','◇','研究 Idea',registry.ideas.length],['shortlist','☆','研究清单',Object.values(bookmarks).filter(Boolean).length],['evidence','⌁','证据与维护','']];
+  SciDesk.navigation(nav,current);
   $('#breadcrumb').textContent = nav.find(x => x[0] === current)?.[2] || '研究文档';
   $('#sidebar-date').textContent = '核实截止 ' + registry.as_of;
 }
@@ -365,6 +365,12 @@ async function render(options={}) {
   if (['experiments','resources'].includes(page) && !options.preserve) $('#main').innerHTML = '<div class="loading"><span class="loader"></span>正在读取项目证据…</div>';
   switch (page) {
     case 'overview': html = `<section class="panel program-entry"><div><div class="eyebrow">SCITASTE / IDEA RESEARCH & DISCOVERY</div><h2>用科学判断构造值得研究的 Idea</h2><p>快速检索 → 证据综合 → Idea 构造 → Taste 指导优化。共享判断与经验逐步贯穿实验、写作、图表和评审。</p></div><div class="actions"><a class="button primary" href="#/program">选择投稿目标 →</a><a class="button" href="/studio/#/?lang=zh-CN">完整研究桌面 ↗</a></div></section>` + overview(); break;
+    case 'community': html = await SciComm.render(); break;
+    case 'desktop': html = SciDesk.desktop(params()); break;
+    case 'workspace': html = SciDesk.workspace(id); break;
+    case 'my-taste': html = await SciTasteProfile.render(); break;
+    case 'inspiration': html = await SciTasteCards.render(params()); break;
+    case 'taste-iteration': html = await SciTasteTaste.render(params()); break;
     case 'figure-assets': html = await SciTasteFigureAssets.render(params()); break;
     case 'skills': html = await SciTasteSkills.render(id); break;
     case 'program': html = await SciTasteProgram.render(params()); break;
@@ -385,6 +391,9 @@ async function render(options={}) {
   }
   if (sequence !== renderSequence) return;
   $('#main').innerHTML = html;
+  if (route()[0]==='inspiration') SciTasteCards.mount();
+  if (route()[0]==='community') SciComm.mount();
+
   for (const bar of document.querySelectorAll('[data-width]')) bar.style.width = Math.max(0,Math.min(100,Number(bar.dataset.width))) + '%';
   if (restore) {
     const next = [...document.querySelectorAll('[data-filter]')].find(x => x.dataset.filter === restore.key);
@@ -545,8 +554,32 @@ $('#global-search').addEventListener('keydown',event => { if (event.key === 'Ent
 $('#sync-button').addEventListener('click',() => sync(true));
 $('#dialog-close').addEventListener('click',() => $('#detail-dialog').close());
 $('#detail-dialog').addEventListener('click',event => { if (event.target === $('#detail-dialog')) { const r = event.target.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.target.close(); } });
-function closeNavigation() { $('#sidebar').classList.remove('open'); $('#nav-backdrop').classList.remove('open'); $('#menu-toggle').setAttribute('aria-expanded','false'); }
-$('#menu-toggle').addEventListener('click',() => { const open = $('#sidebar').classList.toggle('open'); $('#nav-backdrop').classList.toggle('open',open); $('#menu-toggle').setAttribute('aria-expanded',String(open)); });
+const wideNav = matchMedia('(min-width:961px)');
+function showNavigation(drawer=false) {
+  const pinned=wideNav.matches && localStorage.getItem('scitaste.side.fixed')==='yes';
+  const floating=drawer && !pinned;
+  document.body.classList.toggle('side-fixed',pinned);
+  $('#sidebar').classList.toggle('open',floating);
+  $('#sidebar').inert=!(floating||pinned);
+  $('#nav-backdrop').classList.toggle('open',floating);
+  $('#side-pin').textContent=pinned?'取消固定':'固定侧栏';
+  $('#menu-toggle').setAttribute('aria-expanded',String(floating||pinned));
+  $('#menu-toggle').setAttribute('aria-label',pinned?'收起侧栏':'展开导航');
+}
+function closeNavigation() { showNavigation(); }
+function togglePin() {
+  localStorage.setItem('scitaste.side.fixed',document.body.classList.contains('side-fixed')?'no':'yes');
+  closeNavigation();
+}
+$('#side-pin').addEventListener('click',togglePin);
+$('#menu-toggle').addEventListener('click',() => {
+  if(document.body.classList.contains('side-fixed'))return togglePin();
+  showNavigation(!$('#sidebar').classList.contains('open'));
+  if($('#sidebar').classList.contains('open')) $('#sidebar .brand').focus();
+});
+wideNav.addEventListener('change',closeNavigation);
+$('#sidebar').addEventListener('click',ev=>{if(ev.target.closest('a'))closeNavigation();});
+closeNavigation();
 $('#nav-backdrop').addEventListener('click',closeNavigation);
 window.addEventListener('hashchange',() => { closeNavigation(); if ($('#detail-dialog').open) $('#detail-dialog').close(); $('#global-results').hidden=true; render(); window.scrollTo(0,0); });
 document.addEventListener('keydown',event => {

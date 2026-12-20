@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#142d36">
   <meta name="description" content="SciTaste：全流程科研判断与自主决策，当前聚焦高效 Idea 调研、证据综合与构造。">
   <title>SciTaste · 科研判断与自主研究</title>
-  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/scitaste-mascot-cropped.png" type="image/png">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/experiments.css">
   <link rel="stylesheet" href="/assets/project-evidence.css">
@@ -25,6 +25,19 @@
   <script src="/assets/research-rebuttal.js?v=7" defer></script>
   <script src="/assets/research-projects.js?v=rebuttal-2" defer></script>
   <script src="/assets/experiments.js" defer></script>
+  <link rel="stylesheet" href="/assets/taste-iteration.css?v=1">
+  <script src="/assets/taste-iteration.js?v=cards-1" defer></script>
+  <link rel="stylesheet" href="/assets/inspiration.css?v=3">
+  <script src="/assets/personal-taste.js?v=1" defer></script>
+  <script src="/assets/inspiration.js?v=3" defer></script>
+  <script src="/assets/desktop.js" defer></script>
+  <script src="/assets/taste-rpg.js" defer></script>
+  <script src="/assets/researcher.js" defer></script>
+  <script src="/assets/campus.js" defer></script>
+  <script src="/assets/island-starters.js" defer></script>
+  <script src="/assets/room-art.js" defer></script>
+  <script src="/assets/island-rooms.js" defer></script>
+  <script src="/assets/community.js" defer></script>
   <script src="/assets/app.js?v=reading-refresh-1" defer></script>
   <link rel="stylesheet" href="/assets/platform-skills.css">
   <script src="/assets/platform-skills.js" defer></script>
@@ -41,12 +54,19 @@
   <link rel="stylesheet" href="/assets/figure-references.css">
   <script src="/assets/figure-references.js" defer></script>
   <script src="/assets/figure-assets.js" defer></script>
+  <link rel="stylesheet" href="/assets/desktop.css">
+  <link rel="stylesheet" href="/assets/taste-rpg.css">
+  <link rel="stylesheet" href="/assets/desktop-theme.css">
+  <link rel="stylesheet" href="/assets/community.css">
+  <link rel="stylesheet" href="/assets/island.css">
+  <link rel="stylesheet" href="/assets/island-rooms.css">
 </head>
 <body>
   <a href="#main" class="skip-link">跳转到内容</a>
   <div id="nav-backdrop"></div>
   <aside id="sidebar" class="sidebar" aria-label="主要导航">
-    <a class="brand" href="#/overview"><img src="/assets/logo.svg" alt="" width="36" height="36"><div>SciTaste<span>Scientific Taste · 自主科研</span></div></a>
+    <a class="brand" href="#/overview"><img src="/assets/scitaste-mascot-cropped.png" alt="" width="36" height="36"><div>SciTaste<span>RESEARCH OS</span></div></a>
+    <button id="side-pin" type="button">固定侧栏</button>
     <div class="nav-caption">研究资料</div>
     <nav id="navigation"></nav>
     <div class="sidebar-bottom"><span class="live-dot"></span><span>本地资料服务</span><small id="sidebar-date">正在连接</small></div>
@@ -54,9 +74,12 @@
   <div class="shell">
     <header class="topbar">
       <button id="menu-toggle" class="icon-button mobile-only" aria-label="展开导航" aria-expanded="false">☰</button>
+      <a class="st-home" href="#/desktop" title="我的桌面"><img src="/assets/scitaste-mascot-cropped.png" alt="我的桌面" width="32" height="32"><b>SciTaste</b></a>
       <div id="breadcrumb" class="breadcrumb">研究总览</div>
       <div class="global-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="global-search" type="search" autocomplete="off" placeholder="搜索任务、方法或模型…" aria-label="全局搜索"><kbd>/</kbd><div id="global-results" class="search-results" hidden></div></div>
+      <a href="#/community" class="st-town" aria-label="研究社区" title="研究社区"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 7l6-3 6 3 6-3 2 1v14l-7 3-6-3-7 3zM9 6v13m6-12v15"/></svg><span>研究社区</span></a>
       <button id="sync-button" class="button button-small" title="同步本地最新资料"><span id="sync-icon" aria-hidden="true">↻</span><span class="sync-label">同步资料</span></button>
+      <button type="button" data-dress id="st-user" aria-label="定制研究员形象" title="定制研究员形象"></button>
     </header>
     <main id="main" tabindex="-1"><div class="loading"><span class="loader"></span>正在读取研究资料…</div></main>
     <footer class="footer"><span>SciTaste · 证据与科研判断</span><span id="footer-status">连接本地资料</span></footer>

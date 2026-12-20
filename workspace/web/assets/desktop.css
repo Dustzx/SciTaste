@@ -1,0 +1,61 @@
+/* Local desktop and app library */
+:root{--sd-ink:#352443;--sd-violet:#6940b1;--sd-faint:#f3effb}
+#sidebar{background:#271d38;color:#efe9f8;display:flex;flex-direction:column;padding:24px 16px 18px;border-right:1px solid #22182e;scrollbar-width:thin;scrollbar-color:#614a77 #271d38}
+#sidebar .brand{padding:0 6px;gap:12px;font-size:21px;margin-bottom:24px;flex:none}
+#sidebar .brand img{height:44px;width:44px;border-radius:12px;object-fit:cover;object-position:center 31%;border:2px solid #ffddad;background:white}
+#sidebar .brand span{font:600 10px ui-monospace,monospace;letter-spacing:1.4px;color:#beadcf}
+#sidebar .nav-caption{display:none}
+#navigation .nav-link{padding:8px 11px;border-radius:10px;line-height:1.4;color:#e1d9ed;font-size:14px;margin:3px 0;gap:11px;min-height:42px}
+#navigation .nav-link>span:last-child{overflow-wrap:anywhere}
+#navigation .nav-link:hover{background:#413452}
+#navigation .nav-link.active{background:#523d72;color:white;font-weight:650;box-shadow:inset 3px 0 #d2aeff}
+.sd-icon{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.sd-icon svg{width:61%;height:61%}
+.sd-t0{color:#6a44b2;background:#e3d5ff}.sd-t1{color:#147467;background:#b7edd8}.sd-t2{color:#9f571b;background:#ffdc99}.sd-t3{color:#3666ab;background:#c9e3ff}.sd-t4{color:#965176;background:#ffd6ed}.sd-t5{color:#aa4c26;background:#ffc7a9}
+#navigation .sd-icon{width:26px;height:26px;border-radius:7px}
+.sd-nav-fixed{padding-bottom:12px;border-bottom:1px solid #ffffff1f}
+#navigation .sd-nav-fixed .sd-icon{background:none;color:#d2c2f9}
+#navigation .sd-nav-fixed svg{width:21px;height:21px}
+.sd-nav-hd{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:#b5a7c6;margin:18px 10px 7px;letter-spacing:1px}
+#navigation button{background:none;border:none;color:#d8c3f8;padding:4px 6px;letter-spacing:0;font-size:12px;border-radius:6px}
+#navigation button:hover{color:#fff;background:#4d3a67}
+#navigation .sd-add{width:100%;border:1px dashed #896aa5;color:#e1c9ff;padding:10px;margin:18px 0 24px;font-size:13px;border-radius:10px}
+#navigation .sd-controls{justify-content:flex-end}
+#sidebar .sidebar-bottom{padding:14px 10px 0;color:#d1c5e3;border-color:#ffffff20}
+#sidebar-date{color:#b1a2c3}
+.sd-page,.sd-edit{color:var(--sd-ink)}
+.sd-page header,.sd-between,.sd-opts,.sd-btns,.sd-task,#sd-check,.sd-controls,.sd-foot,.sd-modes{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sd-page header{margin-bottom:24px}.sd-page h1{margin:5px 0}.sd-opts,.sd-controls{justify-content:center;gap:4px}
+.sd-page h1,.sd-page strong,.sd-task label{overflow-wrap:anywhere}
+.sd-eyebrow{font:bold 11px ui-monospace,monospace;letter-spacing:2px;color:#825cb0}
+.sd-page p,.sd-foot,.sd-edit p,.sd-edit small{font-size:13px;color:#706582;margin:4px 0 9px}
+.sd-page a{color:var(--sd-violet)}.sd-page a:hover{text-decoration:none}
+.sd-btns a,.sd-page button,.sd-edit button{background:white;color:#5a407a;border-radius:10px;padding:8px 15px;border:1px solid #dbd2e5;font-weight:600;font-size:13px}
+.sd-page button:hover,.sd-edit button:hover,.sd-btns a:hover{background:#ece5fa}
+.sd-page .sd-primary,.sd-edit .sd-primary{background:#6740a5;color:#fff;border-color:#56318f;box-shadow:0 3px #44296c}
+.sd-page .sd-primary:hover,.sd-edit .sd-primary:hover{background:#7a50b7}
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));gap:14px;margin:16px 0 28px}
+.sd-tile,.sd-more{display:flex;flex-direction:column;align-items:stretch;text-align:center;background:white;padding:14px 6px 10px;border:1px solid #e5deed;border-radius:18px;box-shadow:0 3px #ebe7f0;transition:transform .15s}
+.sd-tile:hover,.sd-more:hover{transform:translateY(-2px);border-color:#be9be9}
+.sd-tile a{color:#3c304e;display:flex;align-items:center;flex-direction:column;gap:11px;flex:1;padding:10px 2px}
+.sd-tile .sd-icon{height:54px;width:54px;border-radius:16px;box-shadow:inset 0 -4px #28195712}
+.sd-more{justify-content:center;background:#f3effb77;color:#6840a3;border:1px dashed #b29dd5;font-size:30px;min-height:148px}
+.sd-more span{font-size:14px}
+.sd-opts button,.sd-foot button,.sd-task button{font-size:12px;padding:4px 8px;background:#f7f4fa;border:none}
+.sd-opts button.sd-on{color:#166450;background:#e5f7ee}
+.sd-edit{width:min(560px,94vw);max-height:92dvh;overflow:auto;padding:24px;border:1px solid #beb1d2;border-radius:19px;box-shadow:0 20px 100px #25153940}
+.sd-edit::backdrop{background:#241838ab}
+.sd-edit form{display:grid;gap:14px}.sd-edit label,.sd-edit legend{font-weight:600;font-size:13px}
+.sd-edit input:not([type=radio],[type=checkbox]),.sd-page input:not([type=checkbox]),.sd-widgets textarea{padding:10px 13px;border:1px solid #d9cfe4;border-radius:9px;width:100%;display:block;min-width:0;margin:5px 0;background:#fcfbfe;color:inherit}
+.sd-edit input,.sd-task input{accent-color:#7343ae}
+.sd-edit fieldset{border:none;padding:0;margin:0;min-width:0}.sd-edit legend{margin-bottom:5px}
+.sd-icons{display:flex;gap:10px;flex-wrap:wrap}
+.sd-icons label{position:relative;cursor:pointer}
+.sd-icons input{position:absolute;opacity:0}
+.sd-icons input:checked+.sd-icon,.sd-icons input:focus-visible+.sd-icon{outline:2px solid #7343ae;outline-offset:2px}
+.sd-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:21vh;overflow:auto;background:#f8f5fc;padding:9px;border-radius:9px}
+.sd-edit .sd-danger,.sd-edit [role=alert]{color:#9e344e}.sd-edit [role=alert]:empty{display:none}
+.sd-widgets{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sd-widgets section{border:1px solid #ece6f2;background:white;padding:20px;min-width:0;border-radius:16px}
+#sd-check input{flex:1}.sd-task{padding:10px 0;border-bottom:1px solid #e7dfef}.sd-task label:has(input:checked){text-decoration:line-through;color:#80738d}
+.sd-search{display:block;max-width:360px;margin-bottom:18px}.sd-foot{margin-top:22px}
+@media(max-width:660px){.sd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sd-widgets{grid-template-columns:1fr}.sd-edit{padding:16px}.sd-edit form{min-width:0}.sd-opts button{padding:4px 6px}}

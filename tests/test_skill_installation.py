@@ -98,7 +98,7 @@ class SkillInstallationTests(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertEqual(len(json.loads(installed.stdout)["skills"]), 11)
+        self.assertEqual(len(json.loads(installed.stdout)["skills"]), 14)
         verified = subprocess.run(
             [*command, "verify", "--dest", str(dest), "--all"],
             capture_output=True,

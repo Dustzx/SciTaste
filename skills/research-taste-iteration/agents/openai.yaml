@@ -1,0 +1,4 @@
+interface:
+  display_name: "参考驱动的科研品味迭代"
+  short_description: "对照参考生成多版候选，以真实用户反馈形成分范围偏好并用于后续科研取舍"
+  default_prompt: "使用 $research-taste-iteration 依据参考与当前偏好处理科研取舍；需要比较时生成多版候选，记录用户选择并接续下一轮。"

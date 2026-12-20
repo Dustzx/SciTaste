@@ -1,0 +1,4 @@
+interface:
+  display_name: "用户反馈经验池与技能改进"
+  short_description: "核对反馈来源、区分项目与通用经验并验证获授权的技能修改"
+  default_prompt: "使用 $feedback-to-skills 判断本轮反馈的适用范围，落实获授权的更新，验证职责技能。"
