@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — Dependency maintenance
+
+- Disable routine Dependabot version pull requests for Python and GitHub Actions. Security updates remain independently configurable.
+
 ## 2026-12-20 — Personal workspace and collaborative writing
 
 - Add a customizable desktop, a seven-dimension research profile and a community local to the running instance.

@@ -54,6 +54,8 @@ Claims in papers/reviews must match real evidence. Keep conditional design judgm
 
 ## Public changes
 
+Keep automated version-only pull requests disabled for this repository. During release syncs verify that every Dependabot ecosystem has an explicit zero PR limit. Review security fixes separately.
+
 Publish only generic platform code, public references and abstract procedures. Keep private project identities, proposals, experiments, drafts, reviewer comments, resources and authentication local unless explicitly released by their owner.
 
 Before committing/pushing, inspect the entire staged tree and new commit range, including filenames, media and instructions. Run `scripts/check_publication_privacy.py --staged --policy <local-policy>` when a private identity policy exists; the policy remains outside Git. Screenshot pixels need manual review and manifest hashes; capture product screenshots from an isolated empty installation. `.gitignore` alone cannot protect tracked content or history. Never force-push a history rewrite as routine cleanup.
