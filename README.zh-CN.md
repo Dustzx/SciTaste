@@ -5,7 +5,7 @@
 
 AI 工具不断变强，研究者仍需要判断：什么问题值得做、什么证据足够有力、实验该往哪个方向迭代、论文应该怎样表达。**SciTaste 的核心，是让你自己的科研品味参与并引导自动化科研**，并将这些判断延续到 idea、实验、写作、图表绘制与 rebuttal 的全过程。
 
-当前提供11个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
+当前提供14个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
 
 ## 最快接入 Codex
 
@@ -50,9 +50,14 @@ python3.12 -m venv .venv
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
 
-Windows 使用 `.venv\Scripts\python.exe`。访问 <http://127.0.0.1:8765>，Ctrl+C 停止前台服务。
+完整平台建议用 Linux 或 Windows 的 WSL。链接提图还需 Poppler 和 `prlimit`（Debian/Ubuntu 对应 `poppler-utils` 和 `util-linux`）。访问 <http://127.0.0.1:8765>，Ctrl+C 停止前台服务。
 
-- `/#/skills`：11项技能、按需任务入口及完整ZIP。
+- `/#/desktop` 可以固定常用应用，也可以组合个人工作区。
+- `/#/my-taste` 可逐项确认、限定或撤回七个维度的偏好。
+- `/#/inspiration` 可从公开论文链接提取候选图、换批和多选，并将结果交回等待中的会话。
+- `/#/taste-iteration` 可比较候选并准备下一轮任务。
+- `/#/community` 是本地实例的研究社区，内置虚构示例，可自行选择展示内容。
+- `/#/skills`：14项技能、按需任务入口及完整ZIP。
 - `/#/figure-assets?view=references`：5张授权构图参考，不是平台实测结果。
 - `/#/program`：场所资料快照，具体截止应再核官方来源。
 - `/#/progress`：接入自己的报告后展示，空安装不预装私有项目。

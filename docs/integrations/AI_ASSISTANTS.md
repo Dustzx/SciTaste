@@ -29,7 +29,24 @@ The installer copies only the selected catalogue files, including references, he
 - `--preset research`: paper/evidence iteration, reporting, evidence knowledge.
 - `--preset runtime`: authorized experiment execution, GPU coordination, opt-in supervision.
 - `--skill research-report research-writing-figures`: explicit subset.
-- `--all`: all eleven; no implication that every workflow is needed at once.
+- `--all`: all fourteen; no implication that every workflow is needed at once.
+
+### Transfer a writing workflow to a collaborator
+
+Keep the private manuscript in a separate project. From the SciTaste repository, run the following commands with an existing project directory.
+
+```bash
+python3 scripts/install_skills.py install --tool codex --project ../my-paper --all
+python3 scripts/install_skills.py verify --tool codex --project ../my-paper --all
+```
+
+Open the project in Codex. Give the assistant the local SciTaste repository path and the source revision. Use `$research-paper-iteration` to reconcile claims with evidence. Use `$research-writing-figures` and `$research-taste-iteration` for new compositions. The assistant can use the [selection protocol](../../skills/research-taste-iteration/references/platform-loop.md) to create a deck and wait in its active thread. A finished or closed session cannot be restarted by a browser click.
+
+Start the [workspace](../../README.md#quick-start) on loopback. In `/#/skills`, enter the same project ID and select the relevant stage. Only the private prompt includes matching personal rules. ZIP packages remain portable. Preference data lives under `workspace/private/` with the browser identity in local storage. Keep that directory and browser state private. Each collaborator starts with their own profile. Community posts are visible within the same local instance.
+
+For figure import, use public arXiv, ACL Anthology, OpenReview, CVF or NeurIPS links. Check the extracted crop and attribution against the original. Linux needs `pdftotext`, `pdftoppm` and `prlimit`. The importer checks up to 32 pages and limits each PDF to 32 MiB.
+
+For cloud editing, obtain project access through the collaborator’s account. Download the current source before editing, build locally, compare against a fresh download to merge concurrent changes, then update only agreed files. Rebuild and inspect the shared PDF. Neither installing skills nor preparing a task writes to the manuscript service.
 
 ### Confirm discovery and first use
 
@@ -58,7 +75,7 @@ To remove a copy, verify it first, then delete only its installed skill director
 
 ## Plugin option for supported Codex clients
 
-The repository includes root `plugin.json`, a `.codex-plugin/plugin.json` compatibility fallback, and `.agents/plugins/marketplace.json`. They point at the same eleven skills; there are no bundled MCP servers, hooks, credentials or automatic services.
+The repository includes root `plugin.json`, a `.codex-plugin/plugin.json` compatibility fallback, and `.agents/plugins/marketplace.json`. They point at the same fourteen skills; there are no bundled MCP servers, hooks, credentials or automatic services.
 
 For Codex clients supporting Git/local marketplaces:
 

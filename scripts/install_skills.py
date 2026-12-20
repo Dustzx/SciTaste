@@ -189,7 +189,7 @@ def main(argv=None) -> int:
         choose = sub.add_mutually_exclusive_group(required=True)
         choose.add_argument("--skill", nargs="+", help="One or more registered IDs")
         choose.add_argument("--preset", choices=PRESETS)
-        choose.add_argument("--all", action="store_true", help="All eleven skills")
+        choose.add_argument("--all", action="store_true", help="All fourteen skills")
         if command == "install":
             sub.add_argument(
                 "--update", action="store_true", help="Update unmodified managed copies"

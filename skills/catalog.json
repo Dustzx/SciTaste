@@ -46,7 +46,7 @@
     {
       "id": "research-paper-iteration",
       "name": "科研论文实证迭代",
-      "version": "1.3.6",
+      "version": "1.4.0",
       "description": "在已授权范围内迭代论文主张、完整意向稿、独立审稿、判别实验与实测重写；纯润色或进展询问不启动此循环。",
       "entry": "research-paper-iteration/SKILL.md",
       "files": [
@@ -85,14 +85,18 @@
     {
       "id": "experiment-autopilot",
       "name": "持续证据驱动实验推进",
-      "version": "1.6.1",
+      "version": "1.7.0",
       "description": "执行、估时、等待并按证据接续已授权实验；直到约定终点，不以单次job完成代替研究完成。",
       "entry": "experiment-autopilot/SKILL.md",
       "files": [
         "SKILL.md",
         "agents/openai.yaml",
         "scripts/wait_window.py",
-        "references/platform-sync.md"
+        "references/platform-sync.md",
+        "scripts/continuation.py",
+        "references/event-wait.md",
+        "scripts/wait_for_event.py",
+        "references/record-management.md"
       ],
       "when_to_use": [
         "执行、接续或排队已授权实验",
@@ -270,7 +274,7 @@
     {
       "id": "research-writing-figures",
       "name": "科研写作、绘图与经验积累",
-      "version": "1.3.6",
+      "version": "1.4.0",
       "description": "打磨论文叙述、teaser与方法图，结合参考进行原生制作、视觉迭代和有来源的经验总结。",
       "entry": "research-writing-figures/SKILL.md",
       "files": [
@@ -350,7 +354,7 @@
     {
       "id": "project-collaboration",
       "name": "同项目跨窗口需求与交付协作",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "description": "用版本化需求、来源检查和明确签收协调同项目多个窗口的交付与共享文件编辑；不调度实验资源。",
       "entry": "project-collaboration/SKILL.md",
       "files": [
@@ -358,7 +362,8 @@
         "agents/openai.yaml",
         "references/protocol.md",
         "scripts/collab.py",
-        "scripts/test_collab.py"
+        "scripts/test_collab.py",
+        "references/context-handoff.md"
       ],
       "when_to_use": [
         "同一项目由多个独立聊天窗口推进",
@@ -417,6 +422,97 @@
       "authority": "procedure-only",
       "execution": "assistant-handoff",
       "default_goal": "沿当前正文、补充材料和指定基线核正文承诺及真实证据，在本轮范围内打磨叙述、图表位置和交叉引用，交付同版PDF与源工程；按本次授权和项目既有事实源执行。",
+      "companions": []
+    },
+    {
+      "id": "research-taste-iteration",
+      "name": "参考驱动的科研品味迭代",
+      "version": "1.0.0",
+      "description": "实际参考、多候选、用户选择与分范围偏好在下一轮生成中的闭环。",
+      "entry": "research-taste-iteration/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/platform-loop.md"
+      ],
+      "when_to_use": [
+        "依据用户论文或图稿参考生成多版候选",
+        "按用户选择迭代选题、方案、写作或汇报",
+        "维护私有科研品味及下一轮生成约束"
+      ],
+      "outputs": [
+        "带参考和版本的可比较候选",
+        "用户明确选择和理由的私有记录",
+        "分用户、项目及环节的适用偏好",
+        "绑定偏好版本的下一轮生成上下文"
+      ],
+      "workflow": [
+        "读取用户参考及适用偏好",
+        "实际比较参考并生成有差别的候选",
+        "展示产物并记录用户选择与理由",
+        "维护可撤回的范围化偏好",
+        "下一轮消费偏好并核实际效果"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "沿当前项目入口，以真实参考制作多个实质不同候选，记录用户选择，按范围维护私有偏好并用于下一轮；不把偏好写成科学事实或扩大执行权限。",
+      "companions": []
+    },
+    {
+      "id": "feedback-to-skills",
+      "name": "用户反馈与技能维护",
+      "version": "1.1.0",
+      "description": "核对反馈来源和适用范围，维护私有经验并验证获授权的技能更新。",
+      "entry": "feedback-to-skills/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/records.md",
+        "scripts/pool.py"
+      ],
+      "when_to_use": [
+        "用户纠正或明确要求维护自有技能",
+        "独立反馈提示相同流程缺口"
+      ],
+      "outputs": [
+        "当前修正与适用边界",
+        "已获授权的改动、验证结果与待回访项"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "先落实当前纠正，核对已有规则和独立证据，仅在授权范围内维护本地自有技能。",
+      "companions": [],
+      "workflow": [
+        "落实纠正",
+        "核来源和范围",
+        "审查规则缺口",
+        "验证获授权的改动"
+      ]
+    },
+    {
+      "id": "research-resubmission",
+      "name": "论文转投与模板适配",
+      "version": "1.0.1",
+      "description": "冻结真实投稿版本并适配新会议模板，检查PDF版面与同版交付；维护原项目TODO，不自动投稿或启动实验。",
+      "entry": "research-resubmission/SKILL.md",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "references/layout.md",
+        "scripts/inspect_pdf.py"
+      ],
+      "when_to_use": [
+        "被拒稿论文转投准备",
+        "恢复投稿基线及迁移会议模板"
+      ],
+      "outputs": [
+        "冻结投稿来源",
+        "同版源码和PDF、版面核验",
+        "原项目TODO与交接"
+      ],
+      "authority": "procedure-only",
+      "execution": "assistant-handoff",
+      "default_goal": "核实际投稿版本和当届模板，完成转投适配与版面检查，沿用原项目TODO；用户要求逐步商量时，先讨论具体内容采纳，再按接受的范围改稿。",
       "companions": []
     }
   ]

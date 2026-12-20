@@ -1,6 +1,6 @@
 # 可移植核心技能
 
-`/#/skills` 浏览和下载仓库根目录 `skills/catalog.json` 登记的11个流程技能。主入口保持任务选择、关键决策和必要边界；细节位于有明确读取条件的references，脚本按需执行。
+`/#/skills` 浏览和下载仓库根目录 `skills/catalog.json` 登记的14个流程技能。主入口保持任务选择、关键决策和必要边界；细节位于有明确读取条件的references，脚本按需执行。
 
 | 用途 | 技能 |
 | --- | --- |
@@ -15,6 +15,9 @@
 | 正文冻结后的补充修订 | research-supplement |
 | 同项目跨窗口版本交接 | project-collaboration |
 | 已授权浏览器登录复用 | browser-session-reuse |
+| 参考选择与个人偏好 | research-taste-iteration |
+| 反馈归纳与技能维护 | feedback-to-skills |
+| 转投与版面迁移 | research-resubmission |
 
 ## 安装到编程助手
 

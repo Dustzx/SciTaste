@@ -69,7 +69,10 @@ def test_homepage_is_self_contained_and_has_closed_navigation() -> None:
         "og:site_name",
         "og:image",
     } <= parser.meta_properties
-    assert "Scientific Taste for Autonomous Research" in "".join(parser.title_parts)
+    assert (
+        "".join(parser.title_parts)
+        == "SciTaste — Your Research Taste, Throughout Automated Research"
+    )
 
     for reference in parser.references:
         parsed = urlparse(reference)
@@ -107,12 +110,14 @@ def test_homepage_assets_are_bounded_and_readme_uses_the_current_title() -> None
     assert "AutoResearchClaw" in homepage
 
     readme = (_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "Scientific Taste for Autonomous Research Decision Making" in readme
+    assert "Your research taste, throughout automated research." in readme
     assert "scripts/install_skills.py install --tool codex" in readme
     assert "docs/integrations/AI_ASSISTANTS.md" in readme
     assert "docs/operations/PUBLIC_RELEASE_STATUS.md" in readme
     assert "workspace/README.md" in readme
-    assert "site/assets/scitaste-mark.svg" in readme
+    assert "site/assets/scitaste-mascot-cropped.png" in readme
+    assert "Fourteen portable skills" in homepage
+    assert "Browse fourteen skills" in readme
     assert "site/assets/platform-skills.png" in readme
     assert "https://dustzx.github.io/SciTaste/" not in readme
     assert "actions/workflows/ci.yml/badge.svg" not in readme

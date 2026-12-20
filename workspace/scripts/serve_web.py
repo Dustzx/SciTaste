@@ -27,6 +27,12 @@ import research_rebuttal
 import research_introductions
 import research_export
 import platform_skills
+from http.cookies import CookieError, SimpleCookie
+import interaction
+import taste_profile
+import taste_workflow
+import paper_figures
+import research_community
 import figure_assets
 import experiment_sync
 import resource_coordinator
@@ -118,11 +124,11 @@ def allowed_document(relative):
 class Handler(BaseHTTPRequestHandler):
     server_version = "SciTaste/1.0"
 
-    def respond(self, body, content_type, status=200, etag=None, filename=None, head=False):
+    def respond(self, body, content_type, status=200, etag=None, filename=None, head=False, cookie=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", "private, no-store" if self.path.startswith("/api/taste-iteration/") else "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
@@ -130,6 +136,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("ETag", etag)
         if filename:
             self.send_header("Content-Disposition", 'attachment; filename="' + filename + '"')
+        if cookie is not None:
+            age = research_community.LIFETIME if cookie else 0
+            self.send_header('Set-Cookie', f'scitaste_{self.server.server_port}={cookie}; Max-Age={age}; Path=/api/taste-iteration/community; HttpOnly; SameSite=Strict')
         self.end_headers()
         if not head and status != 304:
             self.wfile.write(body)
@@ -179,6 +188,94 @@ class Handler(BaseHTTPRequestHandler):
             self.error_json(400, "研究请求字段无效", head)
         except OSError:
             self.error_json(503, "研究后端暂时不可用", head)
+
+    def taste_request(self, head=False):
+        request = urlsplit(self.path)
+        expected = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
+        if (self.client_address[0] not in {'127.0.0.1', '::1'} or self.headers.get('Host', '') not in expected
+                or (self.headers.get('Origin') and self.headers['Origin'] not in {'http://' + h for h in expected})
+                or self.headers.get('Sec-Fetch-Site') == 'cross-site'):
+            self.error_json(403, '偏好工作流仅接受本机同源访问', head)
+            return
+        try:
+            cookie = None
+            method = 'GET' if head else self.command
+            endpoint = request.path.removeprefix('/api/taste-iteration/')
+            if endpoint in ('community','community-image','community-starters'):
+                jar = SimpleCookie()
+                try:
+                    jar.load(self.headers.get('Cookie', ''))
+                except CookieError:
+                    jar.clear()
+                session = jar.get(f'scitaste_{self.server.server_port}')
+                token = session.value if session else ''
+            else:
+                owner = taste_workflow.owner_id(self.headers.get('X-SciTaste-User', ''))
+            values = parse_qs(request.query, keep_blank_values=True)
+            if any(len(v) != 1 for v in values.values()):
+                raise taste_workflow.TasteError(400, '查询字段不能重复')
+            query = {k: v[0] for k, v in values.items()}
+            if method == 'GET' and endpoint == 'session' and not query:
+                body = dict(taste_workflow.snapshot(owner), csrf_token=CSRF_TOKEN)
+            elif method == 'GET' and endpoint == 'community-image' and set(query)=={'card'}:
+                self.respond(research_community.artwork(int(query['card'])), 'image/webp', head=head)
+                return
+            elif method == 'GET' and endpoint == 'community-starters' and not query:
+                import taste_starters
+                body = taste_starters.catalog()
+            elif method == 'GET' and endpoint == 'community' and set(query) <= {'page','focus'}:
+                body, cookie = research_community.request(token, page=int(query.get('page', 1)), focus=int(query.get('focus', 0)))
+                body['csrf_token'] = CSRF_TOKEN
+            elif method == 'GET' and endpoint == 'profile' and not query:
+                body = dict(taste_profile.profile(owner),csrf_token=CSRF_TOKEN)
+            elif method == 'GET' and endpoint == 'profile-match' and set(query)=={'stage','project'}:
+                body = dict(matched=taste_profile.match(owner,query['project'],query['stage']))
+            elif method == 'GET' and endpoint == 'import-image' and set(query)=={'token','card'}:
+                mime,blob=paper_figures.image(owner,query['token'],query['card'])
+                self.respond(blob,mime,head=head)
+                return
+            elif method == 'GET' and endpoint == 'choices' and not query:
+                body = dict(items=interaction.listing(owner),csrf_token=CSRF_TOKEN)
+            elif method == 'GET' and endpoint == 'choice' and set(query) == {'id'}:
+                body = dict(interaction.view(owner,query['id']),csrf_token=CSRF_TOKEN)
+            elif method == 'GET' and endpoint == 'choice-image' and set(query) == {'id','card'}:
+                mime,blob=interaction.image(owner,query['id'],query['card'])
+                self.respond(blob,mime,head=head)
+                return
+            elif method == 'GET' and endpoint == 'context' and set(query) == {'project_id', 'stage', 'scope'}:
+                body = taste_workflow.context(owner, **query)
+            elif method == 'GET' and endpoint == 'asset' and set(query) == {'filename'}:
+                mime, blob = taste_workflow.asset(owner, query['filename'])
+                self.respond(blob, mime, head=head)
+                return
+            elif method == 'GET' and endpoint == 'task' and set(query) == {'round_id'}:
+                body = taste_workflow.generation_task(taste_workflow._round(owner, query['round_id']))
+            elif method == 'POST' and endpoint in {'start', 'prepare', 'feedback', 'next', 'choice', 'profile', 'paper', 'attach', 'community'} and not query:
+                if not secrets.compare_digest(self.headers.get('X-FastResearch-CSRF', ''), CSRF_TOKEN):
+                    raise taste_workflow.TasteError(403, '请刷新页面后再提交')
+                size = int(self.headers.get('Content-Length', '0'))
+                if endpoint == 'community' and size > 1400000:
+                    raise taste_workflow.TasteError(413, '社区请求过大')
+                if self.headers.get_content_type() != 'application/json' or not 0 < size <= 12 * 1024 * 1024:
+                    raise taste_workflow.TasteError(400, '请求须为不超过12MiB的JSON')
+                payload = json.loads(self.rfile.read(size), parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
+                actions={'choice':interaction.submit,'profile':taste_profile.mutate,'paper':paper_figures.scan,'attach':paper_figures.attach}
+                if not isinstance(payload,dict):
+                    raise taste_workflow.TasteError(400,'需要 JSON 对象')
+                if endpoint == 'community':
+                    body, cookie = research_community.request(token, payload, payload.get('page', 1))
+                    body['csrf_token'] = CSRF_TOKEN
+                else:
+                    body = actions[endpoint](owner,payload) if endpoint in actions else taste_workflow.mutate(owner, endpoint, payload)
+            else:
+                raise taste_workflow.TasteError(404, '偏好接口不存在')
+            self.respond(json.dumps(body, ensure_ascii=False).encode(), 'application/json; charset=utf-8', head=head, cookie=cookie)
+        except taste_workflow.TasteError as exc:
+            self.error_json(exc.status, exc.message, head)
+        except (ValueError, TypeError, KeyError):
+            self.error_json(400, '偏好请求字段无效', head)
+        except OSError:
+            self.error_json(503, '偏好资料暂不可读，请保留草稿后重试', head)
 
     def experiment_request(self, head=False):
         request = urlsplit(self.path)
@@ -236,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.respond(body, mime, head=head)
                 except FileNotFoundError:
                     self.error_json(404, "研究桌面资源不存在", head)
+            elif path.startswith("/api/taste-iteration/"):
+                self.taste_request(head)
             elif path.startswith("/api/experiments/"):
                 self.experiment_request(head)
             elif path == "/api/state":
@@ -384,6 +483,8 @@ class Handler(BaseHTTPRequestHandler):
             self.monitor_request()
         elif re.match(r"^/api/v[1-4]/", urlsplit(self.path).path):
             self.native_request()
+        elif urlsplit(self.path).path.startswith("/api/taste-iteration/"):
+            self.taste_request()
         elif urlsplit(self.path).path.startswith("/api/experiments/"):
             self.experiment_request()
         else:
