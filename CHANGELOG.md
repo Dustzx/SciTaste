@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Public history and native tests
+
+- Clean historical machine paths and personal commit metadata. Test redacted public inputs in isolated fixtures with pinned digests, keeping original research records and production validation unchanged.
+
 ## 2026-12-29 — Continuous integration
 
 - Check desktop and mobile behavior, Windows cross-compilation and shared icons on CI. Separate the native research suite from site and client checks. Summarize native failures while preserving failing status and the full report.

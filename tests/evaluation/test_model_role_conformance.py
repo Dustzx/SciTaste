@@ -31,7 +31,9 @@ from scitaste.evaluation.model_role_conformance import (
     save_model_role_document,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.usefixtures("public_workspace")
+
+ROOT = Path(".")
 SUITE = ROOT / "configs/evaluation/model_roles/scitaste_b0_model_role_conformance_v1.yaml"
 
 

@@ -18,7 +18,9 @@ from scitaste.review import (
     load_review_followup_mapping,
 )
 
-_ROOT = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.usefixtures("public_workspace")
+
+_ROOT = Path(".")
 _PROGRAM = _ROOT / "configs/evaluation/programs/iclr2027_scitaste_evidence_program_v1.yaml"
 _MAPPING = _ROOT / "configs/evaluation/review_followups/iclr2027_v6_internal_r2.yaml"
 _ACTIVATION = _ROOT / "configs/evaluation/activation/iclr2027_review_followup_v3.yaml"

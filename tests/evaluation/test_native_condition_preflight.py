@@ -26,8 +26,10 @@ V6_MANIFEST = Path("configs/evaluation/preflight/qwen3vl2b_native_condition_path
 FIXTURE_WORKFLOW = Path("configs/workflows/full_offline_native_conditions_v1.yaml")
 
 
-def test_tracked_preflight_proves_static_selection_but_blocks_experiment() -> None:
-    inspection = load_native_condition_preflight_manifest(MANIFEST)
+def test_tracked_preflight_proves_static_selection_but_blocks_experiment(
+    public_preflight: Path,
+) -> None:
+    inspection = load_native_condition_preflight_manifest(public_preflight / MANIFEST.name)
     report = inspect_native_condition_preflight(inspection, source_root=".")
 
     assert report.source_commit_available is True
@@ -53,8 +55,10 @@ def test_tracked_preflight_proves_static_selection_but_blocks_experiment() -> No
     assert report.no_external_action_performed is True
 
 
-def test_v2_proves_bounded_candidate_generation_but_keeps_external_gates_closed() -> None:
-    inspection = load_native_condition_preflight_manifest(V2_MANIFEST)
+def test_v2_proves_bounded_candidate_generation_but_keeps_external_gates_closed(
+    public_preflight: Path,
+) -> None:
+    inspection = load_native_condition_preflight_manifest(public_preflight / V2_MANIFEST.name)
     report = inspect_native_condition_preflight(inspection, source_root=".")
 
     assert report.source_commit_available is True
@@ -73,8 +77,10 @@ def test_v2_proves_bounded_candidate_generation_but_keeps_external_gates_closed(
     assert report.no_external_action_performed is True
 
 
-def test_v3_proves_curation_runtime_without_claiming_a_formal_corpus() -> None:
-    inspection = load_native_condition_preflight_manifest(V3_MANIFEST)
+def test_v3_proves_curation_runtime_without_claiming_a_formal_corpus(
+    public_preflight: Path,
+) -> None:
+    inspection = load_native_condition_preflight_manifest(public_preflight / V3_MANIFEST.name)
     report = inspect_native_condition_preflight(inspection, source_root=".")
 
     assert report.source_commit_available is True
@@ -93,8 +99,10 @@ def test_v3_proves_curation_runtime_without_claiming_a_formal_corpus() -> None:
     assert report.no_external_action_performed is True
 
 
-def test_git_object_drift_blocks_static_action_path() -> None:
-    inspection = load_native_condition_preflight_manifest(MANIFEST)
+def test_git_object_drift_blocks_static_action_path(
+    public_preflight: Path,
+) -> None:
+    inspection = load_native_condition_preflight_manifest(public_preflight / MANIFEST.name)
     drifted_manifest = inspection.manifest.model_copy(update={"workflow_config_sha256": "0" * 64})
     drifted = inspection.model_copy(update={"manifest": drifted_manifest})
 
@@ -113,6 +121,7 @@ def test_manifest_rejects_incomplete_corpus_parity_matrix() -> None:
 
 
 def test_native_condition_preflight_cli_is_no_run_and_fail_closed(
+    public_preflight: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = main(
@@ -120,7 +129,7 @@ def test_native_condition_preflight_cli_is_no_run_and_fail_closed(
             "evaluation",
             "native-condition-preflight",
             "--manifest",
-            str(MANIFEST),
+            str(public_preflight / MANIFEST.name),
             "--source-root",
             ".",
             "--require-experiment-ready",
@@ -136,11 +145,12 @@ def test_native_condition_preflight_cli_is_no_run_and_fail_closed(
 
 
 def test_v4_behavioral_attestation_fails_closed_after_implementation_drift(
+    public_preflight: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(manuscript.shutil, "which", lambda _name: None)
-    inspection = load_native_condition_preflight_manifest(V4_MANIFEST)
+    inspection = load_native_condition_preflight_manifest(public_preflight / V4_MANIFEST.name)
 
     report = attest_native_condition_implementations(
         inspection,
@@ -178,11 +188,12 @@ def test_v4_behavioral_attestation_fails_closed_after_implementation_drift(
 
 
 def test_v6_historical_attestation_fails_closed_when_current_source_has_drifted(
+    public_preflight: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(manuscript.shutil, "which", lambda _name: None)
-    inspection = load_native_condition_preflight_manifest(V6_MANIFEST)
+    inspection = load_native_condition_preflight_manifest(public_preflight / V6_MANIFEST.name)
 
     report = attest_native_condition_implementations(
         inspection,
@@ -231,11 +242,12 @@ def test_v6_historical_attestation_fails_closed_when_current_source_has_drifted(
 
 
 def test_v5_behavioral_attestation_fails_closed_after_format_and_verifier_change(
+    public_preflight: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(manuscript.shutil, "which", lambda _name: None)
-    inspection = load_native_condition_preflight_manifest(V5_MANIFEST)
+    inspection = load_native_condition_preflight_manifest(public_preflight / V5_MANIFEST.name)
 
     report = attest_native_condition_implementations(
         inspection,
@@ -272,9 +284,10 @@ def test_v5_behavioral_attestation_fails_closed_after_format_and_verifier_change
 
 
 def test_behavioral_attestation_requires_explicit_local_execution_switch(
+    public_preflight: Path,
     tmp_path: Path,
 ) -> None:
-    inspection = load_native_condition_preflight_manifest(V4_MANIFEST)
+    inspection = load_native_condition_preflight_manifest(public_preflight / V4_MANIFEST.name)
 
     with pytest.raises(ValueError, match="allow-local-fixture-execution"):
         attest_native_condition_implementations(

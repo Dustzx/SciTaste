@@ -26,6 +26,8 @@ from scitaste.resources import (
     load_resource_observation,
 )
 
+pytestmark = pytest.mark.usefixtures("public_workspace")
+
 CATALOG = Path("configs/resources/compute_catalog_v1.yaml")
 CATALOG_V2 = Path("configs/resources/compute_catalog_v2.yaml")
 CATALOG_V3 = Path("configs/resources/compute_catalog_v3.yaml")
@@ -177,7 +179,7 @@ def test_v3_catalog_separates_current_api_identity_from_discovered_gpu_assets() 
 
     assert inspection.evidence_verified is True
     assert loaded.semantic_sha256 == (
-        "973932e71fb9148c8ca86f2fff5cf478fad712c23d5dcbf0f53d80ad7f8f1b8a"
+        "29ed817ff6c1d90ce81e69bf942f7f4062fd75d6def45f1614b7699263dfce1b"
     )
     assert inspection.api_model_ids == (
         "deepseek-v4-flash",
@@ -215,7 +217,7 @@ def test_v4_catalog_updates_current_api_identity_without_mutating_v3() -> None:
 
     assert inspection.evidence_verified is True
     assert loaded.semantic_sha256 == (
-        "b47694ae5c414733e22d771b64e0d9cf99c20cdcaa4fa32931b1fda037812b89"
+        "b93412e82c3755669f42c740abbb1420beb246d88ca9f307800fccc9cfac1828"
     )
     current_deepseek = loaded.catalog.resource("deepseek-v4-flash")
     assert current_deepseek.model_revision == "DeepSeek-V4-Flash-0731"
@@ -224,7 +226,7 @@ def test_v4_catalog_updates_current_api_identity_without_mutating_v3() -> None:
 
     historical = load_compute_resource_catalog(CATALOG_V3)
     assert historical.semantic_sha256 == (
-        "973932e71fb9148c8ca86f2fff5cf478fad712c23d5dcbf0f53d80ad7f8f1b8a"
+        "29ed817ff6c1d90ce81e69bf942f7f4062fd75d6def45f1614b7699263dfce1b"
     )
     assert historical.catalog.resource("deepseek-v4-flash").model_revision == ("DeepSeek-V4-Flash")
 
@@ -235,7 +237,7 @@ def test_v5_catalog_tracks_current_deepseek_v41_without_rewriting_v4() -> None:
 
     assert inspection.evidence_verified is True
     assert loaded.semantic_sha256 == (
-        "0295152ecd065124a65f57260f65e6bc98ba2715df1e67d2f324fe6912da6b8d"
+        "28bc91269392512ab004c36fc3f9e9b4f07baf5e1a10b6b91c1702523d654ae2"
     )
     assert inspection.api_model_ids == (
         "deepseek-v41-flash",

@@ -19,6 +19,8 @@ from scitaste.evaluation import (
     save_dataset_package_gate_report,
 )
 
+pytestmark = pytest.mark.usefixtures("public_candidate_workspace")
+
 INVENTORY_PATH = Path("docs/research/data/mlrc_first_preflight_asset_inventory_v1.yaml")
 REQUEST_PATH = Path("configs/evaluation/acquisition/mlrc_first_preflight_assets_v1.yaml")
 

@@ -31,17 +31,15 @@ The 2026-12-20 checks also covered a managed upgrade from 11 to 14 skills, 123 p
 
 The integration guide explains the minimum dependencies and verification steps for each path. The independent **Assistant onboarding** CI workflow checks no-network skill installation on Python 3.9/3.12, packaging on 3.12, and the lightweight workspace in a separate job. Its result does not replace the native **CI** workflow.
 
-## Known native-suite limitation
+## Native tests and public research fixtures
 
-The [main run](https://github.com/Dustzx/SciTaste/actions/runs/50614762325) and [client preview run](https://github.com/Dustzx/SciTaste/actions/runs/52383650288) failed the same 57 test cases, with 2,076 passes and 25 skips each. The logs include 33 compute resource digest errors, eight program inventory binding errors and seven frozen model-role inventory errors. These results concern the native research suite. Python setup, the portable installer and fresh workspace checks succeeded.
+Before the history cleanup, 57 native tests failed on both main and the client branch. Resource definitions, inventories and the proposal had been redacted. Their historical digests still identified the original inputs. This also prevented several negative tests from reaching the intended permissions and approval checks.
 
-CI checks code quality, publication boundaries, the site and the clients separately. A pull request limited to clients, the static site, workspace web assets or the listed top-level documentation uses those checks and onboarding. Main pushes, manual runs, CI changes and any unclassified paths still require the full native research suite. A skipped suite gives no evidence of native readiness. Inspect the job summary and the retained JUnit report for failed runs.
+The public tests now use temporary copies of metadata. `tests/fixtures/public_bindings_v1.json` pins both the input and output of each substitution. The standalone acquisition fixture has its own candidate and resource corpus. Review tests retain the archived corpus. The preflight fixture locates six corresponding commits in the cleaned history and still verifies ancestry and individual file digests. Fetch the full Git history and initialize submodules before running these tests.
 
-On 2026-12-20 a native suite run during integration recorded 2,028 passes, 22 skips and 108 failures. Of these, 107 also failed on unchanged `d0311c0` in the same environment. The installer test had loaded the old count before the catalogue change. Its fourteen-skill check passed on rerun. Two homepage tests now check the current public title, mascot and catalogue size and passed on rerun. The other 105 failures include an uninitialized external submodule and historical hash checks. The later hosted runs above provide a separate baseline.
+These fixtures carry no authority to execute an experiment or validate a historical result. No production loader accepts a mismatched hash. An intentional fixture revision requires review of the public inputs, their transitive references and the expected digests. Never regenerate expected values inside a test or restore private inputs. Re-clone after the history cleanup and transfer local edits separately to avoid reconnecting old history.
 
-The prior full-suite attempt reached 800 passing and 19 skipped tests before being stopped to diagnose 23 failures. The same 23 selected tests failed on unchanged public baseline `18179ac`; they include frozen content/hash contracts affected by historical public-source redaction. The remaining full suite was not certified by that attempt.
-
-This onboarding update does not rewrite historical source/data/model identities, regenerate old scientific receipts, or suppress the native tests. `make check` remains available and may fail. Keep that status visible rather than interpreting a successful skill installation as a clean native research suite.
+CI checks the site, publication boundaries and clients separately. Main pushes, manual runs and changes outside the client and presentation allowlist still run the full native suite.
 
 ## Public hosting and repository metadata
 
@@ -49,7 +47,7 @@ The repository default branch is `main`. The GitHub Pages setting was not enable
 
 The previously empty About description now describes portable research skills and the optional workspace; its homepage points to the repository quick start. Both values were saved and re-read using the owner's existing authorized GitHub session. No authentication settings or hosting configuration were changed.
 
-The unauthenticated Actions API was rate-limited. An authenticated browser recheck confirmed that [native CI for `925ca8b`](https://github.com/Dustzx/SciTaste/actions/runs/46788807948) failed, consistent with the need to keep the full native-suite limitation visible. Results for newer commits must be checked in [Assistant onboarding](https://github.com/Dustzx/SciTaste/actions/workflows/onboarding.yml) and [native CI](https://github.com/Dustzx/SciTaste/actions/workflows/ci.yml); local success is not a remote-CI result.
+See [onboarding](https://github.com/Dustzx/SciTaste/actions/workflows/onboarding.yml) and [native CI](https://github.com/Dustzx/SciTaste/actions/workflows/ci.yml) for the status of each revision.
 
 ## Reproduce the basic checks
 
