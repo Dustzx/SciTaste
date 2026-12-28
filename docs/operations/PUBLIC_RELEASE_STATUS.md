@@ -33,7 +33,11 @@ The integration guide explains the minimum dependencies and verification steps f
 
 ## Known native-suite limitation
 
-On 2026-12-20 a native suite run during integration recorded 2,028 passes, 22 skips and 108 failures. Of these, 107 also failed on unchanged `d0311c0` in the same environment. The installer test had loaded the old count before the catalogue change. Its fourteen-skill check passed on rerun. Two homepage tests now check the current public title, mascot and catalogue size and passed on rerun. The other 105 failures include an uninitialized external submodule and historical hash checks. The full suite has not been rerun since these scoped checks.
+The [main run](https://github.com/Dustzx/SciTaste/actions/runs/50614762325) and [client preview run](https://github.com/Dustzx/SciTaste/actions/runs/52383650288) failed the same 57 test cases, with 2,076 passes and 25 skips each. The logs include 33 compute resource digest errors, eight program inventory binding errors and seven frozen model-role inventory errors. These results concern the native research suite. Python setup, the portable installer and fresh workspace checks succeeded.
+
+CI checks code quality, publication boundaries, the site and the clients separately. A pull request limited to clients, the static site, workspace web assets or the listed top-level documentation uses those checks and onboarding. Main pushes, manual runs, CI changes and any unclassified paths still require the full native research suite. A skipped suite gives no evidence of native readiness. Inspect the job summary and the retained JUnit report for failed runs.
+
+On 2026-12-20 a native suite run during integration recorded 2,028 passes, 22 skips and 108 failures. Of these, 107 also failed on unchanged `d0311c0` in the same environment. The installer test had loaded the old count before the catalogue change. Its fourteen-skill check passed on rerun. Two homepage tests now check the current public title, mascot and catalogue size and passed on rerun. The other 105 failures include an uninitialized external submodule and historical hash checks. The later hosted runs above provide a separate baseline.
 
 The prior full-suite attempt reached 800 passing and 19 skipped tests before being stopped to diagnose 23 failures. The same 23 selected tests failed on unchanged public baseline `18179ac`; they include frozen content/hash contracts affected by historical public-source redaction. The remaining full suite was not certified by that attempt.
 

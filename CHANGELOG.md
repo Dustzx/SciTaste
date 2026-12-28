@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Continuous integration
+
+- Check desktop and mobile behavior, Windows cross-compilation and shared icons on CI. Separate the native research suite from site and client checks. Summarize native failures while preserving failing status and the full report.
+
 ## 2026-12-29 — Desktop and mobile
 
 - Use the SciTaste researcher mascot for application icons, the installer and the workbench.
