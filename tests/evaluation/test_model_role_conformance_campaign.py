@@ -21,7 +21,9 @@ from scitaste.model_nodes.runtime import RuntimeInvocationIntent, RuntimeLedgerE
 from scitaste.model_nodes.runtime_config import load_model_node_runtime_config
 from scitaste.project import ProjectManifest, ProjectRun, ProjectRuntime
 
-REPOSITORY_ROOT = Path(__file__).parents[2]
+pytestmark = pytest.mark.usefixtures("public_workspace")
+
+REPOSITORY_ROOT = Path(".")
 CAMPAIGN_SPEC = (
     REPOSITORY_ROOT / "configs/evaluation/model_roles/scitaste_b0_bytebound_campaign_v1.yaml"
 )

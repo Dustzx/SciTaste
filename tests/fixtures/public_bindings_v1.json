@@ -1,0 +1,217 @@
+{
+  "candidate_files": {
+    "configs/evaluation/acquisition/mlrc_first_preflight_assets_v1.yaml": [
+      "6f66d4e4e9f197a629d8e4be6a62efe293f1868a63d04ec4cc0518dd14c12c8a",
+      "4cc091517b8556e5d54d2408db0a76e61ce9a8d717e5f27220563572f5681859"
+    ],
+    "configs/evaluation/candidates/mlrc_3090_objective_progress_v1.yaml": [
+      "ac7595a6f66bde172f59a04cea9d4e173802d46b05e30d05ecbf233b0a2f8379",
+      "c4370794e4b002de417f2778be866a817eff8d0a52cc8f5dfaacdf0b0d3840f9"
+    ],
+    "docs/research/data/autoresearch_evaluation_resources_v7.yaml": [
+      "d1c6c741992064e4587c5223183508ca9ea05ad8ecabbb6b14d1e122733d77b9",
+      "bf1adc65b51d22c621e3ad1c28033dc4fedd71b586495818f2bde01239829ad9"
+    ]
+  },
+  "files": {
+    "configs/evaluation/activation/iclr2027_review_followup_v3.yaml": [
+      "cf602e80b054448b9fa1be88cb9ea177e0716d27919cae612c76c68bbef0e2dd",
+      "b4f5e53f73d10720bdb5b159bdc30d0f1693bc45eb39d06a5dfa78a3f7377fae"
+    ],
+    "configs/evaluation/activation/iclr2027_review_followup_v4.yaml": [
+      "f206aa19263d00f8297990fcec8901ae562ceb202fae79e39b86f1920b1a660a",
+      "6ee50b3af67636bae99e3d52ac8f182afa6b69af3aaf7d421dda3bbeaebb6433"
+    ],
+    "configs/evaluation/activation/iclr2027_review_followup_v5.yaml": [
+      "c2b838c35ed05440c6175954be516652498172a8551df6cec682ad8cdb5b607e",
+      "991ff386bbfb11090142ad802c2813d44f2b8cd6d0b29cfd0bbba1d09692c56f"
+    ],
+    "configs/evaluation/model_roles/scitaste_b0_bytebound_campaign_v1.yaml": [
+      "7d5c9869e7eeb224595ea11413ed9d08f42e30928778e9dc696669403c854e03",
+      "75b4135346ab94f611cbcc6aad5f632687c35872abaf66f485f318b78fd673bc"
+    ],
+    "configs/evaluation/model_roles/scitaste_b0_model_role_conformance_v1.yaml": [
+      "c66f92cad72d51a4e1f1d68f610cff5ee74ffbaf0153f681ee9407681ba29cd5",
+      "4cbb8ff4ed75985c56de5e0aa0cc7d14b3e9ea43ff5531f53e56ec3aa81f6b7f"
+    ],
+    "configs/evaluation/programs/iclr2027_scitaste_capability_driven_autoresearch_program_v10.yaml": [
+      "7634df57b6555b2245956972ce707a618695fa4b5a9f321afa1b8f339c82f6c7",
+      "b6c9ba727b79cc10586152dd920635ff8bf611bfa462af8bb3ead7b0b836e3a4"
+    ],
+    "configs/evaluation/programs/iclr2027_scitaste_capability_driven_autoresearch_program_v4.yaml": [
+      "100bff2bc9f874c213d819834a50a9c238f8c233a8e36cf515acaa38ea31d1ef",
+      "2b2a9552c564c397323bc07eeae5be514be3d1e8bedb2e782a4422c33c59c7d1"
+    ],
+    "configs/evaluation/programs/iclr2027_scitaste_complete_autoresearch_program_v3.yaml": [
+      "b7e2b78f7ebe96117b6e270c0813fe1e97bb53ac54980630103719fc990ca908",
+      "00431edae3dccb6979051125c9424ef7b5ba66068b7d3effa50f5066daac04c5"
+    ],
+    "configs/resources/assets/model_asset_catalog_v1.yaml": [
+      "c8ed2bc52dccab612a3c32b1af280778402c162dbce3dfc8af63c2167fd0e1fb",
+      "af6e357fc0a657b27bc6aa8c84f9c214c646396bce0e46cf55536b6baa9c2c72"
+    ],
+    "configs/resources/compute_catalog_v10.yaml": [
+      "71cec7e7b2c54af72c51a607e79bde9e416f6b8b1616a0ecdfd8c0023970459a",
+      "a1a705f0469888038c928a27c4cb59c41c672ef9f72ec0041a2f2c421740f6f9"
+    ],
+    "configs/resources/compute_catalog_v2.yaml": [
+      "9392babcd090aedb12c9d7227f3e7589316945bf8a4bae973f1c9de74ddc056b",
+      "9ef6897fd32d5fad9f52e44764e4421f5c840cd3ea5e28cf5eeff581452daf11"
+    ],
+    "configs/resources/compute_catalog_v3.yaml": [
+      "b28a4e8dcd9f27800c847c6d798b38d188acb4a28343d34fa6d4e275c3a50e4f",
+      "d59f3956baba6cbf0701ef9c13699179301c57d5b517400181d6cc4c6c8f9b38"
+    ],
+    "configs/resources/compute_catalog_v4.yaml": [
+      "a2c1c7571a632a9181288dc7de29f7963622a2c5268125c9e35f9af13cf0b40f",
+      "2fbfe2f90058136aee07bc256cc978702eb05f58517a7c986efa2e0325fc1b36"
+    ],
+    "configs/resources/compute_catalog_v5.yaml": [
+      "50b6bb09c4f127d66fae54ba3e95cc6c732ca1b1a6a69247c962c3d292036cc3",
+      "a66e3cc73e8de748cc85033b773109570126619e59d0492bd29f8e786e474755"
+    ],
+    "configs/resources/compute_catalog_v6.yaml": [
+      "27725e61e560534bc85c61ff9855a5a46d373819fb27d212dcf97b3143736c12",
+      "dea04dfc6008ed2a3e9edad686508d380039b9fca13c99dbebc3f3db464a7c4a"
+    ],
+    "configs/resources/compute_catalog_v9.yaml": [
+      "0e1d4dc98157642e63a6d0459e0d824166d68b2ed7547a05a4090d1c89cc90b9",
+      "6dda8d6b753a1ee0351c60dfdb02a6bc45489fa90b60eaef3f67aa80bd964080"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_4b_instruct_2507_remote_v1.yaml": [
+      "27310f9ea3d32cc45093d26a4e68f5ce61721ec9590c79304b3c7bf65ddc46f5",
+      "aaf2b81d37f9f5a831eb117aada72cd0ff5718ab0ec28fd6f01ae1005c2c2065"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_4b_thinking_2507_remote_v1.yaml": [
+      "0ed9e8bcef5d595c692434a88c5d5463b389098bd9b744daa09c80b6a9f3643f",
+      "812f461c8d56ae046b741f269a61cf228c90b0c43c1634d66d3a90aecb8b8dde"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_5_4b_local.yaml": [
+      "01d6a40cc64c056f050767e2a0b94611a6578d93298b8c3fbf5622b41923a5dd",
+      "50ea698247f0e1e9bd5e1c76ce646cfe3054180cb60cf47d1c50fc910c292ab7"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_5_4b_remote.yaml": [
+      "7393e82735fe88057c8288b49e73d7b32d98a472c091d98de647c850d9c01831",
+      "613418791f9c32218977d9eaed60497ebc297eefe67ef0b9710aab8930e3b8f5"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_5_9b_remote_v2.yaml": [
+      "7e18f872ee4e09a0c55baa3d11d6ba604407f554b83862c0387389e53022efa3",
+      "81d4eb554021bbddea277f7e916f68df810b7ed78c8576e4dadf60752170a434"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_vl_2b_instruct_local.yaml": [
+      "64c3d7084d570c2393cf5c57917b39b954f5a637517d69d62fec10551bac86ee",
+      "c40f659287ba60949922abf8f03abb6c6eb381478bb04bbe0e126c91992061ff"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_vl_2b_instruct_local_v2.yaml": [
+      "de3259d3cd66394747d46a8946155a04d49d3060d0008e4ca0e0440a1f05e46d",
+      "ff3a7f42273a39e880f6457a1d4eea6f48cc6561411b326b7a917f8f4dc22721"
+    ],
+    "configs/resources/gpu/checkpoints/qwen3_vl_2b_instruct_local_v3.yaml": [
+      "c66d194b2d69247821f2b0e5e732a018a0d8ba1d34b1617bf8c85dfcbc4c77b8",
+      "d04f9fd09088eae37e82f19023d95bd597fc7066845779a47e3259d4f9f7ccfd"
+    ],
+    "configs/resources/gpu/checkpoints/scijudge_4b_2605_remote_v1.yaml": [
+      "f16869a967c093dda94451c00c5f7fa86de6c77e43c8b357dc27650776f839e8",
+      "21770883e8e8dc12216ad42c7ac47ef0bb832536924cfa9ff6e8aaf4ee53d9e0"
+    ],
+    "configs/resources/gpu/checkpoints/scithinker_4b_remote_v1.yaml": [
+      "807d38218704a197cd2d02ddab06359cddab6181e545c0fdd17c9fb12d1ea0f3",
+      "88c467e2e0451557b4bdd4f3c800e7b5c0ad1d7adfd48bb6adb4aad0dcc184a8"
+    ],
+    "configs/resources/gpu/hosts/local_3090.yaml": [
+      "2fd430698bbc3b3225870c5f2ae0a5cde67b753ff52f811d237cceeba38d750a",
+      "c94da9f8879ecd4822725484610aee18fd340263a24124a8c0a908645a1a29a6"
+    ],
+    "configs/resources/gpu/hosts/local_3090_v2.yaml": [
+      "9b584925545796849208fa2eceef4a981ba5fee11f5be4e4c44a041c29704688",
+      "5bdb8ee985f084ff5bb582dacd425a5ea0f870c30470fce840b5e717f7b610a4"
+    ],
+    "configs/resources/gpu/hosts/local_3090_v3.yaml": [
+      "f4075e4eb5de45c64b69abac94808ad00d652b5161fc4d747738f3cc80f2ef23",
+      "17133f7310f8068686bf719b0029b88452320f4c20e3ecb8349eb46bae02a6c7"
+    ],
+    "configs/resources/gpu/hosts/remote_3090_2_verified_20260912.yaml": [
+      "9ce8d2e4d97a8361c0ae7dd0471bcf772aacfc3d13877290bc154684c3d8089c",
+      "88fabf71b94eb21bb7c349ca11e5f46e91d9b4e0d164add1202189567ecf9de7"
+    ],
+    "configs/resources/projects/scitaste_self_development.yaml": [
+      "2432161854189b5ec7958520669c1476938fd79aca2d07ce113c267d97de26c6",
+      "2dc0ea3b642cdce41f4e9d2529f8dcd50d1b91f629f9b3120875e5904839dc01"
+    ],
+    "configs/resources/projects/scitaste_self_development_v10.yaml": [
+      "346c73cc440757cf7a51592a14fa055c2102a98a1e48d5cdf054cc6559127458",
+      "fcc7799f81c4301d44796e51399dcc467755b52c499d482f049f1115e9deb576"
+    ],
+    "configs/resources/projects/scitaste_self_development_v3.yaml": [
+      "59bf129490dfa9f9e6ae4da2c78541d0fa6d6a0abadbdbac7063d5cb6fac97f4",
+      "3a899ebc3d0f50095a3ead727fb1b3c96ff19d129d99e915b6ad7524e23ff664"
+    ],
+    "configs/resources/projects/scitaste_self_development_v4.yaml": [
+      "42837c38c37f38915821f33fe5b4c9d4b2efb2d3a2f5be14e389f788baeaa739",
+      "a7347f343e8bc6b96a6c2e108a7bd8a00036ca39d48217dc4a5a0cddc73e45cf"
+    ],
+    "configs/resources/projects/scitaste_self_development_v5.yaml": [
+      "ba95da7d1dd394e155b908104d690568e45e0cc845d1cca5a36d896c9a1729fb",
+      "a275f695cea2c578be7cf9d675b9f894ba6b5ecb7de0a1c748f1160166dbb459"
+    ],
+    "configs/resources/projects/scitaste_self_development_v6.yaml": [
+      "ad53339250bea019d5da2c0ace53f5855009730a46bb957a7bafdf231607e6d3",
+      "91426a1e0edb9e29cd53526ec6326eec947c7e4352f76a4cedde49578c1c6dfb"
+    ],
+    "configs/resources/projects/scitaste_self_development_v9.yaml": [
+      "109adc4c7cc0140321fcd411950cd46bfdf9a5c1c9ad7c6ac9797621c1edf8bb",
+      "9f77920285f65b4d1d66f5d4f47e684db92a463044535b7062057e50515f2d29"
+    ]
+  },
+  "replacements": {
+    "0295152ecd065124a65f57260f65e6bc98ba2715df1e67d2f324fe6912da6b8d": "28bc91269392512ab004c36fc3f9e9b4f07baf5e1a10b6b91c1702523d654ae2",
+    "03cef1a8482f3f4bbc1914d6d77fa480596582b3d53b8775e9f9eb601ad5d0f6": "4d45adc22886b62083c0cc36667dd3843a251645aacfd7a32e13372ce898138d",
+    "1307642098fb4ba7aa48534a6ec915cd8ddf8ed7e66d910621f2ec56c2fe7f8b": "e480f8ee8da264c9d130308a8d9b0dadcc792d76f35cfe27a0c7dd854493447c",
+    "143660e70edb468d907d5b411d424751b4b1ad2bbe86abc610aa5071de6a6b51": "c53baa5d9343abe21a164ce22d7bd608b43a80c787d64793d6081cbace3d16f3",
+    "23d90433a11f8b1521cb7dfdf910ceb5158928f8bcf7b1eaf2edb808bee3fa5d": "4ad03d1e47d03a2bf53acd74cd4c679924746071ce4a978f5f9ee09900e0b563",
+    "27725e61e560534bc85c61ff9855a5a46d373819fb27d212dcf97b3143736c12": "dea04dfc6008ed2a3e9edad686508d380039b9fca13c99dbebc3f3db464a7c4a",
+    "2fd430698bbc3b3225870c5f2ae0a5cde67b753ff52f811d237cceeba38d750a": "c94da9f8879ecd4822725484610aee18fd340263a24124a8c0a908645a1a29a6",
+    "315af93a90f40450eebb6879a32d4609ce0c1d663920ee30e306789bbe979295": "d34eb5e39553b80d1a0d3843b61e563e5576280d136d3ac7deda02a92484383a",
+    "3acdd87448f2fb34b82db72f0523c29012a652d49fbc74336aee3c0a42f11bf0": "d1284c2626c487cd38fa31731cfeccff039c88d27b5cf5cecb706d2db73c73b4",
+    "42837c38c37f38915821f33fe5b4c9d4b2efb2d3a2f5be14e389f788baeaa739": "a7347f343e8bc6b96a6c2e108a7bd8a00036ca39d48217dc4a5a0cddc73e45cf",
+    "50b6bb09c4f127d66fae54ba3e95cc6c732ca1b1a6a69247c962c3d292036cc3": "a66e3cc73e8de748cc85033b773109570126619e59d0492bd29f8e786e474755",
+    "535ce382b26a2ab13268b3e2d569caed3e55ad93affb6bcebf22e86c402f6417": "3f786771fd681c570568b5536a64d93b3e2bc6c5adc51b4b7b9df43284d03c41",
+    "6528061f2657a5fa9f3ced6418324260f9164ef604416491a22944a7ca7cb877": "613418791f9c32218977d9eaed60497ebc297eefe67ef0b9710aab8930e3b8f5",
+    "683c58dc1fe950b7efe07b2aa8568b0d23a11b4a3af07c9e477e77d08277ea9d": "d934cf17031a18424fc826954ae2998f7657df61b759551002dcb11bb1df7d17",
+    "68cc03f95d8257e8efcc913dc9be1f7e6a8cb48aee1daa9ff4e3891b43cbec63": "a44b2df0d44f96999200d9f7dc69e4de62cf46407adb941eaf3a34c42fd7a82a",
+    "6f039c3dd3d1051173b313beea172ce00ff61919924df8d097634b04420239b7": "24c6662da05fe9b1c1972ad785a54981b029fbcb06d232f4597a2f116b61b0c7",
+    "746013252f7dcc9bf182b833c6f1cd47f210aaa649c511fb3830f548568fffcf": "c40f659287ba60949922abf8f03abb6c6eb381478bb04bbe0e126c91992061ff",
+    "786e1873b4762bf53c1cea8ab840089aa2e798f3775b2eb4fc6fdab626889788": "2aa2122382925d5cb702c097a6402f6129b1110ce990fd76f691bfe733b15a7d",
+    "7ead930c38590f661b5bb8a0886b84392d2fafd6bceeb1c0eb936f62b8a29ac1": "8b53a213fdbf78fbdfb4142256b57b10fb549e42de8db4b159bb0cb948ddf579",
+    "82237212401bea2f844c9055aef69b5f6456bee9cbd55e50932534fe1ce1eec6": "d04f9fd09088eae37e82f19023d95bd597fc7066845779a47e3259d4f9f7ccfd",
+    "8814f17b95a18831586338a13c9e26a850bc19b696b6df8a1c067ceaa676ccd2": "50ea698247f0e1e9bd5e1c76ce646cfe3054180cb60cf47d1c50fc910c292ab7",
+    "895dce5ce2c743fb69d594dd71faaeae891c14e81d68f3c7ac4b605e1445b00c": "de8d6391536a2553d2e10848034a0268ac161e814cd6cfa102607efe9869c44c",
+    "9392babcd090aedb12c9d7227f3e7589316945bf8a4bae973f1c9de74ddc056b": "9ef6897fd32d5fad9f52e44764e4421f5c840cd3ea5e28cf5eeff581452daf11",
+    "973932e71fb9148c8ca86f2fff5cf478fad712c23d5dcbf0f53d80ad7f8f1b8a": "29ed817ff6c1d90ce81e69bf942f7f4062fd75d6def45f1614b7699263dfce1b",
+    "9ce8d2e4d97a8361c0ae7dd0471bcf772aacfc3d13877290bc154684c3d8089c": "88fabf71b94eb21bb7c349ca11e5f46e91d9b4e0d164add1202189567ecf9de7",
+    "a2c1c7571a632a9181288dc7de29f7963622a2c5268125c9e35f9af13cf0b40f": "2fbfe2f90058136aee07bc256cc978702eb05f58517a7c986efa2e0325fc1b36",
+    "a965b07a286cc26a790ccb3feb55a3b72c1bdc32f90207d08b25943c23026da6": "4d626b85e86b42f60569ed4c8024f96c7e2eea185239f902ebbf87f7adde2223",
+    "ac7595a6f66bde172f59a04cea9d4e173802d46b05e30d05ecbf233b0a2f8379": "c4370794e4b002de417f2778be866a817eff8d0a52cc8f5dfaacdf0b0d3840f9",
+    "ad53339250bea019d5da2c0ace53f5855009730a46bb957a7bafdf231607e6d3": "91426a1e0edb9e29cd53526ec6326eec947c7e4352f76a4cedde49578c1c6dfb",
+    "aec0c87adc77cf7b433b0aa9ed70d6da8080a1b9879714354473b780de0ab71a": "e89b8774daf08311994847fdfa10a5d93103171a68c78c9d8dbb48e888a40447",
+    "afcbac34d7ab76c0ef454d45d1ea494378025e5597c3d671be984e2656cdc6b9": "5e3cbffd0bc4612837418fa41df8c170d485bb4bf28607b7bde7b02aa32f6538",
+    "b47694ae5c414733e22d771b64e0d9cf99c20cdcaa4fa32931b1fda037812b89": "b93412e82c3755669f42c740abbb1420beb246d88ca9f307800fccc9cfac1828",
+    "b7e2b78f7ebe96117b6e270c0813fe1e97bb53ac54980630103719fc990ca908": "00431edae3dccb6979051125c9424ef7b5ba66068b7d3effa50f5066daac04c5",
+    "ba95da7d1dd394e155b908104d690568e45e0cc845d1cca5a36d896c9a1729fb": "a275f695cea2c578be7cf9d675b9f894ba6b5ecb7de0a1c748f1160166dbb459",
+    "bf3c8ac319afb62415a8f0132c2a31d87368df6cbaf43fd87587e52a911f2a77": "6c3da91de80c10a453e82e80775a0d49694ab75832359be94d7b9b59da3c8647",
+    "c66f92cad72d51a4e1f1d68f610cff5ee74ffbaf0153f681ee9407681ba29cd5": "4cbb8ff4ed75985c56de5e0aa0cc7d14b3e9ea43ff5531f53e56ec3aa81f6b7f",
+    "cbeb36fb38ed8bbf8fdf85b97b3a0ee17ad3f3f0c605b7195840cf93f1cb3711": "2deaebebea3fed1e8e46362cdf34fc216f0a8a5bc18695db2df0573c176c2abe",
+    "d1c6c741992064e4587c5223183508ca9ea05ad8ecabbb6b14d1e122733d77b9": "bf1adc65b51d22c621e3ad1c28033dc4fedd71b586495818f2bde01239829ad9",
+    "e8da0bd0a913573be2fd1abd43a92322631b57b4afefe4ad92a327c809077da2": "2b9ba8f2d03058a66d7b0f3ca41fbc7fab6b432d058e30e58a8a847cf07dd422",
+    "f4075e4eb5de45c64b69abac94808ad00d652b5161fc4d747738f3cc80f2ef23": "17133f7310f8068686bf719b0029b88452320f4c20e3ecb8349eb46bae02a6c7",
+    "fafdbc2cf1912b0bcfa3c168db9e65c445f6fff8010c655f4a0b3f6a44a11a6b": "0ad62270e652ed4a7b2788698b0b8d5a022da1159324b488efe3427264ee75e7"
+  },
+  "source_commits": {
+    "52c2294fdbb96b0327627db744259f9730ec9a0c": "236067f07cdd9f3e0f129063f2c63d0f25167e75",
+    "772cbf00348853cfa31aa22db6410b560af45b5b": "c6357e05267480ccc30b1ad1bd6f99fa2e7d01f1",
+    "7d01bb7336cb56a7979d8402b98294ddd364f801": "eab2a4cd68f9c01ba27c56529951608cea744bf9",
+    "8378736d97a5905fe1e67d2ceba405450ea0d6ba": "0c3295aa9f1fe1697af32779f6f5d0487f04337e",
+    "83a2e772a9a813909cebdd9dac0f968c3f84827c": "cc0cd5885b75b629bcb42955ce9120140fc2aa16",
+    "ddcd3f81c701dc4fc4b70ac4c930ba77144a518f": "29ead1b302754ab752d8d96e4d4801a26e2b2073"
+  }
+}

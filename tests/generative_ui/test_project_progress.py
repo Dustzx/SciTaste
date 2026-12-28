@@ -1070,6 +1070,7 @@ def test_progress_surfaces_post_download_scientific_qualification(tmp_path: Path
         _progress(runtime)
 
 
+@pytest.mark.usefixtures("public_candidate_workspace")
 def test_progress_surfaces_executable_benchmark_qualification(tmp_path: Path) -> None:
     runtime, snapshot = _create_runtime(tmp_path)
     run_id = "benchmark-qualification-run"
@@ -1145,6 +1146,7 @@ def test_progress_surfaces_executable_benchmark_qualification(tmp_path: Path) ->
         _progress(runtime)
 
 
+@pytest.mark.usefixtures("public_candidate_workspace")
 def test_progress_surfaces_large_dataset_package_decision(tmp_path: Path) -> None:
     runtime, snapshot = _create_runtime(tmp_path)
     run_id = "dataset-package-run"

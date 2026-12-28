@@ -655,8 +655,9 @@ def test_v13_hashes_remain_stable_after_v14_extension() -> None:
             ).read_text(encoding="utf-8")
         )
     )
+    # Pin the public, redacted proposal. The analysis and claim identities stay unchanged.
     assert manifest.proposal_sha256 == (
-        "f7a17de63440ea89dc69932c2d4826149e3f2346300b037ebded3994e6420396"
+        "4bfb79b903488b3f44e0eb9bf961d444e71a692cca6cd23cea285a85467fe630"
     )
     assert manifest.analysis is not None
     assert manifest.analysis.claim_admission is not None

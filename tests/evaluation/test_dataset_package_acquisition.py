@@ -41,6 +41,8 @@ from scitaste.evaluation import (
     save_dataset_package_approval,
 )
 
+pytestmark = pytest.mark.usefixtures("public_candidate_workspace")
+
 REPOSITORY_REQUEST = Path("configs/evaluation/acquisition/mlrc_first_preflight_assets_v1.yaml")
 OBSERVED_AT = datetime(2026, 9, 12, 12, 0, tzinfo=UTC)
 

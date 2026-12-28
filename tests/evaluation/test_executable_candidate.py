@@ -16,6 +16,8 @@ from scitaste.evaluation import (
     save_executable_candidate_report,
 )
 
+pytestmark = pytest.mark.usefixtures("public_candidate_workspace")
+
 MANIFEST = Path("configs/evaluation/candidates/mlrc_3090_objective_progress_v1.yaml")
 CORPUS = Path("docs/research/data/autoresearch_evaluation_resources_v7.yaml")
 COMPUTE = Path("configs/resources/compute_catalog_v2.yaml")

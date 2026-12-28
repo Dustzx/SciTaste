@@ -12,7 +12,9 @@ from scitaste.project.research_program import (
     ResearchProgramTransitionDisposition,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.usefixtures("public_workspace")
+
+ROOT = Path(".")
 PROGRAM = (
     ROOT / "configs/evaluation/programs/iclr2027_scitaste_complete_autoresearch_program_v3.yaml"
 )

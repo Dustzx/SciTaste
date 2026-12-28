@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Public history and native tests
+
+- Clean historical machine paths and personal commit metadata. Test redacted public inputs in isolated fixtures with pinned digests, keeping original research records and production validation unchanged.
+
 ## 2026-12-20 — Dependency maintenance
 
 - Disable routine Dependabot version pull requests for Python and GitHub Actions. Security updates remain independently configurable.
