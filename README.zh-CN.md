@@ -72,6 +72,8 @@ python3.12 -m venv .venv
 
 ## 当前状态
 
+![本地平台的核心技能目录](site/assets/platform-skills.png)
+
 这仍是研究预览。独立技能安装和工作台有专项验收；完整历史研究测试集尚未全绿，已观察到的冻结合同/哈希失败在上游基线也存在。具体检查范围、已知缺口与验证命令见[公开状态](docs/operations/PUBLIC_RELEASE_STATUS.md)。仓库历史稿件与投稿目标不代表当前已投稿、录用或证明科研有效性。
 
 [文档导航](docs/README.md) · [工作台接入](workspace/README.md) · [贡献说明](CONTRIBUTING.md) · [许可证](LICENSE)

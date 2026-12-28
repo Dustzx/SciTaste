@@ -16,7 +16,11 @@ python3.12 -m venv .venv
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
 
-打开 <http://127.0.0.1:8765>。默认提供公共文献/benchmark 资料、Idea 候选、CCF A/B 投稿目录，以及原生研究桌面。没有 API key、模型下载或 GPU 需求；网页刷新不会运行研究任务。`workspace/outputs/` 保存此工作台创建的项目，CLI 可通过 `.venv/bin/python workspace/scripts/fastresearch.py ...` 操作同一棵输出树。仓库根目录 CLI 的默认 `outputs/` 是独立目录。
+打开 [我的桌面](http://127.0.0.1:8765/#/desktop)，从「全部应用」选择工具。默认提供公共文献/benchmark 资料、Idea 候选、CCF A/B 投稿目录，以及原生研究桌面。没有 API key、模型下载或 GPU 需求；网页刷新不会运行研究任务。`workspace/outputs/` 保存此工作台创建的项目，CLI 可通过 `.venv/bin/python workspace/scripts/fastresearch.py ...` 操作同一棵输出树。仓库根目录 CLI 的默认 `outputs/` 是独立目录。
+
+在本机网页点击「工作台」可以进入独立的对话页面。先按[客户端指南](../clients/README.md)安装 Linux 本机服务，再从「设备与连接」获取一次性配对码。仅在工作站本机使用默认地址访问时显示这个入口。Windows 通过 SSH 连接，Android Open 使用独立二维码。
+
+![空白安装中的个人桌面](../site/assets/platform-desktop.png)
 
 用户级常驻服务可用：
 
@@ -24,7 +28,7 @@ python3.12 -m venv .venv
 .venv/bin/python workspace/scripts/manage_web.py install
 ```
 
-保留 `fastresearch-web.service` 作为兼容服务名。研究桌面在 `/studio/`，投稿规划在 `/#/program`，项目进展、分支赛马和共享经验分别在 `/#/progress`、`/#/race`、`/#/experience`。
+保留 `fastresearch-web.service` 作为兼容服务名。个人桌面在 `/#/desktop`，原生项目元数据视图在 `/studio/`，投稿规划在 `/#/program`，项目进展、分支赛马和共享经验分别在 `/#/progress`、`/#/race`、`/#/experience`。
 
 ## 投稿规划与来源
 
