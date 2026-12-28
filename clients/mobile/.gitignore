@@ -1,0 +1,16 @@
+.local/
+__pycache__/
+.env*
+*.pem
+*.key
+*.log
+*.apk
+*.ipa
+.DS_Store
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+*.idsig
+.idea/

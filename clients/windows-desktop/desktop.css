@@ -1,0 +1,41 @@
+body,button,input,select,textarea{font-family:"Segoe UI","Microsoft YaHei UI",system-ui,sans-serif}
+#gate{background:#f0f4f4;min-height:100vh;padding:24px}
+#gate .panel{display:grid;grid-template-columns:40% 60%;width:min(890px,100%);padding:0;overflow:hidden;border:1px solid #e1e9e7;box-shadow:0 20px 60px #163a3712}
+.identity{display:flex;flex-direction:column;justify-content:space-between;padding:38px 32px;background:radial-gradient(circle at 85% 90%,#235952,transparent 52%),#163a37;color:#fff;gap:46px}
+.identity h1{font-size:clamp(32px,4vw,44px);line-height:1.3;margin:12px 0 18px;letter-spacing:.5px}
+.identity p{font-size:14px;color:#c6e2da;line-height:1.9}
+.identity .brand img{border:1px solid #4f7e73;border-radius:11px}
+.edition,.bottom{font-size:12px;font-weight:600;color:#87dcbf;letter-spacing:.12em}
+.bottom{color:#c6ded7;letter-spacing:.025em;font-weight:400}
+.connection{padding:36px clamp(32px,5vw,54px);min-width:0}
+.connection h2{font-size:23px;line-height:1.25;margin:0}
+.connection form{gap:9px;margin-top:21px}
+.connection label{font-size:14px;color:#344541;font-weight:500}
+.connection select,.connection input{width:100%;min-width:0;border-color:#d3e0dc;border-radius:9px}
+#hostBox{display:grid;gap:8px;margin-top:5px}
+.connection .hint,.connection details p{margin:0 0 6px;font-size:13px;color:#657b75}
+.connection details{font-size:13px;color:#176a59;margin-top:15px}
+.connection summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+#err{font-size:13px;margin-top:10px}
+.primary{background:#196553}
+.primary:hover{background:#104b3e}
+#pairNow{margin-top:9px;padding:11px}
+input:focus,textarea:focus,select:focus{outline-color:#88cbba}
+#app{height:100vh}
+aside{background:#f4f8f7;border-color:#e0eae6}
+nav button.active,article.user{background:#e3f3ef;color:#124438}
+.composer:focus-within{border-color:#62a494}
+#empty b{background:#196553}
+#empty p,.caption{color:#607872}
+#access{overflow-wrap:anywhere}
+.steps{display:flex;gap:14px;margin-bottom:25px;font-size:13px;color:#647573}
+.steps span{flex:1;border-top:3px solid #e3ecea;padding-top:6px}
+.steps #first,.steps.ready #second{color:#196553;border-color:#196553;font-weight:600}
+#hostBox{grid-template-columns:minmax(0,1fr) 100px;gap:12px}
+#hostBox input{margin-top:6px}
+#verified{color:#196553;background:#e3f3ef;border-radius:9px;padding:10px 13px;overflow-wrap:anywhere}
+#finish p{font-size:14px}
+#missing{font-size:13px;color:#894616}
+#detect{padding:3px 9px;font-size:13px}
+#connectNow{margin-top:6px;padding:11px}
+@media(max-height:650px){#gate{padding:12px}.connection{padding:22px 32px}.steps{margin-bottom:14px}}

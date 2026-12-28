@@ -1,0 +1,42 @@
+:root{color:#352443;background:#f7f6fb;font:14px/1.6 "Noto Sans CJK SC",sans-serif;--violet:#6940b1}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:0 auto;padding:32px clamp(20px,4vw,56px)}
+header,.line,.actions,.id,.tools,.meter,.bottom{display:flex;align-items:center;gap:10px}
+header,.line,.meter,.bottom{justify-content:space-between}
+header,.line,.actions,.bottom{flex-wrap:wrap}
+small,.muted,.bottom{color:#746a80;font-size:13px}
+.kicker{font:bold 11px monospace;letter-spacing:1.6px;color:#8465ab}
+h1{font-size:29px;line-height:1.35;margin:5px 0}
+a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #e1dbea;border-radius:10px;padding:6px 14px;background:white;color:#513973;font-weight:600;white-space:nowrap}
+a:hover{background:#f3effb;border-color:#bca2dc}
+a.primary{background:var(--violet);color:white;border-color:var(--violet)}a.primary:hover{background:#50308e}
+a.text{background:transparent;border-color:transparent;padding:4px 6px}
+.tools{flex-wrap:wrap;margin:23px 0 15px}
+.tools .right{margin-left:auto}
+.badge{font-size:12px;padding:3px 10px;border-radius:20px;font-weight:600;color:#166652;background:#ddf6ec}
+.warn{color:#8e5017;background:#fcecd5}
+article{border:1px solid #e7e1ef;border-radius:18px;background:white;margin:0 0 16px;padding:22px 26px;box-shadow:0 4px 16px #28184105}
+.avatar{display:grid;place-items:center;background:var(--wash);width:45px;height:45px;font:bold 22px sans-serif;border-radius:14px;color:var(--ink);flex:none}
+strong{font:700 20px/1.5 sans-serif;overflow-wrap:anywhere}
+.id{min-width:0;overflow-wrap:anywhere}
+.id .badge{margin-left:9px;vertical-align:3px}
+.windows{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 38px;margin-top:18px}
+.meter{font-weight:600}.meter b{font:bold 25px sans-serif;font-variant-numeric:tabular-nums}
+.track{background:#f0edf4;border-radius:9px;height:9px;margin:8px 0}
+.track div{height:100%;border-radius:9px;background:var(--ink)}
+.bottom{margin:20px 2px}
+@media(max-width:850px){main{padding:23px}article{padding:18px}.actions{gap:6px}a{padding:6px 10px}}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0 23px;border-bottom:1px solid #e4dfec;padding-bottom:12px}
+nav a{border:0;background:transparent;color:#665a73;padding:7px 16px}
+nav a.selected{background:#e8ddfb;color:#5a309e}
+nav a:hover{background:#efe9f9}
+h2{font-size:21px;margin:0 0 1px}
+.exit{color:#8e4857;border-color:transparent;background:transparent}
+.exit:hover{color:#99324d;background:#fff2f3;border-color:#efced6}
+.tools{margin:12px 0}.id{flex:1;min-width:180px}.actions{gap:7px}
+article{padding:18px 22px}.windows{margin-top:14px}
+article p{margin:12px 0 0}
+@media(max-width:850px){nav a{padding:6px 12px}.line .actions a{padding:6px 9px}}
+a.current{background:#e3f6ed;color:#146956;border-color:#c3e8d9}
+a.choice{background:var(--violet);color:white;border-color:var(--violet);min-width:100px}
+a.choice::after{content:"设为默认"}
+a.choice:hover{background:#50308e}

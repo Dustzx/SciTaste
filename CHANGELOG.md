@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — Client preview
+
+- Open the paired workbench from the local research desktop. Show the last verified count when current progress is unavailable.
+- Add Linux account and device management, Windows x64 SSH onboarding and the separate Android Open QR pairing service. See [client setup](clients/README.md).
+
 ## 2026-12-20 — Dependency maintenance
 
 - Disable routine Dependabot version pull requests for Python and GitHub Actions. Security updates remain independently configurable.

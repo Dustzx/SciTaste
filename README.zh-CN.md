@@ -1,11 +1,13 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste：手持热咖啡与科研笔记本的研究者"> &nbsp; SciTaste</h1>
 <p align="center"><strong>让自动化科研始终带着你的科研品味。</strong></p>
 <p align="center">idea 迭代 → 实验迭代 → 论文创作（写作 · 图表 · rebuttal）</p>
-<p align="center"><a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229">下载桌面和手机版</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
 
 AI 工具不断变强，研究者仍需要判断：什么问题值得做、什么证据足够有力、实验该往哪个方向迭代、论文应该怎样表达。**SciTaste 的核心，是让你自己的科研品味参与并引导自动化科研**，并将这些判断延续到 idea、实验、写作、图表绘制与 rebuttal 的全过程。
 
 当前提供14个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
+
+**[桌面、网页和手机使用说明](clients/README.md)** · Windows x64 0.2.0、Linux 桌面源码包和 Android Open 0.4.0 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229)获取。Windows 通过 SSH 连接 Linux，Android 使用独立扫码配对。
 
 ## 最快接入 Codex
 
@@ -49,6 +51,10 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[workspace]'
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
+
+启动后打开 [我的桌面](http://127.0.0.1:8765/#/desktop)。选择「工作台」进入单独配对的聊天页面。请先按[工作台指南](clients/README.md)安装本机服务。
+
+![SciTaste desktop](site/assets/platform-desktop.png)
 
 完整平台建议用 Linux 或 Windows 的 WSL。链接提图还需 Poppler 和 `prlimit`（Debian/Ubuntu 对应 `poppler-utils` 和 `util-linux`）。访问 <http://127.0.0.1:8765>，Ctrl+C 停止前台服务。
 

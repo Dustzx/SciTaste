@@ -1,0 +1,23 @@
+{
+  "name": "desktop-failover",
+  "displayName": "SciTaste 账号自动切换",
+  "publisher": "scitaste-local",
+  "version": "1.0.0",
+  "engines": {"vscode": "^1.95.0"},
+  "main": "./extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configuration": {
+      "title": "SciTaste",
+      "properties": {
+        "scitaste.autoSwitchOnQuota": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "托管的 Codex 对话因额度耗尽失败时，等待窗口空闲，切换到有额度的独立账号并重新加载当前窗口。不会自动重发。"
+        }
+      }
+    }
+  }
+}

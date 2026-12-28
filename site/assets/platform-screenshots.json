@@ -4,6 +4,8 @@
   "approved_media_sha256": {
     "site/assets/platform-overview.png": "f4c509512d38bde451b50ff592ff33bd869c0afee0282ed6e3c92eab8c392e93",
     "site/assets/platform-program.png": "3539d95e75958cce35355250d36a114bf9bd13d5003caa952bf9ca616031dc13",
-    "site/assets/platform-skills.png": "f922442cb24d466035464d19478e69729ce2a3659d32a3fff8b1bf7f5290b9f3"
-  }
+    "site/assets/platform-skills.png": "f922442cb24d466035464d19478e69729ce2a3659d32a3fff8b1bf7f5290b9f3",
+    "site/assets/platform-desktop.png": "40162f1714defc646afa121743a63c38b008072d4102a6bd442867036e3aa19d"
+  },
+  "desktop_reviewed_on": "2026-12-29"
 }

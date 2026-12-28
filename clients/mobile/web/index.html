@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5fa">
+<title>SciTaste Mobile</title>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+<header><img src="/icon.svg" alt="" width="36" height="36"><strong>SciTaste</strong><button id="leave" hidden>断开</button></header>
+<main id="pair">
+<small>SCITASTE &nbsp; / &nbsp; MOBILE</small>
+<h1>连接工作站</h1>
+<p>在手机上与工作站的助手对话。连接码可在启动服务的终端中查看。</p>
+<form id="login"><label for="key">连接码</label><input type="password" autocomplete="off" required id="key" placeholder="粘贴工作站连接码"><button>连接</button></form>
+<p id="error" role="alert"></p>
+</main>
+<section id="chat" hidden>
+<nav><select id="platform" aria-label="切换助手"></select><button id="reset">＋ 新对话</button></nav>
+<div id="messages" role="log" aria-live="polite"></div>
+<form id="compose"><div id="status" role="status"></div><div class="box"><textarea rows="2" required maxlength="8000" placeholder="输入消息…" aria-label="消息"></textarea><button aria-label="发送">↑</button></div></form>
+</section>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作台 · SciTaste</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<section id="gate">
+ <div class="panel">
+ <div class="brand"><b>✳</b> SciTaste</div><h1>连接工作台</h1>
+ <p>在 Linux 桌面版的「常用入口」选择「配对网页版」，或在工作站终端运行</p>
+ <code>scitaste-workbench pair</code>
+ <form id="pair"><label for="code">一次性配对码 · 两分钟内有效</label>
+ <input id="code" type="password" autocomplete="off" required placeholder="粘贴配对码"><button class="primary">连接工作台</button></form>
+ <p id="err" role="alert"></p>
+ </div>
+</section>
+<div id="app" hidden>
+ <aside id="rail">
+ <div class="brand"><b>✳</b> SciTaste</div>
+ <button id="new" class="primary">＋　新对话</button>
+ <input type="search" placeholder="搜索最近的对话" aria-label="搜索对话" id="search">
+ <div class="caption">最近对话</div><nav id="list"></nav>
+ <div id="access" class="caption"></div>
+ <button id="logout">断开配对</button>
+ </aside>
+ <main>
+ <header><button id="menu" aria-label="展开或收起对话">☰</button><strong>工作台</strong>
+ <select id="tool" aria-label="AI 工具"></select><span id="account"></span><button id="refresh">刷新</button></header>
+ <div id="feed"><div id="content">
+ <button id="older" hidden>查看更早的消息</button>
+ <div id="empty"><b>✳</b><h1>从一个问题开始</h1><p>新对话使用独立工作目录，也可以选择左侧的原会话继续。</p></div>
+ <div id="messages"></div><article id="live" hidden></article>
+ </div></div>
+ <footer><div id="status" role="status"></div>
+ <div id="viewOnly" hidden>只读配对 · 可查看历史，发送和停止均未授权</div><div class="composer"><textarea id="text" aria-label="消息" rows="3" maxlength="64000" placeholder="输入消息，Shift + Enter 换行"></textarea>
+ <div class="bar"><small>只读沙箱 · 网页不批准额外权限</small><button id="send" class="primary">发送 ↑</button></div></div></footer>
+ </main>
+</div>
+</body></html>
