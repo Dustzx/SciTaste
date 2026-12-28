@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/brand.png" type="image/png">
 <title>工作台 · SciTaste</title>
 <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
 </head>
 <body>
 <section id="gate">
  <div class="panel">
- <div class="brand"><b>✳</b> SciTaste</div><h1>连接工作台</h1>
+ <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div><h1>连接工作台</h1>
  <p>在 Linux 桌面版的「常用入口」选择「配对网页版」，或在工作站终端运行</p>
  <code>scitaste-workbench pair</code>
  <form id="pair"><label for="code">一次性配对码 · 两分钟内有效</label>
@@ -18,10 +19,11 @@
 </section>
 <div id="app" hidden>
  <aside id="rail">
- <div class="brand"><b>✳</b> SciTaste</div>
+ <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div>
  <button id="new" class="primary">＋　新对话</button>
  <input type="search" placeholder="搜索最近的对话" aria-label="搜索对话" id="search">
  <div class="caption">最近对话</div><nav id="list"></nav>
+ <button id="sync" type="button" hidden>同步对话</button>
  <div id="access" class="caption"></div>
  <button id="logout">断开配对</button>
  </aside>
@@ -30,7 +32,7 @@
  <select id="tool" aria-label="AI 工具"></select><span id="account"></span><button id="refresh">刷新</button></header>
  <div id="feed"><div id="content">
  <button id="older" hidden>查看更早的消息</button>
- <div id="empty"><b>✳</b><h1>从一个问题开始</h1><p>新对话使用独立工作目录，也可以选择左侧的原会话继续。</p></div>
+ <div id="empty"><img src="/brand.png" width="42" height="42" alt=""><h1>从一个问题开始</h1><p>新对话使用独立工作目录，也可以选择左侧的原会话继续。</p></div>
  <div id="messages"></div><article id="live" hidden></article>
  </div></div>
  <footer><div id="status" role="status"></div>

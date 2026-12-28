@@ -126,6 +126,7 @@ class Manager(Gtk.Window):
         super().__init__(title="SciTaste · 设备与连接", transient_for=parent)
         self.access = access
         self.set_name("station")
+        self.set_icon_from_file(str(ROOT / "workbench" / "brand.png"))
         self.set_default_size(760, 610)
         self.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.style = Gtk.CssProvider()

@@ -1,3 +1,24 @@
+const setMode=local=>{
+  $('standalone').hidden=!local;$('remote').hidden=local;
+  $('local').setAttribute('aria-pressed',String(local));
+  $('linked').setAttribute('aria-pressed',String(!local));
+  $('err').textContent='';
+};
+$('linked').onclick=()=>setMode(false);
+$('local').onclick=()=>setMode(true);
+$('openLocal').onclick=async()=>{
+  $('openLocal').disabled=$('linked').disabled=true;
+  $('err').textContent='';
+  target='';
+  try{
+    const data=await api('standalone');
+    token=store.token=data.token;
+    await init();
+  }catch(e){
+    if(token){try{await api('logout')}catch{}store.clear();token=''}
+    $('err').textContent=e.message;
+  }finally{$('openLocal').disabled=$('linked').disabled=false}
+};
 const transport=$('transport'), host=$('host'), port=$('port');
 let target='', hasSSH=true, attempt=0;
 function showTransport(){
@@ -22,6 +43,7 @@ $('detect').onclick=detect;
 showTransport();
 if(!token)window.addEventListener('load',detect);
 function waiting(active){
+  $('local').disabled=active||!$('finish').hidden;
   host.disabled=transport.disabled=port.disabled=active;
   $('cancel').hidden=!active;
   $('connectNow').disabled=active;

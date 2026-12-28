@@ -2,7 +2,7 @@
 
 ## Client preview · 2026-12-29
 
-[Installation and downloads](../../clients/README.md) cover Linux, the local browser workbench, Windows x64 0.2.0 and Android Open 0.4.0. The public workspace includes the desktop entry and a local-only chat service. Browser and GTK tests use temporary profiles and simulated replies. Windows binaries are unsigned. A cross-build and an isolated SSH transport test do not verify Windows console prompts or installation. Android uses a preview signature and a separate QR pairing protocol. Device and external-network tests remain open.
+[Installation and downloads](../../clients/README.md) cover Linux, the local browser workbench, Windows x64 0.3.0 and Android Open 0.4.1. Windows supports independent local conversations and synchronized Linux history. The public workspace includes the desktop entry and a local-only chat service. Browser and GTK tests use temporary profiles and simulated replies. Windows binaries are unsigned. A cross-build and an isolated SSH transport test do not verify Windows console prompts or installation. Android uses a preview signature and a separate QR pairing protocol. Device and external-network tests remain open.
 
 ## Earlier workspace checks
 

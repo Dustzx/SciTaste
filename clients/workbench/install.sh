@@ -45,12 +45,16 @@ Type=Application
 Name=SciTaste 设备与连接
 Comment=管理工作台授权、连接设备与检查部署
 Exec="$link" manage
-Icon=preferences-system-network
+Icon=$PWD/workbench/brand.png
 Terminal=false
 Categories=Utility;
 ENTRY
   if [ -e "$launcher" ] || [ -L "$launcher" ]; then
-    cmp -s "$tmp/desktop" "$launcher" || fail '已有其他设备管理入口，已保留原文件'
+    if ! cmp -s "$tmp/desktop" "$launcher"; then
+      sed 's|^Icon=.*|Icon=preferences-system-network|' "$tmp/desktop" >"$tmp/previous"
+      cmp -s "$tmp/previous" "$launcher" || fail '已有其他设备管理入口，已保留原文件'
+      install -m 600 "$tmp/desktop" "$launcher"
+    fi
   fi
 fi
 if ! systemctl --user is-active --quiet scitaste-workbench.service; then

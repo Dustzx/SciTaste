@@ -229,6 +229,7 @@ class Handler(BaseHTTPRequestHandler):
             "/": ("index.html", "text/html"),
             "/app.js": ("app.js", "text/javascript"),
             "/style.css": ("style.css", "text/css"),
+            "/brand.png": ("brand.png", "image/png"),
         }
         if not self.local() or self.path not in files:
             return self.reply(404, {})

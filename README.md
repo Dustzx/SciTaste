@@ -1,13 +1,13 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."> &nbsp; SciTaste</h1>
 <p align="center"><strong>Your research taste, throughout automated research.</strong></p>
 <p align="center">Idea iteration → Experiment iteration → Writing · Figures · Rebuttal</p>
-<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229">Desktop & mobile downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2">Desktop & mobile downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
 
 SciTaste brings **your own research taste** into automated research: which questions are worth pursuing, what evidence is convincing, and how the work should be presented. It supports **idea iteration → experiment iteration → paper creation**, including writing, figures and tables, and rebuttal.
 
 Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
-**[Client setup](clients/README.md)** · Get Windows x64 0.2.0, Linux desktop sources and Android Open 0.4.0 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229). Windows connects to Linux over SSH. Android pairs separately by QR code.
+**[Client setup](clients/README.md)** · Get Windows x64 0.3.0, Linux desktop sources and Android Open 0.4.1 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
 
 ## Quick start
 

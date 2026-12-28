@@ -1,1 +1,1 @@
-{"name":"SciTaste Mobile","short_name":"SciTaste","display":"standalone","start_url":"/","theme_color":"#f6f5fa","background_color":"#f6f5fa","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"SciTaste Mobile","short_name":"SciTaste","display":"standalone","start_url":"/","theme_color":"#f6f5fa","background_color":"#f6f5fa","icons":[{"src":"/icon.png","sizes":"1254x1254","type":"image/png"}]}

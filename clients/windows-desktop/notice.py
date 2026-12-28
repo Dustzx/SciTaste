@@ -24,7 +24,7 @@ for row in go(
     module, location = row.split("|", 1)
     items[module] = Path(location)
 with Path(sys.argv[1]).open("w", encoding="utf-8-sig", newline="\r\n") as f:
-    print("SciTaste Desktop 0.2.0 / Third-party notices", file=f)
+    print("SciTaste Desktop 0.3.0 / Third-party notices", file=f)
     for name, folder in sorted(items.items()):
         files = [
             p

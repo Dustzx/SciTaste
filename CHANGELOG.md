@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 — Desktop and mobile
+
+- Use the SciTaste researcher mascot for application icons, the installer and the workbench.
+- Run Windows 0.3.0 locally or sync recent conversations from Linux. Keep drafts intact when the other computer advances a conversation.
+- Refresh Android Open 0.4.1 and mobile browser icons.
+
 ## 2026-12-29 — Client preview
 
 - Open the paired workbench from the local research desktop. Show the last verified count when current progress is unavailable.

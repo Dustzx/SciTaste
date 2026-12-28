@@ -39,3 +39,10 @@ nav button.active,article.user{background:#e3f3ef;color:#124438}
 #detect{padding:3px 9px;font-size:13px}
 #connectNow{margin-top:6px;padding:11px}
 @media(max-height:650px){#gate{padding:12px}.connection{padding:22px 32px}.steps{margin-bottom:14px}}
+#modes{display:flex;gap:3px;padding:4px;background:#edf4f2;border-radius:12px;margin-bottom:22px}
+#modes button{flex:1;background:none;color:#48655d;font-size:14px;border:0;padding:7px 2px;border-radius:9px}
+#modes [aria-pressed=true]{background:white;color:#155542;font-weight:600;box-shadow:0 1px 5px #143f381a}
+#standalone p{line-height:1.9}
+#openLocal{padding:12px;margin-top:19px;width:100%}
+.identity .brand img{width:48px;height:48px}
+@media(max-height:650px){#modes{margin-bottom:12px}.connection form{margin-top:12px}}

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"strconv"
 )
 
@@ -15,6 +16,15 @@ var stationAddr = "127.0.0.1:18768"
 func sshAvailable() bool { return os.Getenv("FIXTURE_NO_SSH") == "" }
 
 var startSSH = func([]string, bool) (*os.Process, error) { panic("fixture never launches ssh") }
+
+func localCommand(directory string) (*exec.Cmd, error) {
+	if os.Getenv("SCITASTE_TEST_LOCAL") != "isolated" {
+		return nil, fmt.Errorf("test profile required")
+	}
+	cmd := exec.Command("codex", "app-server", "--listen", "stdio://")
+	cmd.Dir = directory
+	return cmd, nil
+}
 
 func main() {
 	port, err := strconv.ParseUint(os.Args[1], 10, 16)

@@ -14,7 +14,7 @@ android/app/src/main/java/local/scitaste/openpreview/Guide.java
 android/app/src/main/java/local/scitaste/openpreview/Link.java
 android/app/src/main/java/local/scitaste/openpreview/Scan.java
 android/app/src/main/java/org/scitaste/community/FeatureBoard.java
-android/app/src/main/res/drawable/icon.xml
+android/app/src/main/res/drawable-nodpi/icon.png
 android/settings.gradle
 android_pair.py
 build_station.py
@@ -29,6 +29,6 @@ test_mobile.py
 test_pairing.py
 web/app.js
 web/app.webmanifest
-web/icon.svg
+web/icon.png
 web/index.html
 web/style.css

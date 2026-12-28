@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"errors"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
@@ -11,7 +12,9 @@ import (
 	win "golang.org/x/sys/windows"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"syscall"
 	"unsafe"
 )
 
@@ -63,6 +66,26 @@ func startSSH(args []string, interactive bool) (*os.Process, error) {
 		win.TerminateProcess(pi.Process, 1)
 	}
 	return proc, err
+}
+
+func localCommand(directory string) (*exec.Cmd, error) {
+	// Accept native executables only. Never execute shell wrappers or search the working directory.
+	exe, err := exec.LookPath("codex.exe")
+	if err != nil || !filepath.IsAbs(exe) {
+		home, e := os.UserHomeDir()
+		if e != nil {
+			return nil, errors.New("无法读取用户目录")
+		}
+		matches, _ := filepath.Glob(filepath.Join(home, ".vscode", "extensions", "openai.chatgpt-*-win32-x64", "bin", "windows-x86_64", "codex.exe"))
+		if len(matches) == 0 {
+			return nil, errors.New("未找到本机 Codex。请安装并登录，将 codex.exe 加入 PATH 后重新启动工作台。")
+		}
+		exe = matches[len(matches)-1]
+	}
+	cmd := exec.Command(exe, "app-server", "--listen", "stdio://")
+	cmd.Dir = directory
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: win.CREATE_NO_WINDOW}
+	return cmd, nil
 }
 
 func main() {

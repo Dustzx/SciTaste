@@ -22,7 +22,7 @@ class Model(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
-        if Model.calls == 4:
+        if Model.calls == Model.block_on:
             Model.blocked.set()
             Model.release.wait(30)
             return
@@ -46,7 +46,8 @@ class Model(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def station():
+def station(block_on=4):
+    Model.block_on = block_on
     Model.calls = 0
     Model.blocked.clear()
     Model.release.clear()

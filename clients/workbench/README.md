@@ -1,4 +1,4 @@
-# SciTaste 工作台首版
+# SciTaste 电脑端 · 网页工作台
 
 [本机与私有工作站部署、只读配对、授权撤销及云协同演练](DEPLOYMENT.md)
 

@@ -16,3 +16,8 @@ footer{padding-top:6px}.composer{border:1px solid #ddd6ed;border-radius:19px;pad
 @media(max-width:720px){aside{display:none;position:fixed;top:60px;bottom:0;box-shadow:15px 10px 50px #2414511f}aside.show{display:flex}#menu{display:block}header{padding:12px 9px;gap:6px}header strong{font-size:14px}#account{max-width:18vw;overflow:hidden;text-overflow:ellipsis}footer,#content{padding:10px 14px}.panel{padding:22px}small{font-size:11px}}
 
 #access{white-space:pre-line;font-size:12px;line-height:1.8}#viewOnly{background:#f4f0fc;padding:12px 16px;border-radius:12px;text-align:center;color:#593994;font-size:14px}
+.brand img,#empty img{object-fit:contain;border-radius:11px;background:white}
+#empty img{width:82px;height:82px}
+#sync{margin:6px 0 0;padding:5px 7px;text-align:left;background:transparent;border:none;font-size:12px;color:#296957}
+#sync.pending{color:#95510e;background:#fff5df}
+#sync:hover{text-decoration:underline}

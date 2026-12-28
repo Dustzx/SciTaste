@@ -1,4 +1,4 @@
-# SciTaste Mobile · 0.4.0 · Open preview
+# SciTaste Mobile · 0.4.1 · Open preview
 
 [参与功能共创与 PR 评审](CONTRIBUTING.md)
 
@@ -59,4 +59,4 @@ python3 -B -m unittest -v
 
 ## 源码范围
 
-SOURCE_FILES 列出候选版文件。分发前请按清单检查全部文件及其许可，禁止直接将工作目录、终端日志或私有配置打包。浏览器图标为本工程独立绘制的临时标识。
+SOURCE_FILES 列出候选版文件。分发前请按清单检查全部文件及其许可，禁止直接将工作目录、终端日志或私有配置打包。移动网页和 Android 使用相同的 SciTaste 标识。

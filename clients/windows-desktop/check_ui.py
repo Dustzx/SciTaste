@@ -1,6 +1,7 @@
 """Run in the application root with the same isolated model as the web suite."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,11 +17,26 @@ def check(w, srv, url, tid, model):
     from playwright.sync_api import sync_playwright
 
     build = root / ".local/windows-build"
+    import linux_accounts as accounts
+
+    local_home = accounts.ROOT.parent / "windows"
+    local_home.mkdir(mode=0o700)
+    source = accounts.ROOT / "fixture" / "codex" / "config.toml"
+    (local_home / "config.toml").write_text(source.read_text())
+    env = dict(
+        PATH=os.environ["PATH"],
+        HOME=str(local_home),
+        XDG_CONFIG_HOME=str(local_home),
+        CODEX_HOME=str(local_home),
+        CODEX_SQLITE_HOME=str(local_home),
+        SCITASTE_TEST_LOCAL="isolated",
+    )
     with subprocess.Popen(
         [str(build / "fixture"), str(srv.server_port)],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         text=True,
+        env=env,
     ) as fixture, sync_playwright() as pw:
 
         def rpc(host, raw):
@@ -74,18 +90,37 @@ def check(w, srv, url, tid, model):
         page.click("#list button")
         page.wait_for_selector("article.assistant")
         assert page.evaluate("sessionStorage.current") == tid
+        assert page.locator(".brand img").first.evaluate("e=>e.naturalWidth>0")
+        assert rpc("", '{"op":"standalone"}')["status"] == 409
+
+        # Another desktop advances the same thread while the linked window is idle.
+        with w.chat.Session("fixture", lambda *_: None) as second:
+            cwd = next(row[2] for row in w.desktop_accounts.chats() if row[0] == tid)
+            second.chat(tid, cwd, page.evaluate("base"), "Linux 端新增一轮")
+        page.locator("article.user").filter(has_text="Linux 端新增一轮").wait_for()
+        assert page.evaluate("sessionStorage.current") == tid
+        assert page.locator("article.assistant").count() == 2
         page.fill("#text", "请检查实验记录")
         page.click("#send")
         page.locator("#status").filter(has_text="已完成").wait_for()
-        assert model.calls == 2 and page.evaluate("sessionStorage.current") == tid
+        assert model.calls == 3 and page.evaluate("sessionStorage.current") == tid
         page.reload()
         page.wait_for_selector("article.assistant")
         assert page.locator("article img").count() == 0
+        page.fill("#text", "草稿留在原会话")
+        with w.chat.Session("fixture", lambda *_: None) as second:
+            second.chat(tid, cwd, page.evaluate("base"), "外部更新与草稿")
+        page.evaluate("syncThreads()")
+        page.wait_for_selector("#sync.pending")
+        assert page.input_value("#text") == "草稿留在原会话" and page.is_disabled("#send")
+        page.click("#sync")
+        page.locator("article.user").filter(has_text="外部更新与草稿").wait_for()
+        assert page.input_value("#text") == "草稿留在原会话" and page.is_enabled("#send")
         page.click("#new")
         page.fill("#text", "新建会话")
         page.click("#send")
         page.locator("#status").filter(has_text="已完成").wait_for()
-        assert model.calls == 3 and page.evaluate("sessionStorage.current") != tid
+        assert model.calls == 5 and page.evaluate("sessionStorage.current") != tid
         page.screenshot(path=build / "conversation.png")
         page.click("#logout")
         page.wait_for_selector("#gate")
@@ -98,6 +133,35 @@ def check(w, srv, url, tid, model):
         for grant in srv.app.access.grants():
             srv.app.access.revoke(grant["id"])
         page.click("#refresh")
+        page.wait_for_selector("#gate")
+        page.click("#local")
+        page.screenshot(path=build / "local.png")
+        page.click("#openLocal")
+        page.wait_for_selector("#app")
+        assert page.locator("#list button").count() == 0
+        assert "本机" in page.inner_text("#access")
+        assert rpc("login|demo-host|2222", '{"op":"prepare"}')["status"] == 409
+        page.fill("#text", "仅本机对话")
+        page.click("#send")
+        page.locator("#status").filter(has_text="已完成").wait_for()
+        local_id = page.evaluate("sessionStorage.current")
+        assert local_id and local_id != tid
+        page.reload()
+        page.wait_for_selector("article.assistant")
+        assert "仅本机对话" in page.inner_text("#messages")
+        page.fill("#text", "继续本机对话")
+        page.click("#send")
+        page.locator("#status").filter(has_text="已完成").wait_for()
+        assert local_id == page.evaluate("sessionStorage.current")
+        assert local_id not in {i[0] for i in w.desktop_accounts.chats()}
+        page.fill("#text", "停止本地回复")
+        page.click("#send")
+        assert model.blocked.wait(12)
+        page.locator("#send").filter(has_text="停止").click()
+        page.locator("#status").filter(has_text="已停止").wait_for()
+        model.release.set()
+        assert model.calls == 8
+        page.click("#logout")
         page.wait_for_selector("#gate")
         page.evaluate(
             "window.go.main.Client.Call=async()=>({status:200,body:JSON.stringify({ssh:false})})"
@@ -112,12 +176,12 @@ def check(w, srv, url, tid, model):
         fixture.stdin.close()
         fixture.wait(timeout=5)
         print(
-            "PASS Windows UI + Go bridge + real app-server isolated mock: pairing, resume, reload, new, read-only, revoke"
+            "PASS Windows UI + Go bridge + real app-server isolated mock: pairing, resume, reload, new, read-only, revoke, remote sync, isolated local create & resume"
         )
 
 
 if __name__ == "__main__":
     from station_fixture import station
 
-    with station() as (w, srv, tid, model):
+    with station(block_on=8) as (w, srv, tid, model):
         check(w, srv, "http://127.0.0.1:" + str(srv.server_port), tid, model)

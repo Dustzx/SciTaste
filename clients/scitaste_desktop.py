@@ -25,7 +25,7 @@ import linux_accounts as accounts
 import desktop_accounts as api
 
 HERE = Path(__file__).resolve().parent
-ICON = HERE / "scitaste_desktop.svg"
+ICON = HERE / "workbench" / "brand.png"
 WEB = "http://127.0.0.1:8765/"
 CSS = (HERE / "desktop_codex.css").read_text()
 LAUNCH = HERE / "linux_accounts.py"

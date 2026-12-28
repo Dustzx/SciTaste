@@ -172,6 +172,7 @@ func (l *link) verify(host string) error {
 }
 
 type Client struct {
+	local       *localStation
 	mu          sync.Mutex
 	connect     func(string) (*link, error)
 	conn        *link
@@ -215,11 +216,22 @@ func (c *Client) Call(host, raw string) Reply {
 		body, _ := json.Marshal(map[string]bool{"ssh": sshAvailable()})
 		return Reply{200, string(body)}
 	}
-	if op == "prepare" || op == "back" || op == "pair" {
+	if op == "standalone" || op == "prepare" || op == "back" || op == "pair" {
 		c.mu.Lock()
 		defer c.mu.Unlock()
-		if c.token != "" {
+		if c.local != nil || c.token != "" {
 			return failure(409, "请先断开原工作站。")
+		}
+		if op == "standalone" {
+			if host != "" || c.conn != nil {
+				return failure(409, "请先取消关联。")
+			}
+			station, err := openLocal()
+			if err != nil {
+				return failure(503, err.Error())
+			}
+			c.local = station
+			return success(object{"token": "connected"})
 		}
 		if op == "back" {
 			c.conn.close()
@@ -268,6 +280,15 @@ func (c *Client) Call(host, raw string) Reply {
 		return failure(400, "未知操作")
 	}
 	c.mu.Lock()
+	if c.local != nil {
+		defer c.mu.Unlock()
+		if op == "logout" {
+			c.local.close()
+			c.local = nil
+			return success(object{})
+		}
+		return c.local.call(q)
+	}
 	if c.token == "" {
 		c.mu.Unlock()
 		return failure(401, "请重新配对。")
@@ -301,6 +322,10 @@ func (c *Client) reset(token string) {
 func (c *Client) shutdown() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.local != nil {
+		c.local.close()
+		c.local = nil
+	}
 	if c.token != "" && c.conn.alive() {
 		c.conn.request([]byte(`{"op":"logout"}`), c.token, 2*time.Second)
 	}

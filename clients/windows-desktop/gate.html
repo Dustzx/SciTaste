@@ -1,16 +1,27 @@
 <section id="gate">
   <div class="panel">
     <div class="identity">
-      <div class="brand"><img src="/brand.svg" width="38" height="38" alt=""> SciTaste</div>
-      <div><div class="edition">WINDOWS　/　01</div>
-      <h1>连接你的<br>科研工作站</h1>
-      <p>继续已有对话，查看任务进度。<br>模型、账号与项目文件留在工作站。</p></div>
-      <div class="bottom">SciTaste Desktop　·　0.2.0</div>
+      <div class="brand"><img src="/brand.png" width="38" height="38" alt=""> SciTaste</div>
+      <div><div class="edition">SCITASTE　/　电脑端</div>
+      <h1>在电脑上<br>继续研究</h1>
+      <p>可以独立使用这台电脑，<br>也可以关联已有 Linux 工作站。</p></div>
+      <div class="bottom">SciTaste Desktop　·　0.3.0</div>
     </div>
     <div class="connection">
+      <div id="modes" role="group" aria-label="工作台来源">
+        <button type="button" id="linked" aria-pressed="true">关联 Linux</button>
+        <button type="button" id="local" aria-pressed="false">本机使用</button>
+      </div>
+      <div id="standalone" hidden>
+        <h2>使用这台电脑</h2>
+        <p>查看和继续本机对话。新对话在独立工作目录中开始，无需 SSH 或配对码。</p>
+        <p class="hint">需安装并登录本机 Codex。对话由本机工具处理，与其他电脑的历史分开。</p>
+        <button class="primary" id="openLocal">打开本机工作台　→</button>
+      </div>
+      <div id="remote">
       <div class="steps"><span id="first">01　连接</span><span id="second">02　配对</span></div>
       <div id="start">
-        <h2>连接工作台</h2>
+        <h2>同步 Linux 对话</h2>
         <form id="connect">
           <label for="transport">连接方式</label>
           <select id="transport">
@@ -35,13 +46,14 @@
         <h2>配对工作站</h2>
         <p id="verified"></p>
         <p>在 Linux 的「SciTaste 设备与连接 → 连接设备」选择「Windows 桌面版」，启用私有配对，生成一次性配对码。</p>
-        <p class="hint">默认只读。如需聊天，请在生成前勾选「允许发送消息」。</p>
+        <p class="hint">在线查看最近 200 个会话，默认只读。如需续聊，请在生成前勾选「允许发送消息」。</p>
         <form id="pair">
           <label for="code">工作台配对码 · 两分钟内有效</label>
           <input id="code" type="password" required autocomplete="off" placeholder="请勿输入 SSH 密码或手机配对码">
           <button class="primary" id="pairNow">进入工作台　→</button>
           <button type="button" id="back">返回连接设置</button>
         </form>
+      </div>
       </div>
       <div id="err" role="alert"></div>
     </div>

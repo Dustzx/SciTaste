@@ -5,7 +5,9 @@ const note = text => $('status').textContent = text;
 let readOnly = true;
 let token = store.token || '', tool = '', account = '', threads = [];
 let id = '', base = '', cursor = '', busy = false, ready = false, request = '';
+let generation=0, syncing=false, olderLoaded=false, loadedStamp, followUp=false;
 function disconnect(message=''){
+  generation++;
   store.clear();
   const paired=!!token;
   token = '';
@@ -41,6 +43,15 @@ $('text').onkeydown=e=>{
     $('send').click();
   }
 };
+function stamp(rows,key){
+  const row=rows.find(t=>t.id===key);
+  return row && JSON.stringify([row.updated,row.title]);
+}
+function syncLabel(message='',needsRefresh=false){
+  $('sync').hidden=false;
+  $('sync').textContent=message||('已同步 '+threads.length+' 个对话 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false}));
+  $('sync').classList.toggle('pending',needsRefresh);
+}
 function list(){
   $('list').replaceChildren();
   const term=$('search').value.trim().toLowerCase();
@@ -54,8 +65,10 @@ function list(){
   }
 }
 async function refresh(){
+  generation++;
   const data=await api('list');
   threads=data.threads;
+  syncLabel();
   account=data.account;
   $('account').textContent=account || '请在桌面版选择账号';
   list();
@@ -76,11 +89,14 @@ async function history(older){
   $('messages').prepend(frag);
   cursor=page.cursor;
   $('older').hidden=!cursor;
-  if(older) $('feed').scrollTop+=$('feed').scrollHeight-old;
+  if(older){olderLoaded=true;$('feed').scrollTop+=$('feed').scrollHeight-old}
   else {base=page.base;ready=true;bottom()}
 }
 async function openThread(next, resume=false){
   if(busy)return;
+  generation++;
+  olderLoaded=false; followUp=false;
+  loadedStamp=stamp(threads,next);
   busy=true; ready=false; id=next; base=cursor='';
   store.current=id;
   $('rail').classList.remove('show');
@@ -137,6 +153,7 @@ async function monitor(key,initial){
     request='';busy=false;
     ready=!data.error || !data.turn;
     await refresh();
+    loadedStamp=stamp(threads,id);
   }catch(e){
     note(e.message+' · 请刷新核对，未自动重发');
     if(!token){busy=false;request=''}
@@ -167,18 +184,21 @@ $('older').onclick=async()=>{
 };
 $('refresh').onclick=async()=>{
   if(request)return monitor(request);
-  try{await refresh();await openThread(id)}catch(e){note(e.message)}
+  if(busy)return;
+  busy=true;controls();
+  try{await refresh();busy=false;await openThread(id)}
+  catch(e){busy=false;controls();note(e.message)}
 };
 $('new').onclick=()=>openThread('');
 $('search').oninput=list;
 $('menu').onclick=()=>$('rail').classList.toggle('show');
 $('logout').onclick=async()=>{
-  try{await api('logout')}finally{disconnect()}
+  try{await api('logout')}catch{}finally{disconnect()}
 };
 async function init(){
   const {pairing}=await api('access');
   readOnly=pairing.scope!=='chat';
-  $('access').textContent=(pairing.kind==='private'?'私有工作站':'本机')+' · '+
+  $('access').textContent=pairing.kind==='standalone'?'本机 · 独立使用':(pairing.kind==='private'?'私有工作站':'本机')+' · '+
     (readOnly?'只读':'可对话')+' · '+pairing.id.slice(-6)+'\n有效至 '+
     new Date(pairing.expires*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   $('viewOnly').hidden=!readOnly;
@@ -210,10 +230,52 @@ $('pair').onsubmit=async e=>{
 };
 if(token)init().catch(e=>$('err').textContent=e.message);
 
-async function checkAccess(){
-  if(token && !document.hidden){
-    try{await api('access')}catch(e){if(token)note('暂时无法检查授权，请确认工作台连接')}
-  }
+// Read through to the selected computer. Never persist or replay a transcript.
+async function syncThreads(){
+  if(!token || document.hidden || busy || syncing || $('app').hidden)return;
+  syncing=true;
+  const serial=generation, key=id;
+  const stale=()=>serial!==generation || !token || busy || key!==id || document.hidden;
+  try{
+    const data=await api('list');
+    if(stale())return;
+    if(account!==data.account){
+      ready=false;controls();syncLabel('账号已变化 · 点击刷新',true);return;
+    }
+    if(JSON.stringify(threads)!==JSON.stringify(data.threads)){
+      threads=data.threads;
+      list();
+    }
+    const next=stamp(threads,key);
+    const atEnd=()=>$('feed').scrollHeight-$('feed').scrollTop-$('feed').clientHeight<90;
+    if(key && !next){
+      ready=false;controls();syncLabel('会话已移出最近列表 · 刷新',true);return;
+    }
+    if(key && (loadedStamp!==next || followUp)){
+      if(!ready)return;
+      if(olderLoaded || !atEnd()){
+        syncLabel('对话已更新 · 点击查看最新消息',true);return;
+      }
+      const page=await api('history',{id:key,cursor:''});
+      if(stale())return;
+      if(!atEnd()){syncLabel('对话已更新 · 点击查看',true);return}
+      // A second pass covers the last write of a turn on second-resolution stations.
+      followUp=loadedStamp!==next;
+      loadedStamp=next;
+      if(page.base!==base && $('text').value.trim()){
+        ready=false;controls();syncLabel('有新消息 · 刷新核对后再发送',true);return;
+      }
+      const frag=document.createDocumentFragment();
+      for(const [role,text] of page.messages)append(role,text,frag);
+      $('messages').replaceChildren(frag);
+      base=page.base;cursor=page.cursor;$('older').hidden=!cursor;
+      bottom();
+    }
+    if(ready || !id)syncLabel();
+  }catch(e){if(!stale())syncLabel('同步暂时中断 · 点击重试',true)}
+  finally{syncing=false}
 }
-document.addEventListener('visibilitychange',checkAccess);
-setInterval(checkAccess,30000);
+$('sync').onclick=()=>$('refresh').click();
+document.addEventListener('visibilitychange',syncThreads);
+window.addEventListener('focus',syncThreads);
+setInterval(syncThreads,6000);
