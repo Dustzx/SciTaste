@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Client conversations
+
+- Add copy, quote, edit-as-draft and jump-to-latest controls to the desktop and browser clients. Preserve local drafts and read-only pairing limits.
+
 ## 2026-12-29 — README introduction
 
 - Shorten both introductions to focus on how researchers guide their AI assistants.

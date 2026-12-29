@@ -104,6 +104,15 @@ wire_api = "responses"
     pane.send.clicked()
     pump(lambda: not pane.session)
     assert pane.messages[-1] == ("assistant", "mock-reply"), pane.note.get_text()
+    pane.reuse("edit")
+    assert pane.draft() == "desktop-gamma"
+    pane.reuse("quote")
+    quoted = "【引用 · AI 回复，仅作上下文】\n> mock-reply\n\n【本次消息】\ndesktop-gamma"
+    assert pane.draft() == quoted
+    pane.reuse("edit")
+    assert pane.draft() == quoted
+    pane.jump_latest()
+    assert pane.follow and not pane.session
     ident = pane.tid
     assert ident
     print("listed", len(api.chats()))

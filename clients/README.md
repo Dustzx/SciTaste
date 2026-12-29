@@ -11,6 +11,14 @@ Windows local mode uses a signed-in native Codex installation. Linked mode fetch
 
 The Linux chat adapter currently uses the Linux x64 Codex executable bundled with the VS Code extension, an authenticated profile and a user-configured local HTTP CONNECT proxy. It stops if the proxy check fails. The Android launcher has its own service and starts in echo mode. It does not grant access to desktop history. Review the [network and device boundaries](workbench/DEPLOYMENT.md) before pairing. Check SHA256SUMS after downloading. Windows and Android hardware verification is pending.
 
+## Message actions in the development branch
+
+Copy a reply, quote a passage or edit your previous message in a draft. Sending is always a separate step. Read-only workbench connections only allow copying. Drafts stay on the current device.
+
+## 开发分支的消息操作
+
+电脑工作台和移动网页支持复制、引用和编辑自己的消息。Linux 桌面可直接引用最近的回复，也可选中一段文字后右键引用。编辑会保留原消息，已有草稿不会被覆盖。上翻时可点「回到最新」。只读连接仅提供复制，草稿保留在当前设备。
+
 ## 安装与连接
 
 ### 电脑端 · Windows 与 Linux

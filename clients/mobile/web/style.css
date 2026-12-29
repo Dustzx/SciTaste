@@ -20,3 +20,10 @@ article{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12p
 .box{background:white;padding:6px;border-radius:22px;box-shadow:0 4px 16px #4223640b}
 textarea{flex:1;resize:none}.box button{font-size:23px;width:46px;height:46px;padding:0}
 #status{font-size:13px;padding:6px}
+
+.message-actions{display:flex;gap:4px;flex-wrap:wrap;margin:-12px 0 12px}
+.message-actions.own{justify-content:flex-end}
+.message-actions button{font:inherit;font-size:13px;color:#65577d;background:transparent;border:0;border-radius:9px;min-height:32px;padding:4px 10px;margin:0}
+.message-actions button:hover,.message-actions button:focus-visible{background:#eee9fa;color:#503295}
+@media(pointer:coarse){.message-actions button{min-width:44px;min-height:44px}}
+.latest{align-self:flex-end;padding:5px 10px;font-size:13px}.box{clear:both}

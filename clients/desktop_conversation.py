@@ -162,6 +162,17 @@ class Conversation(Gtk.Box):
         self.fork.set_margin_start(32)
         self.fork.set_no_show_all(True)
         timeline.pack_start(self.fork, False, False, 0)
+        actions = Gtk.Box(spacing=4, margin_end=14)
+        for title, action in (
+            ("回到最新", self.jump_latest),
+            ("编辑上条", lambda: self.reuse("edit")),
+            ("复制回复", lambda: self.reuse("copy")),
+            ("引用回复", lambda: self.reuse("quote")),
+        ):
+            actions.pack_end(button(title, action), False, False, 0)
+        timeline.pack_start(actions, False, False, 3)
+        self.transcript.connect("populate-popup", self.message_menu)
+        self.message_ranges = []
         self.stack.add_named(timeline, "thread")
         foot = col(8, 18)
         body.pack_end(foot, False, False, 0)
@@ -410,11 +421,14 @@ class Conversation(Gtk.Box):
         self.older.set_visible(bool(self.cursor))
         self.stack.set_visible_child_name("thread" if self.tid or self.messages else "intro")
         self.buffer.set_text("")
+        self.message_ranges.clear()
         for role, text in self.messages:
             if role in ("user", "assistant"):
                 self.buffer.insert_with_tags_by_name(
                     self.buffer.get_end_iter(), ("你" if role == "user" else "Codex") + "\n", role
                 )
+                start = self.buffer.get_char_count()
+                self.message_ranges.append((start, start + len(text), role, text))
             if role in ("info", "partial"):
                 self.buffer.insert_with_tags_by_name(
                     self.buffer.get_end_iter(), text + "\n", "info"
@@ -424,6 +438,52 @@ class Conversation(Gtk.Box):
         self.live_start = self.buffer.get_char_count()
         self.follow = True
         GLib.idle_add(self.bottom)
+
+    def jump_latest(self):
+        self.follow = True
+        self.bottom()
+
+    def message_menu(self, view, menu):
+        bounds = self.buffer.get_selection_bounds()
+        if not bounds or not isinstance(menu, Gtk.Menu):
+            return
+        left, right = bounds
+        for start, end, role, text in self.message_ranges:
+            if start <= left.get_offset() < right.get_offset() <= end:
+                value = self.buffer.get_text(left, right, False)
+                item = Gtk.MenuItem(label="引用选中文字")
+                item.connect("activate", lambda _: self.reuse("quote", role, value))
+                menu.prepend(item)
+                item.show()
+                return
+
+    def reuse(self, action, role=None, value=None):
+        if value is None:
+            role = "user" if action == "edit" else "assistant"
+            value = next((s for r, s in reversed(self.messages) if r == role), "")
+        if not value:
+            return self.set_note("暂无可用消息")
+        if action == "copy":
+            self.get_clipboard(Gdk.SELECTION_CLIPBOARD).set_text(value, -1)
+            return self.set_note("已复制回复")
+        if self.session or not self.editor.get_editable():
+            return self.set_note("请等当前操作完成")
+        draft = self.draft()
+        if action == "quote":
+            if draft.startswith("【引用 · "):
+                return self.set_note("草稿中已有引用")
+            if len(value.encode("utf-16-le")) > 12000:
+                return self.set_note("引用过长，请选中一段文字后右键引用")
+            who = "我的消息" if role == "user" else "AI 回复"
+            quoted = value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n> ")
+            value = f"【引用 · {who}，仅作上下文】\n> {quoted}\n\n【本次消息】\n{draft}"
+        elif draft and draft != value:
+            return self.set_note("请先处理输入框中的草稿")
+        buf = self.editor.get_buffer()
+        buf.set_text(value)
+        buf.place_cursor(buf.get_end_iter())
+        self.editor.grab_focus()
+        self.set_note("已放入输入框，确认后发送")
 
     def bottom(self):
         if self.follow:
@@ -448,6 +508,8 @@ class Conversation(Gtk.Box):
         text = self.draft().strip()
         if not text or not self.valid:
             return
+        if text.startswith("【引用 · ") and text.endswith("\n\n【本次消息】"):
+            return self.set_note("请填写本次消息")
         self.begin("send", text)
 
     def read(self, older=False):

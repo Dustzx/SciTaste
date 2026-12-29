@@ -35,7 +35,7 @@ function controls(){
   $('send').textContent=request?'停止':'发送 ↑';
   $('list').inert=busy;
 }
-const slot = () => 'draft:'+tool+':'+id;
+const slot = () => 'draft:'+JSON.stringify([tool,account,id]);
 $('text').oninput=()=>{store.setItem(slot(),$('text').value);controls()};
 $('text').onkeydown=e=>{
   if(e.key==='Enter' && !e.shiftKey && !e.isComposing && !busy){
@@ -73,13 +73,96 @@ async function refresh(){
   $('account').textContent=account || '请在桌面版选择账号';
   list();
 }
+// Match Android's plain-text quote envelope. Only an explicit send submits it.
+function messageActions(article, mine, text){
+  const row=document.createElement('div');
+  row.className='message-actions'+(mine?' own':'');
+  article.after(row);
+  function action(label,run){
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=label;
+    b.onmousedown=e=>e.preventDefault();
+    b.onclick=run;
+    row.append(b);
+  }
+  function excerpt(){
+    const s=window.getSelection();
+    return s && !s.isCollapsed && article.contains(s.anchorNode) && article.contains(s.focusNode)
+      ? s.toString() : text;
+  }
+  action('复制',async()=>{
+    const value=excerpt();
+    try{
+      await navigator.clipboard.writeText(value);
+      if(article.isConnected)note('已复制');
+    }catch{
+      if(!article.isConnected)return;
+      const range=document.createRange();
+      range.selectNodeContents(article);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      note('请使用系统复制');
+    }
+  });
+  if(readOnly)return;
+  function insert(quote){
+    const field=$('text');
+    if(busy || readOnly)return note('请等当前操作完成');
+    let next=text;
+    if(quote){
+      const value=excerpt().trim().replace(/\r\n?/g,'\n');
+      if(!value)return;
+      if(value.length>6000)return note('引用过长，请先选中一段文字');
+      if(field.value.startsWith('【引用 · '))return note('草稿中已有引用');
+      const who=mine?'我的消息':'AI 回复';
+      next='【引用 · '+who+'，仅作上下文】\n> '+value.replace(/\n/g,'\n> ')+'\n\n【本次消息】\n'+field.value;
+    }else if(field.value && field.value!==text){
+      return note('请先处理输入框中的草稿');
+    }
+    if(next.length>field.maxLength)return note('内容过长，请缩短后重试');
+    field.value=next;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    field.focus();
+    field.setSelectionRange(next.length,next.length);
+    field.scrollTop=field.scrollHeight;
+    note('已放入输入框，确认后发送');
+  }
+  action('引用',()=>insert(true));
+  if(mine)action('编辑',()=>insert(false));
+}
+function quoteOnly(value){
+  return value.startsWith('【引用 · ') && value.trimEnd().endsWith('\n\n【本次消息】');
+}
 function append(role,text,parent=$('messages')){
   const a=document.createElement('article');
-  a.className=role;
+  const mine=['user','user-phone','user-computer'].includes(role);
+  a.className=mine?'user':role;
   a.textContent=text;
-  parent.append(a);
+  if(role==='activity'||role==='progress'){
+    let log=parent.lastElementChild;
+    if(!log || !log.matches('details.activity-log')){
+      log=document.createElement('details');
+      log.className='activity-log';
+      const title=document.createElement('summary');
+      title.textContent='查看执行过程';
+      log.append(title);
+      parent.append(log);
+    }
+    log.append(a);
+  }else{
+    parent.append(a);
+    if(mine||role==='assistant')messageActions(a,mine,text);
+  }
   $('empty').hidden=true;
 }
+const latest=document.createElement('button');
+latest.type='button';latest.className='latest';latest.textContent='回到最新';latest.hidden=true;
+$('status').before(latest);
+latest.onclick=()=>{bottom();if($('sync').classList.contains('pending'))$('sync').click()};
+$('feed').addEventListener('scroll',()=>{
+  const f=$('feed');
+  latest.hidden=f.scrollHeight-f.scrollTop-f.clientHeight<90;
+});
 function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 async function history(older){
   const page=await api('history',{id,cursor:older?cursor:''});
@@ -123,13 +206,13 @@ let polling=false;
 async function monitor(key,initial){
   if(polling)return;
   polling=true;busy=true;request=key;controls();
-  let shown=false;
+  let shown=false, followLatest=true;
   try{
     let data=initial || await api('status',{request:key});
     while(true){
       if(data.turn && !shown){
         shown=true;
-        if($('text').value)append('user',$('text').value);
+        if($('text').value){append('user',$('text').value);bottom()}
         store.removeItem(slot());
         $('text').value='';
         id=store.current=data.id;
@@ -138,6 +221,7 @@ async function monitor(key,initial){
       const follow=$('feed').scrollHeight-$('feed').scrollTop-$('feed').clientHeight<90;
       $('live').hidden=!data.partial;
       $('live').textContent=data.partial;
+      followLatest=follow;
       if(follow)bottom();
       if(!data.running)break;
       note(data.turn?'正在回复…':'正在核对会话…');
@@ -148,7 +232,7 @@ async function monitor(key,initial){
     if(data.answer)append('assistant',data.answer);
     if(data.error && data.turn)append('info',data.error);
     note(data.error || '已完成');
-    bottom();
+    if(followLatest)bottom();
     delete store.job;
     request='';busy=false;
     ready=!data.error || !data.turn;
@@ -167,6 +251,7 @@ $('send').onclick=async()=>{
   }
   const text=$('text').value.trim();
   if(!text||busy||!ready)return;
+  if(quoteOnly(text))return note('请填写本次消息');
   busy=true;controls();note('正在发送…');
   const key=store.job=crypto.randomUUID();
   try{

@@ -21,3 +21,13 @@ footer{padding-top:6px}.composer{border:1px solid #ddd6ed;border-radius:19px;pad
 #sync{margin:6px 0 0;padding:5px 7px;text-align:left;background:transparent;border:none;font-size:12px;color:#296957}
 #sync.pending{color:#95510e;background:#fff5df}
 #sync:hover{text-decoration:underline}
+
+.message-actions{display:flex;gap:4px;flex-wrap:wrap;margin:-12px 0 12px}
+.message-actions.own{justify-content:flex-end}
+.message-actions button{font:inherit;font-size:13px;color:#65577d;background:transparent;border:0;border-radius:9px;min-height:32px;padding:4px 10px;margin:0}
+.message-actions button:hover,.message-actions button:focus-visible{background:#eee9fa;color:#503295}
+@media(pointer:coarse){.message-actions button{min-width:44px;min-height:44px}}
+.latest{float:right;font-size:13px;padding:3px 10px}footer .composer{clear:both}
+.activity-log{font-size:13px;color:#65577d;margin:12px 0}
+.activity-log summary{cursor:pointer;padding:6px 0}
+.activity-log article{margin:6px 0;padding-left:12px;border-left:2px solid #e3dfeb}

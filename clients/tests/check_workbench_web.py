@@ -34,6 +34,7 @@ with station() as (w, srv, tid, Model):
         assert not reader.locator("#send").is_visible()
         reader.click("#list button")
         reader.wait_for_selector("article.assistant")
+        assert reader.locator(".message-actions button").all_text_contents() == ["复制", "复制"]
         other = reader.evaluate("sessionStorage.token")
         for op in ("send", "stop", "status"):
             assert post(dict(op=op, tool="codex", scope="chat"), token=other).status == 403
@@ -49,6 +50,38 @@ with station() as (w, srv, tid, Model):
         page.click("#list button")
         page.wait_for_selector("article.assistant")
         assert page.evaluate("sessionStorage.current") == tid
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        answer = page.inner_text("article.assistant")
+        actions = page.locator("article.assistant + .message-actions")
+        actions.get_by_text("复制").click()
+        page.wait_for_function("async t => await navigator.clipboard.readText() === t", arg=answer)
+        page.fill("#text", "我的草稿")
+        page.get_by_text("编辑", exact=True).click()
+        assert page.input_value("#text") == "我的草稿"
+        actions.get_by_text("引用").click()
+        quote = page.input_value("#text")
+        assert quote.startswith("【引用 · AI 回复，仅作上下文】") and quote.endswith(
+            "【本次消息】\n我的草稿"
+        )
+        page.click("#new")
+        assert not page.input_value("#text")
+        page.click("#list button")
+        page.wait_for_selector("article.assistant")
+        assert page.input_value("#text") == quote
+        page.evaluate("""()=>{
+            append('user-phone','从手机发送');
+            append('progress','正在整理');
+            append('activity','已完成');
+            append('assistant','line\\n'.repeat(100));
+            bottom();
+        }""")
+        assert page.locator("details.activity-log:not([open]) article").count() == 2
+        page.fill("#text", "")
+        page.locator(".own").last.get_by_text("编辑").click()
+        assert page.input_value("#text") == "从手机发送"
+        page.evaluate("document.querySelector('#feed').scrollTop=0")
+        page.click(".latest")
+        page.wait_for_selector(".latest", state="hidden")
         sent = []
         page.on(
             "request",

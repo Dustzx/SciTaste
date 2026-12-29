@@ -89,6 +89,9 @@ def check(w, srv, url, tid, model):
         assert "私有工作站" in page.inner_text("#access")
         page.click("#list button")
         page.wait_for_selector("article.assistant")
+        page.locator("article.assistant + .message-actions").first.get_by_text("引用").click()
+        assert page.input_value("#text").startswith("【引用 · AI 回复，仅作上下文】")
+        page.fill("#text", "")
         assert page.evaluate("sessionStorage.current") == tid
         assert page.locator(".brand img").first.evaluate("e=>e.naturalWidth>0")
         assert rpc("", '{"op":"standalone"}')["status"] == 409
