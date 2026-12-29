@@ -1,5 +1,6 @@
 """Native GTK conversation surface. All text is rendered as text, never HTML."""
 
+import base64
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -61,6 +62,24 @@ def scroll(widget):
     return s
 
 
+def picture(path):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > 25 * 1024 * 1024:
+        raise ValueError()
+    fmt, w, h = GdkPixbuf.Pixbuf.get_file_info(str(path))
+    if not fmt or fmt.get_name() not in ("png", "jpeg", "webp") or not 0 < w * h <= 50000000:
+        raise ValueError()
+    size = min(1600, max(w, h))
+    pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+        str(path), size, size, True
+    ).apply_embedded_orientation()
+    for quality in ("88", "74", "56"):
+        ok, data = pix.save_to_bufferv("jpeg", ["quality"], [quality])
+        if ok and len(data) <= 1200000:
+            return "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+    raise ValueError()
+
+
 class Conversation(Gtk.Box):
     def __init__(self, shell, icon):
         super().__init__()
@@ -78,6 +97,12 @@ class Conversation(Gtk.Box):
         self.session = None
         self.loading = False
         self.valid = True
+        self.model = self.effort = ""
+        self.generation = 0
+        self.pictures = []
+        self.picture_drafts = {}
+        self.disposed = self.picture_busy = False
+        self.connect("destroy", lambda *_: setattr(self, "disposed", True))
         self.drafts = {}
         self.draft_timer = 0
         self.transient_branch = False
@@ -189,7 +214,14 @@ class Conversation(Gtk.Box):
         area = scroll(self.editor)
         area.set_size_request(-1, 70)
         inner.add(area)
+        self.chips = Gtk.Box(spacing=3)
+        self.chips.set_no_show_all(True)
+        inner.add(self.chips)
         controls = Gtk.Box(spacing=8)
+        self.attach = button("附件", self.add_pictures)
+        self.model_button = button("跟随会话", self.choose_model)
+        controls.pack_start(self.attach, False, False, 0)
+        controls.pack_start(self.model_button, False, False, 0)
         inner.add(controls)
         self.folder = button("选择目录", self.choose_folder)
         controls.pack_start(self.folder, False, False, 0)
@@ -201,6 +233,184 @@ class Conversation(Gtk.Box):
         self.reset_view()
         self.editor.get_buffer().connect("changed", self.draft_changed)
         self.connect("destroy", self.flush_draft)
+
+    def tool_task(self, work, apply):
+        stamp = (self.generation, self.tid, self.name)
+
+        def finish(result, error):
+            if self.disposed or stamp != (self.generation, self.tid, self.name):
+                return
+            if error:
+                self.set_note(error)
+            else:
+                apply(result)
+
+        def worker():
+            try:
+                value = work()
+            except dc.ChatError as exc:
+                GLib.idle_add(finish, None, str(exc))
+            except Exception:
+                GLib.idle_add(finish, None, "读取失败，请核对账号和连接后重试")
+            else:
+                GLib.idle_add(finish, value, "")
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def choose_model(self):
+        name = self.name
+
+        def query():
+            with dc.Session(name, lambda *_: None) as reader:
+                return reader.models()
+
+        self.set_note("正在读取可用模型…")
+        self.tool_task(query, self.model_dialog)
+
+    def model_dialog(self, rows):
+        d = Gtk.Dialog(title="模型与思考深度", transient_for=self.get_toplevel(), modal=True)
+        d.add_buttons("取消", Gtk.ResponseType.CANCEL, "应用", Gtk.ResponseType.OK)
+        box = d.get_content_area()
+        box.set_margin_top(12)
+        box.set_margin_bottom(12)
+        box.set_spacing(8)
+        box.add(Gtk.Label(label="从下一轮生效，不改变当前任务", margin=10))
+        models = Gtk.ComboBoxText()
+        efforts = Gtk.ComboBoxText()
+        models.append("", "跟随会话")
+        by_id = {row["model"]: row for row in rows}
+        for row in rows:
+            models.append(row["model"], row["name"])
+
+        def update(*_):
+            efforts.remove_all()
+            efforts.append("", "使用模型默认深度")
+            selected = models.get_active_id()
+            for e in by_id.get(selected, {}).get("efforts", []):
+                efforts.append(e, e)
+            if selected != self.model or not efforts.set_active_id(self.effort):
+                efforts.set_active(0)
+            efforts.set_sensitive(bool(selected))
+
+        models.connect("changed", update)
+        if not models.set_active_id(self.model):
+            models.set_active(0)
+        box.add(models)
+        box.add(efforts)
+        d.show_all()
+        if d.run() == Gtk.ResponseType.OK:
+            self.model = models.get_active_id() or ""
+            self.effort = efforts.get_active_id() or ""
+            self.model_label()
+        d.destroy()
+        self.set_note("本对话从下一条消息开始使用所选模型")
+
+    def model_label(self):
+        self.model_button.set_label(
+            " · ".join(filter(None, [self.model, self.effort])) + " ▾"
+            if self.model
+            else "跟随会话 ▾"
+        )
+        self.model_button.get_child().set_max_width_chars(19)
+        self.model_button.get_child().set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+
+    def add_pictures(self):
+        d = Gtk.FileChooserDialog(
+            title="添加图片或文本",
+            transient_for=self.get_toplevel(),
+            action=Gtk.FileChooserAction.OPEN,
+        )
+        d.add_buttons("取消", Gtk.ResponseType.CANCEL, "添加", Gtk.ResponseType.OK)
+        d.set_select_multiple(True)
+        f = Gtk.FileFilter()
+        f.set_name("图片或 UTF-8 文本")
+        for ext in ("txt", "md", "csv", "json", "log", "py", "tex"):
+            f.add_pattern("*." + ext)
+        for mime in ("image/png", "image/jpeg", "image/webp"):
+            f.add_mime_type(mime)
+        d.add_filter(f)
+        paths = d.get_filenames() if d.run() == Gtk.ResponseType.OK else []
+        d.destroy()
+        if not paths:
+            return
+        texts = []
+        images = []
+        for name in paths:
+            path = Path(name)
+            if path.suffix.lower() not in (".txt", ".md", ".csv", ".json", ".log", ".py", ".tex"):
+                images.append(name)
+                continue
+            try:
+                if not path.is_file() or path.stat().st_size > 192000:
+                    raise ValueError()
+                value = path.read_text(encoding="utf-8")
+                if "\x00" in value:
+                    raise ValueError()
+                texts.append(f"【附件 · {path.name}】\n{value}")
+            except (ValueError, OSError):
+                return self.set_note("请使用较小的 UTF-8 文本文件")
+        if len(images) + len(self.pictures) > 6:
+            return self.set_note("最多添加六张图片")
+        if texts:
+            draft = "\n\n".join(filter(None, [self.draft(), *texts]))
+            if len(draft) > 64000:
+                return self.set_note("正文和附件合计超过 64000 字符")
+            self.editor.get_buffer().set_text(draft)
+        paths = images
+        if not paths:
+            return
+
+        def prepare():
+            try:
+                return [(Path(path).name, picture(path)) for path in paths]
+            except Exception:
+                return []
+
+        def add(batch):
+            self.picture_busy = False
+            self.controls()
+            if not batch:
+                return self.set_note("图片无法读取或尺寸过大，请重新选择")
+            if (
+                len(batch) + len(self.pictures) > 6
+                or sum(len(x[1]) for x in self.pictures + batch) > 1600300
+            ):
+                self.set_note("图片合计过大，请减少张数或降低分辨率")
+            else:
+                self.pictures.extend(batch)
+                self.draw_pictures()
+                self.set_note("图片只随下一条新消息发送")
+            self.controls()
+
+        self.picture_busy = True
+        self.controls()
+        pending = self.pictures
+
+        def finish(batch):
+            if not self.disposed and self.pictures is pending:
+                add(batch)
+
+        threading.Thread(target=lambda: GLib.idle_add(finish, prepare()), daemon=True).start()
+
+    def draw_pictures(self):
+        for w in self.chips.get_children():
+            w.destroy()
+        for item in self.pictures:
+            b = Gtk.Button()
+            pix = GdkPixbuf.PixbufLoader.new_with_type("jpeg")
+            pix.set_size(42, 42)
+            pix.write(base64.b64decode(item[1].split(",", 1)[1]))
+            pix.close()
+            b.set_image(Gtk.Image.new_from_pixbuf(pix.get_pixbuf()))
+            b.set_tooltip_text(item[0] + " · 点击移除")
+            b.connect("clicked", lambda _, v=item: self.remove_picture(v))
+            self.chips.add(b)
+            b.show_all()
+        self.chips.set_visible(bool(self.pictures))
+
+    def remove_picture(self, item):
+        self.pictures.remove(item)
+        self.draw_pictures()
 
     def draft_path(self):
         import hashlib
@@ -235,7 +445,12 @@ class Conversation(Gtk.Box):
         self.account.set_label("Codex  ·  " + (self.name or "选择账号") + "  ▾")
 
     def switch(self, name):
+        if self.pictures or self.picture_busy:
+            self.set_note("切换账号前请先处理图片")
+            return
         dc.select(name)
+        self.model = self.effort = ""
+        self.model_label()
         self.name = name
         self.account_label()
         self.set_note(
@@ -283,6 +498,11 @@ class Conversation(Gtk.Box):
         self.list.show_all()
 
     def reset_view(self):
+        self.generation += 1
+        self.model = self.effort = ""
+        self.model_label()
+        self.pictures = self.picture_drafts.pop((self.name, self.draft_path()), [])
+        self.draw_pictures()
         self.messages = []
         self.base = self.cursor = self.live = ""
         self.valid = not self.tid
@@ -317,6 +537,8 @@ class Conversation(Gtk.Box):
         if self.session:
             return
         self.flush_draft()
+        if self.pictures:
+            self.picture_drafts[self.name, self.draft_path()] = self.pictures
         self.drafts[self.draft_path()] = self.draft()
         self.tid = ""
         self.cwd = str(Path.home())
@@ -329,6 +551,8 @@ class Conversation(Gtk.Box):
         if self.session:
             return
         self.flush_draft()
+        if self.pictures:
+            self.picture_drafts[self.name, self.draft_path()] = self.pictures
         self.drafts[self.draft_path()] = self.draft()
         self.tid, title, self.cwd, _ = data
         self.title.set_text(" ".join(title.split())[:120])
@@ -409,13 +633,19 @@ class Conversation(Gtk.Box):
             and bool(self.session.turn)
             and self.session.turn == self.base
         )
+        self.chips.set_sensitive(free and not self.picture_busy)
+        self.attach.set_sensitive(free and not self.picture_busy)
+        self.model_button.set_sensitive(free)
+        free = free and not self.picture_busy
         self.start.set_sensitive(free)
         self.list.set_sensitive(free)
-        self.folder.set_sensitive(free and not self.tid)
+        self.folder.set_sensitive(free and not self.tid and not self.pictures)
         self.older.set_sensitive(free)
         self.editor.set_editable(free)
         self.send.set_label("发送  ↵" if free else ("读取中" if self.loading else "停止"))
-        self.send.set_sensitive(self.valid if free else not self.loading)
+        self.send.set_sensitive(
+            not self.picture_busy and (self.valid if free else not self.loading)
+        )
 
     def draw_messages(self):
         self.older.set_visible(bool(self.cursor))
@@ -429,7 +659,7 @@ class Conversation(Gtk.Box):
                 )
                 start = self.buffer.get_char_count()
                 self.message_ranges.append((start, start + len(text), role, text))
-            if role in ("info", "partial"):
+            if role in ("info", "progress", "partial"):
                 self.buffer.insert_with_tags_by_name(
                     self.buffer.get_end_iter(), text + "\n", "info"
                 )
@@ -501,6 +731,8 @@ class Conversation(Gtk.Box):
         return False
 
     def submit(self):
+        if self.picture_busy:
+            return
         if self.session:
             self.session.stop.set()
             self.set_note("正在请求停止…")
@@ -526,7 +758,11 @@ class Conversation(Gtk.Box):
             return
         self.loading = kind not in ("send", "fork")
         selected = dc.selected()
+        if selected != self.name and self.pictures:
+            return self.set_note("账号已变化，请先移除图片并重新确认账号")
         if selected != self.name:
+            self.model = self.effort = ""
+            self.model_label()
             self.name = selected
             self.account_label()
         self.active_name = self.name
@@ -537,6 +773,8 @@ class Conversation(Gtk.Box):
         session = dc.Session(
             self.name, lambda key, val: GLib.idle_add(self.event, session, key, val)
         )
+        session.model, session.effort = self.model, self.effort
+        session.pictures = tuple(url for _, url in self.pictures)
         self.session = session
         self.controls()
         tid, cwd, base, cursor = self.tid, self.cwd, self.base, self.cursor
@@ -593,11 +831,17 @@ class Conversation(Gtk.Box):
             self.base = val
             self.valid = True
             self.controls()
-            self.messages.append(("user", self.draft().strip()))
+            self.messages.append(
+                ("user", self.draft().strip() + "\n[图片]" * len(session.pictures))
+            )
+            self.pictures = []
+            self.draw_pictures()
             self.drafts.pop(self.submitted_path, None)
             self.editor.get_buffer().set_text("")
             self.draw_messages()
             self.set_note("正在回复　·　" + self.active_name)
+        elif key == "progress":
+            self.set_note(val[-1][1].split("\n")[0][:70])
         elif key == "partial":
             self.live = val
             if not getattr(self, "paint_id", 0):

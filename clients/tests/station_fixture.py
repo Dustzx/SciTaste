@@ -17,7 +17,7 @@ class Model(BaseHTTPRequestHandler):
     release = threading.Event()
 
     def do_POST(self):
-        self.rfile.read(int(self.headers["Content-Length"]))
+        Model.last_request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         Model.calls += 1
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")

@@ -8,7 +8,7 @@ let id = '', base = '', cursor = '', busy = false, ready = false, request = '';
 let generation=0, syncing=false, olderLoaded=false, loadedStamp, followUp=false;
 function disconnect(message=''){
   generation++;
-  store.clear();
+  photos.clear();choices.clear();store.clear();
   const paired=!!token;
   token = '';
   $('app').hidden = true;
@@ -28,21 +28,123 @@ async function api(op,data={}){
   return result;
 }
 function controls(){
-  for(const k of ['new','older','tool','logout']) $(k).disabled=busy;
-  $('refresh').disabled=busy && !request;
-  $('text').disabled=busy || readOnly;
-  $('send').disabled=readOnly || (busy ? !request : !ready || !account || !$('text').value.trim());
+  $('extras').inert=busy||encoding||readOnly;
+  for(const k of ['new','older','tool','logout']) $(k).disabled=busy||encoding;
+  $('refresh').disabled=encoding || busy && !request;
+  $('text').disabled=busy || encoding || readOnly;
+  $('send').disabled=readOnly || encoding || (busy ? !request : !ready || !account || !$('text').value.trim());
   $('send').textContent=request?'停止':'发送 ↑';
-  $('list').inert=busy;
+  $('list').inert=busy||encoding;
 }
 const slot = () => 'draft:'+JSON.stringify([tool,account,id]);
 $('text').oninput=()=>{store.setItem(slot(),$('text').value);controls()};
 $('text').onkeydown=e=>{
-  if(e.key==='Enter' && !e.shiftKey && !e.isComposing && !busy){
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing && !busy && (store.shortcut!=='ctrl'||e.ctrlKey||e.metaKey)){
     e.preventDefault();
     $('send').click();
   }
 };
+// Binary drafts stay in this window. Text files become visible, editable text.
+const photos=new Map(), choices=new Map();
+let capabilities=[], encoding=false;
+function updateTools(){
+  $('attach').hidden=!capabilities.includes('pictures') || readOnly;
+  $('modelLoad').hidden=!capabilities.includes('models') || readOnly;
+  const pref=choices.get(slot());
+  $('model').hidden=!pref;
+  $('effort').hidden=!pref?.efforts?.length;
+  $('modelLoad').textContent=pref?'刷新模型':'选择模型';
+  $('model').replaceChildren(new Option('默认模型',''));
+  $('effort').replaceChildren(new Option('默认深度',''));
+  if(pref){
+    for(const row of pref.rows)$('model').add(new Option(row.name||row.model,row.model));
+    $('model').value=pref.model;
+    for(const name of pref.efforts)$('effort').add(new Option(name,name));
+    $('effort').value=pref.effort;
+  }
+  const selected=photos.get(slot())||[];
+  $('tray').replaceChildren();
+  selected.forEach((photo,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.title='移除 '+photo.name;
+    b.textContent='图片 '+(i+1)+' ×';
+    b.onclick=()=>{
+      if(busy||encoding)return;
+      selected.splice(i,1);
+      if(!selected.length)photos.delete(slot());
+      updateTools();
+    };
+    $('tray').append(b);
+  });
+}
+$('modelLoad').onclick=async()=>{
+  const key=slot(), serial=generation;
+  $('modelLoad').disabled=true;
+  try{
+    const {models}=await api('models',{account});
+    if(serial!==generation||key!==slot()||readOnly||busy)return;
+    if(!models.length)return note('当前账号没有可选模型');
+    const old=choices.get(key);
+    const row=models.find(x=>x.model===old?.model);
+    choices.set(key,{rows:models,model:row?.model||'',efforts:row?.efforts||[],
+      effort:row?.efforts.includes(old?.effort)?old.effort:''});
+    updateTools();note('模型设置从下一条消息生效');
+  }catch(e){if(serial===generation)note(e.message)}
+  finally{$('modelLoad').disabled=false}
+};
+$('model').onchange=()=>{
+  const pref=choices.get(slot());
+  pref.model=$('model').value;
+  pref.efforts=pref.rows.find(r=>r.model===pref.model)?.efforts||[];
+  pref.effort='';updateTools();
+};
+$('effort').onchange=()=>{choices.get(slot()).effort=$('effort').value};
+$('attach').onclick=()=>$('files').click();
+$('files').onchange=()=>{
+  addFiles(Array.from($('files').files));$('files').value='';
+};
+$('text').addEventListener('paste',e=>{
+  const files=Array.from(e.clipboardData.files).filter(f=>f.type.startsWith('image/'));
+  if(files.length&&capabilities.includes('pictures')){e.preventDefault();addFiles(files)}
+});
+async function addFiles(files){
+  if(readOnly||busy||encoding||!files.length||!capabilities.includes('pictures'))return;
+  const key=slot(),serial=generation, selected=[...(photos.get(key)||[])];
+  let text=$('text').value;
+  encoding=true;controls();
+  try{
+    for(const f of files){
+      if(/\.(txt|md|csv|json|log|py|tex)$/i.test(f.name)){
+        if(f.size>192000)throw Error('文本附件过大');
+        const value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+        if(value.includes('\0'))throw Error('仅支持 UTF-8 文本');
+        text+=(text?'\n\n':'')+'【附件 · '+f.name+'】\n'+value;
+        if(text.length>64000)throw Error('附件与正文超过 64000 字符');
+        continue;
+      }
+      if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('请选择图片或 UTF-8 文本');
+      if(selected.length>=6||f.size>16000000)throw Error('最多六张图片，单张不超过 16 MB');
+      const img=await createImageBitmap(f);
+      try{
+        const scale=Math.min(1,1600/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        selected.push({name:f.name,url:canvas.toDataURL('image/jpeg',0.82)});
+      }finally{img.close()}
+    }
+    if(selected.map(x=>x.url).join('|').length>2400000)throw Error('图片总量过大，请减少图片或缩小尺寸');
+    if(key!==slot()||serial!==generation||!token)return;
+    if(text!==$('text').value){store.setItem(key,text);$('text').value=text}
+    if(selected.length)photos.set(key,selected);
+    updateTools();note('请核对附件和正文后发送，图片仅暂存于当前窗口');
+  }catch(e){if(serial===generation)note(e.message)}
+  finally{encoding=false;controls()}
+}
+
 function stamp(rows,key){
   const row=rows.find(t=>t.id===key);
   return row && JSON.stringify([row.updated,row.title]);
@@ -52,16 +154,61 @@ function syncLabel(message='',needsRefresh=false){
   $('sync').textContent=message||('已同步 '+threads.length+' 个对话 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false}));
   $('sync').classList.toggle('pending',needsRefresh);
 }
+const baseTitle=document.title;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=baseTitle});
+function signalReply(){
+  if(!document.hidden||store.alerts!=='on')return;
+  document.title='收到新回复 · '+baseTitle;
+  try{if(window.Notification?.permission==='granted')new Notification('SciTaste',{body:'有一条新回复',tag:'scitaste-reply'})}catch{}
+}
+$('me').onclick=()=>{
+  $('myAccount').textContent='当前账号　'+(account||'暂未选择');
+  $('myGrant').textContent=$('access').textContent;
+  $('alerts').checked=store.alerts==='on';
+  $('shortcut').value=store.shortcut||'enter';
+  $('shortcut').disabled=readOnly;
+  $('setModel').hidden=readOnly||!capabilities.includes('models');
+  $('setModel').disabled=busy||encoding;
+  $('settings').showModal();
+};
+$('doneSettings').onclick=()=>$('settings').close();
+$('shortcut').onchange=()=>{store.shortcut=$('shortcut').value};
+$('alerts').onchange=async()=>{
+  store.alerts=$('alerts').checked?'on':'off';
+  $('alertState').textContent='';
+  if(store.alerts==='on'){
+    let allowed=false;
+    try{allowed=await Notification.requestPermission()==='granted'}catch{}
+    if(store.alerts==='on')$('alertState').textContent=allowed?'通知不显示消息内容':'当前环境仅在页面标题提示';
+  }
+};
+$('setModel').onclick=()=>{
+  $('settings').close();$('rail').classList.remove('show');
+  if($('model').hidden)$('modelLoad').click();else $('model').focus();
+};
+$('starsOnly').onclick=()=>{
+  store.filterStars=store.filterStars==='yes'?'no':'yes';list();
+};
 function list(){
   $('list').replaceChildren();
   const term=$('search').value.trim().toLowerCase();
+  const favorites=store.filterStars==='yes';
+  $('starsOnly').setAttribute('aria-pressed',String(favorites));
   for(const t of threads){
+    const k='star:'+JSON.stringify([tool,account,t.id]);
+    if(favorites&&!store.getItem(k))continue;
     if(!t.title.toLowerCase().includes(term)) continue;
     const button=document.createElement('button');
     button.textContent=button.title=t.title;
     button.classList.toggle('active',t.id===id);
     button.onclick=()=>openThread(t.id);
-    $('list').append(button);
+    const row=document.createElement('div'),star=document.createElement('button');
+    row.className='threadRow';star.className='star';
+    const saved=!!store.getItem(k);
+    star.textContent=saved?'★':'☆';star.setAttribute('aria-pressed',String(saved));
+    star.setAttribute('aria-label',(saved?'取消收藏 ':'收藏 ')+t.title);
+    star.onclick=()=>{if(saved)store.removeItem(k);else store.setItem(k,'1');list()};
+    row.append(button,star);$('list').append(row);
   }
 }
 async function refresh(){
@@ -107,7 +254,7 @@ function messageActions(article, mine, text){
   if(readOnly)return;
   function insert(quote){
     const field=$('text');
-    if(busy || readOnly)return note('请等当前操作完成');
+    if(busy || encoding || readOnly)return note('请等当前操作完成');
     let next=text;
     if(quote){
       const value=excerpt().trim().replace(/\r\n?/g,'\n');
@@ -187,7 +334,7 @@ async function openThread(next, resume=false){
   $('empty').hidden=!!id;
   $('older').hidden=$('live').hidden=true;
   $('text').value=store.getItem(slot())||'';
-  controls(); list(); note(id?'正在读取对话…':'');
+  updateTools();controls(); list(); note(id?'正在读取对话…':'');
   try{
     if(id && !(resume && store.job)) await history(false);
     ready=true; note('');
@@ -213,10 +360,14 @@ async function monitor(key,initial){
       if(data.turn && !shown){
         shown=true;
         if($('text').value){append('user',$('text').value);bottom()}
-        store.removeItem(slot());
+        const previous=slot(), pref=choices.get(previous);
+        photos.delete(previous);
+        store.removeItem(previous);
         $('text').value='';
         id=store.current=data.id;
         base=data.turn;
+        if(previous!==slot()&&pref){choices.delete(previous);choices.set(slot(),pref)}
+        updateTools();
       }
       const follow=$('feed').scrollHeight-$('feed').scrollTop-$('feed').clientHeight<90;
       $('live').hidden=!data.partial;
@@ -224,12 +375,12 @@ async function monitor(key,initial){
       followLatest=follow;
       if(follow)bottom();
       if(!data.running)break;
-      note(data.turn?'正在回复…':'正在核对会话…');
+      note(data.progress||(data.turn?'正在回复…':'正在核对会话…'));
       await new Promise(done=>setTimeout(done,750));
       data=await api('status',{request:key});
     }
     $('live').hidden=true;
-    if(data.answer)append('assistant',data.answer);
+    if(data.answer){append('assistant',data.answer);signalReply()}
     if(data.error && data.turn)append('info',data.error);
     note(data.error || '已完成');
     if(followLatest)bottom();
@@ -250,12 +401,15 @@ $('send').onclick=async()=>{
     return;
   }
   const text=$('text').value.trim();
-  if(!text||busy||!ready)return;
+  if(!text||busy||encoding||!ready)return;
   if(quoteOnly(text))return note('请填写本次消息');
   busy=true;controls();note('正在发送…');
   const key=store.job=crypto.randomUUID();
   try{
-    const initial=await api('send',{request:key,id,base,text,account});
+    const extras={}, pref=choices.get(slot());
+    if(pref?.model){extras.model=pref.model;extras.effort=pref.effort}
+    if(photos.has(slot()))extras.pictures=photos.get(slot()).map(item=>item.url).join('|');
+    const initial=await api('send',{request:key,id,base,text,account,...extras});
     await monitor(key,initial);
   }catch(e){
     busy=false; delete store.job; ready=false;
@@ -296,6 +450,7 @@ async function init(){
   const {tools}=await api('tools');
   $('tool').replaceChildren(...tools.map(t=>new Option(t.title,t.id)));
   tool=$('tool').value;
+  capabilities=tools.find(t=>t.id===tool)?.capabilities||[];
   await refresh();
   $('gate').hidden=true;$('app').hidden=false;
   await openThread(store.current||'',true);
@@ -317,10 +472,10 @@ if(token)init().catch(e=>$('err').textContent=e.message);
 
 // Read through to the selected computer. Never persist or replay a transcript.
 async function syncThreads(){
-  if(!token || document.hidden || busy || syncing || $('app').hidden)return;
+  if(!token || document.hidden || busy || encoding || syncing || $('app').hidden)return;
   syncing=true;
   const serial=generation, key=id;
-  const stale=()=>serial!==generation || !token || busy || key!==id || document.hidden;
+  const stale=()=>serial!==generation || !token || busy || encoding || key!==id || document.hidden;
   try{
     const data=await api('list');
     if(stale())return;

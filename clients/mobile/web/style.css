@@ -27,3 +27,7 @@ textarea{flex:1;resize:none}.box button{font-size:23px;width:46px;height:46px;pa
 .message-actions button:hover,.message-actions button:focus-visible{background:#eee9fa;color:#503295}
 @media(pointer:coarse){.message-actions button{min-width:44px;min-height:44px}}
 .latest{align-self:flex-end;padding:5px 10px;font-size:13px}.box{clear:both}
+#options,#tray{display:flex;gap:4px;overflow:auto;align-items:center}
+#options>*{flex-shrink:0}
+#options button,#options select{margin:0;padding:5px 10px;font-size:13px;white-space:nowrap}
+#status{max-height:14vh;overflow:auto;overflow-wrap:anywhere}

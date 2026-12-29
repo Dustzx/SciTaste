@@ -5,6 +5,7 @@ let key='', states={}, current;
 const input=$('textarea');
 function leave(){
   key='';states={};current=null;
+  $('#tray').replaceChildren();$('#model').replaceChildren();$('#effort').replaceChildren();
   $('#messages').replaceChildren();
   $('#login').reset();$('#compose').reset();
   $('#leave').hidden=$('#chat').hidden=true;
@@ -87,8 +88,84 @@ const feed=$('#messages');
 const nearEnd=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<90;
 latest.onclick=()=>{feed.scrollTop=feed.scrollHeight};
 feed.onscroll=()=>{latest.hidden=nearEnd()};
+function options(s){
+  $('#options').hidden=s.name!=='codex';
+  $('#options').inert=s.busy;
+  $('#model').hidden=!s.rows.length;
+  $('#model').replaceChildren(new Option('默认模型',''));
+  for(const r of s.rows)$('#model').add(new Option(r.name,r.model));
+  $('#model').value=s.model;
+  const efforts=s.rows.find(r=>r.model===s.model)?.efforts||[];
+  $('#effort').hidden=!efforts.length;
+  $('#effort').replaceChildren(new Option('默认深度',''));
+  for(const name of efforts)$('#effort').add(new Option(name,name));
+  $('#effort').value=s.effort;
+  $('#tray').replaceChildren();
+  s.photos.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.textContent='图片 '+(i+1)+' ×';b.title=f.name;
+    b.onclick=()=>{s.photos.splice(i,1);options(s)};
+    $('#tray').append(b);
+  });
+}
+$('#models').onclick=async()=>{
+  const s=current;
+  if(s.busy)return;
+  s.busy=true;draw(false);
+  try{
+    s.rows=(await request('/models',{agent:s.name})).models;
+    s.model=s.effort='';
+    s.status=s.rows.length?'下一条消息生效':'没有可选模型';
+  }catch(e){s.status=e.message}
+  finally{s.busy=false;if(current===s)draw(false)}
+};
+$('#model').onchange=e=>{current.model=e.target.value;current.effort='';options(current)};
+$('#effort').onchange=e=>{current.effort=e.target.value};
+$('#attach').onclick=()=>$('#files').click();
+$('#files').onchange=async()=>{
+  const files=Array.from($('#files').files),s=current,selected=[...s.photos];
+  $('#files').value='';
+  if(s.busy||!files.length)return;
+  let text=input.value;
+  s.busy=input.disabled=$('#platform').disabled=true;
+  options(s);
+  try{
+    for(const f of files){
+      if(/\.(txt|md|csv|json|log|py|tex)$/i.test(f.name)){
+        if(f.size>192000)throw Error('文本附件过大');
+        const value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+        if(value.includes('\0'))throw Error('仅支持 UTF-8 文本');
+        text+=(text?'\n\n':'')+'【附件 · '+f.name+'】\n'+value;
+        if(text.length>8000)throw Error('附件与正文超过 8000 字符');
+        continue;
+      }
+      if(!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('请选择图片或 UTF-8 文本');
+      if(selected.length>=6||f.size>16000000)throw Error('最多六张图片，单张不超过 16 MB');
+      const img=await createImageBitmap(f);
+      try{
+        const scale=Math.min(1,1600/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        selected.push({name:f.name,url:canvas.toDataURL('image/jpeg',0.82)});
+      }finally{img.close()}
+    }
+    if(selected.map(x=>x.url).join('|').length>2400000)throw Error('图片总量过大，请减少图片或缩小尺寸');
+
+    if(current!==s)return;
+    input.value=text;s.photos=selected;s.status='核对后发送，图片仅暂存于当前页面';
+  }catch(e){s.status=e.message}
+  finally{
+    input.disabled=$('#platform').disabled=s.busy=false;
+    if(current===s)draw(false);
+  }
+};
 function draw(follow=true){
   const s=current, list=$('#messages');
+  options(s);
   list.replaceChildren();
   if(!s.items.length){
     const p=document.createElement('p');
@@ -114,7 +191,7 @@ $('#login').onsubmit=async e=>{
     const agents=await request('/agents');
     $('#platform').replaceChildren();
     for(const name of agents){
-      states[name]={name,items:[],busy:false,status:'',draft:''};
+      states[name]={name,photos:[],rows:[],model:'',effort:'',items:[],busy:false,status:'',draft:''};
       $('#platform').add(new Option(labels[name],name));
     }
     current=states[agents[0]];$('#key').value='';
@@ -132,8 +209,20 @@ async function run(reset){
   s.busy=true;s.status=reset?'正在重置…':'正在等待回复…';
   if(!reset){s.items.push([true,text]);input.value=s.draft='';}
   draw();
+  let polling=false;
+  const poll=(!reset&&s.name==='codex')?setInterval(async()=>{
+    if(states[s.name]!==s||polling)return;
+    polling=true;
+    try{
+      const r=await request('/progress',{agent:s.name});
+      if(s.busy&&s===current&&r.progress)feedback(r.progress);
+    }catch{}finally{polling=false}
+  },1500):null;
   try{
-    const result=await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text});
+    const extras=reset?{}:{model:s.model,effort:s.effort,pictures:s.photos.map(p=>p.url).join('|')};
+    const result=await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text,...extras});
+    s.photos=[];
+    if(reset)s.model=s.effort='';
     if(reset){s.items=[];s.draft='';if(s===current)input.value='';}
     else s.items.push([false,result.text]);
     s.status='';
@@ -145,7 +234,7 @@ async function run(reset){
       else s.items.push([true,text]);
     }
     s.status=err.message+' 请先核对，消息不会自动重发。';}
-  finally{s.busy=false;if(current===s)draw(reset || nearEnd());}
+  finally{clearInterval(poll);s.busy=false;if(current===s)draw(reset || nearEnd());}
 }
 $('#compose').onsubmit=e=>{e.preventDefault();run(false);};
 $('#reset').onclick=()=>{if(confirm('结束当前助手会话并清空本页记录和草稿？'))run(true);};

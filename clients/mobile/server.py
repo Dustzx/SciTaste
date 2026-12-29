@@ -2,12 +2,29 @@
 
 import argparse
 import asyncio
+import base64
 import json
 import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from agents import Agent, ProtocolError
+
+
+def images(raw):
+    if not raw:
+        return ()
+    urls = raw.split("|")
+    if len(urls) > 6 or len(raw) > 2400000:
+        raise ValueError("最多六张图片，请减少图片或缩小尺寸")
+    for url in urls:
+        if not url.startswith("data:image/jpeg;base64,"):
+            raise ValueError()
+        data = base64.b64decode(url.split(",", 1)[1], validate=True)
+        if not data.startswith(b"\xff\xd8\xff") or not data.endswith(b"\xff\xd9"):
+            raise ValueError()
+    return tuple(urls)
+
 
 WEB = Path(__file__).parent / "web"
 ASSETS = {
@@ -71,17 +88,31 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, {"error": "社区暂不可用"})
         if self.path == "/agents":
             return self.reply(200, list(s.agents))
-        if self.path not in ("/ask", "/reset"):
+        if self.path not in ("/ask", "/reset", "/models", "/progress"):
             return self.reply(404, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 65536:
+            if not 0 < length <= 2500000:
                 raise ValueError
             data = json.loads(self.rfile.read(length))
             name = data["agent"]
             agent = s.agents[name]
+            if self.path == "/progress":
+                return self.reply(200, dict(progress=agent.progress))
+            model = data.get("model", "")
+            effort = data.get("effort", "")
+            raw = data.get("pictures", "")
+            if not all(isinstance(x, str) for x in (raw, model, effort)) or (effort and not model):
+                raise ValueError
+            if (model or raw) and agent.kind != "codex":
+                raise ValueError
+            pictures = images(raw)
             text = data.get("text", "")
-            if not isinstance(text, str) or (self.path == "/ask" and not text.strip()):
+            if (
+                not isinstance(text, str)
+                or len(text) > 8000
+                or (self.path == "/ask" and not text.strip())
+            ):
                 raise ValueError
         except (KeyError, ValueError, TypeError, RecursionError):
             return self.reply(400, {"error": "请检查平台和输入长度"})
@@ -91,9 +122,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/reset":
                 asyncio.run_coroutine_threadsafe(agent.close(), s.loop).result()
                 return self.reply(200, {})
-            future = asyncio.run_coroutine_threadsafe(
-                asyncio.wait_for(agent.ask(text), 180), s.loop
+            agent.progress = ""
+            task = (
+                agent.models()
+                if self.path == "/models"
+                else agent.ask(text, model, effort, pictures)
             )
+            future = asyncio.run_coroutine_threadsafe(asyncio.wait_for(task, 180), s.loop)
             try:
                 answer = future.result()
             except Exception as exc:
@@ -102,8 +137,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     502, {"error": reason + "。连接已重置，请先核对执行结果，不会自动重发。"}
                 )
+            if self.path == "/models":
+                return self.reply(200, dict(models=answer))
             self.reply(200, {"text": answer or "本轮无文本回复"})
         finally:
+            agent.progress = ""
             s.locks[name].release()
 
 

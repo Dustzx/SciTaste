@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Codex client controls
+
+- Add model and reasoning effort selection, multi-image input, editable text attachments and progress feedback to the desktop and browser development clients. Keep the existing read-only pairing restrictions.
+
 ## 2026-12-29 — Client conversations
 
 - Add copy, quote, edit-as-draft and jump-to-latest controls to the desktop and browser clients. Preserve local drafts and read-only pairing limits.

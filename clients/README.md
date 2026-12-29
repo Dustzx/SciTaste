@@ -15,9 +15,13 @@ The Linux chat adapter currently uses the Linux x64 Codex executable bundled wit
 
 Copy a reply, quote a passage or edit your previous message in a draft. Sending is always a separate step. Read-only workbench connections only allow copying. Drafts stay on the current device.
 
+For Codex conversations, choose a model and reasoning effort from the connected computer. Add up to six images, or insert UTF-8 text files into the editable draft. Images are resized and kept in the open window until the turn is accepted. Closing or reloading the page drops unsent images. In the workbench sidebar, star recent conversations or open 我的 to set the send shortcut and opt in to reply alerts. These preferences last for the current window. These changes require an updated client and workstation.
+
 ## 开发分支的消息操作
 
 电脑工作台和移动网页支持复制、引用和编辑自己的消息。Linux 桌面可直接引用最近的回复，也可选中一段文字后右键引用。编辑会保留原消息，已有草稿不会被覆盖。上翻时可点「回到最新」。只读连接仅提供复制，草稿保留在当前设备。
+
+Codex 对话可从工作站提供的列表中选择模型和思考深度。发送前可添加最多六张图片，也可将 UTF-8 文本文件的内容插入草稿。图片会压缩，关闭或刷新窗口会丢失未发送的图片。工作台侧栏可收藏近期对话，在「我的」里设置发送快捷键和回复提醒。收藏和设置仅在当前窗口保留。请同时更新客户端与工作站，已发布的旧安装包不包含这些改动。
 
 ## 安装与连接
 

@@ -2,6 +2,7 @@
 """Loopback workbench. No browser-supplied paths, commands or account overrides."""
 
 import json
+import base64
 import hashlib
 from pathlib import Path
 import threading
@@ -32,7 +33,7 @@ class BrowserSession(chat.Session):
 
 class Codex:
     title = "Codex"
-    capabilities = ["history", "resume", "stop"]
+    capabilities = ["history", "resume", "stop", "pictures", "models"]
 
     def account(self):
         return chat.selected()
@@ -54,6 +55,21 @@ class Codex:
         return BrowserSession(account, notify)
 
 
+def images(raw):
+    if not raw:
+        return ()
+    urls = raw.split("|")
+    if len(urls) > 6 or len(raw) > 2400000:
+        raise chat.ChatError("最多六张图片，请减少图片或缩小尺寸")
+    for url in urls:
+        if not url.startswith("data:image/jpeg;base64,"):
+            raise ValueError()
+        data = base64.b64decode(url.split(",", 1)[1], validate=True)
+        if not data.startswith(b"\xff\xd8\xff") or not data.endswith(b"\xff\xd9"):
+            raise ValueError()
+    return tuple(urls)
+
+
 class Job:
     def __init__(self, provider, account, tid, cwd, base, text):
         self.lock = threading.Lock()
@@ -69,6 +85,12 @@ class Job:
             self.session.send(
                 dict(id=value[0], error=dict(code=-32601, message="Unavailable in browser"))
             )
+            return
+        if key == "progress":
+            with self.lock:
+                self.data["progress"] = next(
+                    (text[:1200] for role, text in reversed(value) if role == "progress"), ""
+                )
             return
         field = {"thread": "id", "accepted": "turn", "partial": "partial", "reply": "answer"}.get(
             key
@@ -142,6 +164,12 @@ class Workbench:
             )
         tool = q["tool"]
         provider = self.providers[tool]
+        if op == "models":
+            account = provider.account()
+            if not account or q.get("account") != account:
+                raise chat.ChatError("账号已变化，请刷新")
+            with provider.session(account, lambda *_: None) as session:
+                return dict(models=session.models())
         if op == "list":
             return dict(
                 account=provider.account(),
@@ -190,6 +218,11 @@ class Workbench:
                 raise chat.ChatError("请重新配对后继续")
             self.access.authorize(token, "send")
             job = Job(provider, account, tid, cwd, q["base"], q["text"])
+            job.session.model = q.get("model", "")
+            job.session.effort = q.get("effort", "")
+            if job.session.effort and not job.session.model:
+                raise ValueError()
+            job.session.pictures = images(q.get("pictures", ""))
             job.signature = signature
             self.jobs[key] = job
             state = job.data.copy()
@@ -246,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {})
         try:
             size = int(self.headers["Content-Length"])
-            if not 0 < size <= 300000:
+            if not 0 < size <= 2800000:
                 raise ValueError()
             q = json.loads(self.rfile.read(size))
             if type(q) is not dict or any(type(v) is not str for v in q.values()):

@@ -10,7 +10,7 @@ import time
 from contextlib import closing, contextmanager
 
 READ = frozenset(("access", "tools", "list", "history", "logout"))
-CHAT = READ | {"send", "stop", "status"}
+CHAT = READ | {"send", "stop", "status", "models"}
 LIFETIME = 8 * 3600
 
 

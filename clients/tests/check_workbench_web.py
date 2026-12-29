@@ -23,6 +23,14 @@ with station() as (w, srv, tid, Model):
         page.fill("#code", code)
         page.click("#pair button")
         page.wait_for_selector("#list button")
+        page.locator("#list .star").first.click()
+        page.click("#starsOnly")
+        assert page.locator("#list .star[aria-pressed=true]").count() == 1
+        page.click("#starsOnly")
+        page.click("#me")
+        page.select_option("#shortcut", "ctrl")
+        page.click("#doneSettings")
+        assert page.evaluate("sessionStorage.shortcut") == "ctrl"
         assert post(dict(op="pair", code=code)).status == 401
         manager = w.Access(w.HOME)
         manager.configure("private")
@@ -36,7 +44,7 @@ with station() as (w, srv, tid, Model):
         reader.wait_for_selector("article.assistant")
         assert reader.locator(".message-actions button").all_text_contents() == ["复制", "复制"]
         other = reader.evaluate("sessionStorage.token")
-        for op in ("send", "stop", "status"):
+        for op in ("send", "stop", "status", "models"):
             assert post(dict(op=op, tool="codex", scope="chat"), token=other).status == 403
         access = post(dict(op="access"), token=other).json()
         assert access["pairing"]["scope"] == "read"

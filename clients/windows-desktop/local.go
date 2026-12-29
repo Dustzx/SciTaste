@@ -2,10 +2,12 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -35,13 +37,76 @@ type localStation struct {
 	job       *localJob
 	used      map[string]bool
 }
+type modelChoice struct {
+	Model   string   `json:"model"`
+	Name    string   `json:"name"`
+	Efforts []string `json:"efforts"`
+}
+
+func models(r *rpc) ([]modelChoice, error) {
+	rows := []modelChoice{}
+	params := object{"limit": 100}
+	for i := 0; i < 8; i++ {
+		var page struct {
+			Data []struct {
+				Model, DisplayName        string
+				Hidden                    bool
+				SupportedReasoningEfforts []struct{ ReasoningEffort string }
+			}
+			NextCursor string
+		}
+		if err := r.call("model/list", params, &page); err != nil {
+			return nil, err
+		}
+		for _, m := range page.Data {
+			if m.Hidden || m.Model == "" {
+				continue
+			}
+			row := modelChoice{m.Model, m.DisplayName, []string{}}
+			for _, e := range m.SupportedReasoningEfforts {
+				row.Efforts = append(row.Efforts, e.ReasoningEffort)
+			}
+			rows = append(rows, row)
+		}
+		if page.NextCursor == "" {
+			break
+		}
+		params["cursor"] = page.NextCursor
+	}
+	return rows, nil
+}
+
+func pictures(raw string) ([]string, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	urls := strings.Split(raw, "|")
+	invalid := errors.New("图片格式或大小不符合要求")
+	if len(urls) > 6 || len(raw) > 2400000 {
+		return nil, invalid
+	}
+	for _, u := range urls {
+		data, ok := strings.CutPrefix(u, "data:image/jpeg;base64,")
+		if !ok {
+			return nil, invalid
+		}
+		b, err := base64.StdEncoding.DecodeString(data)
+		if err != nil || len(b) < 5 || b[0] != 255 || b[1] != 216 || b[2] != 255 || b[len(b)-2] != 255 || b[len(b)-1] != 217 {
+			return nil, invalid
+		}
+	}
+	return urls, nil
+}
+
 type localJob struct {
-	mu        sync.Mutex
-	key       string
-	signature [32]byte
-	state     object
-	stop      chan struct{}
-	stopped   bool
+	model, effort string
+	photos        []string
+	mu            sync.Mutex
+	key           string
+	signature     [32]byte
+	state         object
+	stop          chan struct{}
+	stopped       bool
 }
 
 func success(data any) Reply {
@@ -82,10 +147,17 @@ func (s *localStation) call(q map[string]string) Reply {
 		return success(object{"pairing": object{"kind": "standalone", "scope": "chat"}})
 	}
 	if op == "tools" {
-		return success(object{"tools": []object{{"id": "codex", "title": "Codex"}}})
+		return success(object{"tools": []object{{"id": "codex", "title": "Codex", "capabilities": []string{"pictures", "models"}}}})
 	}
 	if q["tool"] != "codex" {
 		return failure(400, "未知工具")
+	}
+	if op == "models" {
+		rows, err := models(s.reader)
+		if err != nil {
+			return failure(503, "无法读取模型列表")
+		}
+		return success(object{"models": rows})
 	}
 	if op == "list" {
 		var page struct{ Data []threadInfo }
@@ -148,8 +220,15 @@ func (s *localStation) call(q map[string]string) Reply {
 	if s.job != nil && s.job.running() {
 		return failure(409, "本机仍在回复")
 	}
+	photos, err := pictures(q["pictures"])
+	if err != nil {
+		return failure(400, err.Error())
+	}
+	if q["model"] == "" && q["effort"] != "" {
+		return failure(400, "请选择模型")
+	}
 	s.used[key] = true
-	j := &localJob{key: key, signature: sig, stop: make(chan struct{}), state: object{"id": tid, "turn": "", "running": true, "answer": "", "partial": "", "error": ""}}
+	j := &localJob{model: q["model"], effort: q["effort"], photos: photos, key: key, signature: sig, stop: make(chan struct{}), state: object{"id": tid, "turn": "", "running": true, "answer": "", "partial": "", "error": ""}}
 	s.job = j
 	go j.run(s.directory, tid, cwd, q["base"], q["text"])
 	return j.snapshot(false)
@@ -214,6 +293,7 @@ func (j *localJob) snapshot(stop bool) Reply {
 }
 func (j *localJob) set(key string, value any) { j.mu.Lock(); defer j.mu.Unlock(); j.state[key] = value }
 func (j *localJob) run(dir, tid, cwd, base, text string) {
+	defer func() { j.photos = nil }()
 	defer j.set("running", false)
 	if err := j.chat(dir, tid, cwd, base, text); err != nil {
 		j.set("error", err.Error())
@@ -248,7 +328,7 @@ func (j *localJob) chat(dir, tid, cwd, base, text string) error {
 	if err != nil {
 		return err
 	}
-	defer r.close()
+	defer r.finish()
 	params := object{"cwd": cwd, "sandbox": "read-only", "approvalPolicy": "never"}
 	var reply struct{ Thread threadInfo }
 	if tid == "" {
@@ -289,7 +369,27 @@ func (j *localJob) chat(dir, tid, cwd, base, text string) error {
 	default:
 	}
 	var started struct{ Turn turnInfo }
-	err = r.call("turn/start", object{"threadId": tid, "input": []object{{"type": "text", "text": text}}, "approvalPolicy": "never", "sandboxPolicy": object{"type": "readOnly"}}, &started)
+	inputs := []object{{"type": "text", "text": text}}
+	for _, url := range j.photos {
+		inputs = append(inputs, object{"type": "image", "url": url})
+	}
+	args := object{"threadId": tid, "input": inputs, "approvalPolicy": "never", "sandboxPolicy": object{"type": "readOnly"}}
+	if j.model != "" {
+		rows, err := models(r)
+		if err != nil {
+			return err
+		}
+		if !slices.ContainsFunc(rows, func(m modelChoice) bool {
+			return m.Model == j.model && (j.effort == "" || slices.Contains(m.Efforts, j.effort))
+		}) {
+			return errors.New("所选模型或思考深度已变化")
+		}
+		args["model"] = j.model
+		if j.effort != "" {
+			args["effort"] = j.effort
+		}
+	}
+	err = r.call("turn/start", args, &started)
 	if err != nil {
 		return err
 	}
@@ -338,7 +438,14 @@ func (j *localJob) chat(dir, tid, cwd, base, text string) error {
 				}
 				partial += p.Delta
 				j.set("partial", partial)
+			case "item/started":
+				if p.Item.Type == "commandExecution" || p.Item.Type == "mcpToolCall" {
+					j.set("progress", "正在使用工具")
+				}
 			case "item/completed":
+				if p.Item.Type == "agentMessage" && p.Item.Phase == "commentary" {
+					j.set("progress", p.Item.Text)
+				}
 				if p.Item.Type == "agentMessage" && p.Item.Phase != "commentary" {
 					final = p.Item.Text
 				}

@@ -14,6 +14,7 @@ received = threading.Event()
 class Reply(BaseHTTPRequestHandler):
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
+        Reply.last = json.loads(body)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -95,7 +96,22 @@ wire_api = "responses"
             ctx.iteration(False)
             time.sleep(0.005)
 
+    from desktop_conversation import picture
+
+    with dc.Session("second", lambda *_: None) as reader:
+        chosen = reader.models()[0]["model"]
     win = Shell(None)
+    pane = win.chat
+    pane.cwd = tmp
+    pane.model = chosen
+    pane.pictures = [("sample", picture("workbench/brand.png"))] * 2
+    pane.draw_pictures()
+    pane.editor.get_buffer().set_text("test attachments")
+    pane.send.clicked()
+    pump(lambda: not pane.session)
+    assert not pane.pictures and Reply.last["model"] == chosen, pane.note.get_text()
+    assert json.dumps(Reply.last).count("input_image") == 2
+    pane.new()
     pane = win.chat
     assert win.stack.get_visible_child_name() == "chat"
     assert pane.name == "second"

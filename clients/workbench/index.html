@@ -22,10 +22,10 @@
  <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div>
  <button id="new" class="primary">＋　新对话</button>
  <input type="search" placeholder="搜索最近的对话" aria-label="搜索对话" id="search">
- <div class="caption">最近对话</div><nav id="list"></nav>
+ <div class="railLine"><span class="caption">最近对话</span><button id="starsOnly" aria-pressed="false">收藏</button></div><nav id="list"></nav>
  <button id="sync" type="button" hidden>同步对话</button>
  <div id="access" class="caption"></div>
- <button id="logout">断开配对</button>
+ <div class="railLine"><button id="me">我的</button><button id="logout">断开配对</button></div>
  </aside>
  <main>
  <header><button id="menu" aria-label="展开或收起对话">☰</button><strong>工作台</strong>
@@ -36,8 +36,23 @@
  <div id="messages"></div><article id="live" hidden></article>
  </div></div>
  <footer><div id="status" role="status"></div>
- <div id="viewOnly" hidden>只读配对 · 可查看历史，发送和停止均未授权</div><div class="composer"><textarea id="text" aria-label="消息" rows="3" maxlength="64000" placeholder="输入消息，Shift + Enter 换行"></textarea>
+ <div id="viewOnly" hidden>只读配对 · 可查看历史，发送和停止均未授权</div><div class="composer"><div id="extras">
+ <input id="files" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,.txt,.md,.csv,.json,.log,.py,.tex">
+ <button id="attach" hidden type="button">＋ 附件</button>
+ <button id="modelLoad" hidden type="button">选择模型</button>
+ <select id="model" aria-label="模型" hidden></select><select id="effort" aria-label="思考深度" hidden></select>
+ <span id="tray"></span></div><textarea id="text" aria-label="消息" rows="3" maxlength="64000" placeholder="输入消息，Shift + Enter 换行"></textarea>
  <div class="bar"><small>只读沙箱 · 网页不批准额外权限</small><button id="send" class="primary">发送 ↑</button></div></div></footer>
  </main>
 </div>
+<dialog id="settings" aria-label="我的">
+ <div class="railLine"><strong>我的</strong><button id="doneSettings">完成</button></div>
+ <h3>Personal AI</h3><p id="myAccount"></p>
+ <button id="setModel">模型与思考深度</button>
+ <p><label>发送快捷键　<select id="shortcut"><option value="enter">Enter</option><option value="ctrl">Ctrl / ⌘ + Enter</option></select></label></p>
+ <p><label><input type="checkbox" id="alerts"> 后台回复完成时提示</label></p>
+ <p id="alertState" role="status"></p>
+ <small>收藏和设置仅保留在当前窗口，断开时清除。图片只暂存到刷新前。</small>
+ <p id="myGrant"></p>
+</dialog>
 </body></html>

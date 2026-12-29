@@ -18,6 +18,7 @@ class Agent:
         self.workspace = str(Path(workspace).resolve(strict=True))
         self.process = self.session = None
         self.sequence = 0
+        self.progress = ""
         self.events = []
 
     async def send(self, **body):
@@ -98,7 +99,37 @@ class Agent:
             )
             self.session = result["thread"]["id"]
 
-    async def ask(self, text):
+    async def models(self):
+        if self.kind != "codex":
+            return []
+        if not self.session:
+            await self.start()
+
+        rows = []
+        cursor = None
+        for _ in range(8):
+            page = await self.call("model/list", limit=100, cursor=cursor)
+            for entry in page["data"]:
+                if entry.get("hidden") or not entry.get("model"):
+                    continue
+                efforts = [
+                    e["reasoningEffort"]
+                    for e in entry.get("supportedReasoningEfforts", [])
+                    if e.get("reasoningEffort")
+                ]
+                rows.append(
+                    dict(
+                        model=entry["model"],
+                        name=entry.get("displayName") or entry["model"],
+                        efforts=efforts,
+                    )
+                )
+            cursor = page.get("nextCursor")
+            if not cursor:
+                break
+        return rows
+
+    async def ask(self, text, model="", effort="", pictures=()):
         if self.kind == "demo":
             return "演示已收到「" + text + "」。这条回复在本机生成，没有调用模型。"
         self.events = []
@@ -110,8 +141,19 @@ class Agent:
             if result["stopReason"] != "end_turn":
                 raise ProtocolError("请求未正常结束")
             return "".join(self.events)
+        options = {}
+        if model:
+            rows = await self.models()
+            row = next((r for r in rows if r["model"] == model), None)
+            if not row or effort and effort not in row["efforts"]:
+                raise ProtocolError("所选模型或深度不可用")
+            options["model"] = model
+            if effort:
+                options["effort"] = effort
+        prompt.extend(dict(type="image", url=url) for url in pictures)
         result = await self.call(
             "turn/start",
+            **options,
             threadId=self.session,
             input=prompt,
             sandboxPolicy={"type": "readOnly"},
@@ -123,9 +165,14 @@ class Agent:
             data = msg.get("params", {})
             if data.get("threadId") != self.session:
                 continue
+            if msg.get("method") == "item/started" and data.get("turnId") == turn:
+                if data.get("item", {}).get("type") in ("commandExecution", "mcpToolCall"):
+                    self.progress = "正在使用工具"
             if msg.get("method") == "item/completed" and data.get("turnId") == turn:
                 item = data["item"]
-                if item["type"] == "agentMessage":
+                if item["type"] == "agentMessage" and item.get("phase") == "commentary":
+                    self.progress = item.get("text", "")[:1200]
+                elif item["type"] == "agentMessage":
                     self.events.append(item["text"])
             if msg.get("method") == "turn/completed" and data["turn"]["id"] == turn:
                 if data["turn"]["status"] != "completed":

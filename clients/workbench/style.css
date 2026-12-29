@@ -31,3 +31,19 @@ footer{padding-top:6px}.composer{border:1px solid #ddd6ed;border-radius:19px;pad
 .activity-log{font-size:13px;color:#65577d;margin:12px 0}
 .activity-log summary{cursor:pointer;padding:6px 0}
 .activity-log article{margin:6px 0;padding-left:12px;border-left:2px solid #e3dfeb}
+
+#extras,#tray{display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%}
+#extras button,#extras select{font-size:13px;padding:4px 8px;max-width:100%;min-height:32px}
+#tray button{background:#eee9fa;border-color:transparent}
+#status{overflow-wrap:anywhere;max-height:15vh;overflow:auto}
+@media(max-width:520px),(max-height:480px){#extras{flex-wrap:nowrap;overflow:auto}#extras>*{flex-shrink:0}#tray{flex-wrap:nowrap;max-width:none}#tray button{white-space:nowrap}}
+
+.railLine,.threadRow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.railLine button{font-size:14px;padding:6px 10px}
+.threadRow button:first-child{min-width:0;flex:1}
+.threadRow button.star{width:34px;padding:5px;text-align:center;font-size:18px;color:#78648f}
+.star[aria-pressed=true],#starsOnly[aria-pressed=true]{background:#eee6fd;color:#5f369a}
+#settings{width:min(440px,94vw);border:0;border-radius:18px;padding:24px;color:inherit;overflow-wrap:anywhere}
+#settings::backdrop{background:#24183461}
+#settings select{max-width:100%}#myGrant{white-space:pre-line;font-size:13px}
+@media(max-height:640px){aside{overflow:auto}aside nav{min-height:94px}}

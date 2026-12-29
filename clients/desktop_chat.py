@@ -131,7 +131,7 @@ class Session:
                             (x["text"] for x in reversed(notes) if x["label"] == label), None
                         )
                         if last and (not messages or messages[-1][1] != last):
-                            messages.append(("info", label + " · " + last))
+                            messages.append(("progress", label + " · " + last))
                 if row.get("role") in ("user", "assistant", "partial") and row.get("text"):
                     messages.append((row["role"], row["text"]))
             if turn.get("status") in ("failed", "interrupted"):
@@ -146,6 +146,34 @@ class Session:
         )
         return page["data"][0] if page["data"] else {}
 
+    model = effort = ""
+    pictures = ()
+
+    def models(self):
+        rows = []
+        cursor = None
+        for _ in range(8):
+            page = self.call("model/list", dict(limit=100, cursor=cursor))
+            for entry in page["data"]:
+                if entry.get("hidden") or not entry.get("model"):
+                    continue
+                efforts = [
+                    e["reasoningEffort"]
+                    for e in entry.get("supportedReasoningEfforts", [])
+                    if e.get("reasoningEffort")
+                ]
+                rows.append(
+                    dict(
+                        model=entry["model"],
+                        name=entry.get("displayName") or entry["model"],
+                        efforts=efforts,
+                    )
+                )
+            cursor = page.get("nextCursor")
+            if not cursor:
+                break
+        return rows
+
     def policy(self, turn=False):
         return transcript.policy("manual", turn)
 
@@ -155,6 +183,16 @@ class Session:
             raise ChatError("原工作目录不可用")
         if not text.strip() or len(text) > 64000:
             raise ChatError("请发送 1 至 64000 个字符")
+        options = {}
+        if self.model:
+            row = next((r for r in self.models() if r["model"] == self.model), None)
+            if not row or self.effort and self.effort not in row["efforts"]:
+                raise ChatError("模型或思考深度已变化，请重新选择")
+            options["model"] = self.model
+            if self.effort:
+                options["effort"] = self.effort
+        inputs = [dict(type="text", text=text)]
+        inputs.extend(dict(type="image", url=data) for data in self.pictures)
         params = dict(cwd=cwd, **self.policy())
         if branch:
             self.check(tid, cwd)
@@ -196,7 +234,7 @@ class Session:
         self.started = True
         turn = self.call(
             "turn/start",
-            dict(threadId=self.tid, input=[dict(type="text", text=text)], **self.policy(True)),
+            dict(threadId=self.tid, input=inputs, **options, **self.policy(True)),
         )["turn"]
         self.turn = turn["id"]
         if not self.turn:
@@ -245,6 +283,22 @@ class Session:
                 continue
             if not belongs:
                 continue
+            if method in ("item/started", "item/completed"):
+                item = p.get("item") or {}
+                if item.get("type") == "agentMessage" and item.get("phase") == "commentary":
+                    if item.get("text"):
+                        self.notify("progress", [("progress", item["text"])])
+                    continue
+                if item.get("type") in ("commandExecution", "fileChange", "mcpToolCall"):
+                    self.notify(
+                        "progress",
+                        [
+                            (
+                                "progress",
+                                "正在使用工具" if method == "item/started" else "工具调用结束",
+                            )
+                        ],
+                    )
             if method == "item/agentMessage/delta":
                 key = p.get("itemId")
                 chunks[key] = chunks.get(key, "") + p.get("delta", "")

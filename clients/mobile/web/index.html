@@ -19,6 +19,9 @@
 <section id="chat" hidden>
 <nav><select id="platform" aria-label="切换助手"></select><button id="reset">＋ 新对话</button></nav>
 <div id="messages" role="log" aria-live="polite"></div>
+<div id="options" hidden><input type="file" hidden multiple id="files" accept="image/png,image/jpeg,image/webp,.txt,.md,.csv,.log,.tex,.py,.json">
+<button id="attach">＋ 附件</button><button id="models">选择模型</button>
+<select id="model" aria-label="模型" hidden></select><select id="effort" aria-label="思考深度" hidden></select><span id="tray"></span></div>
 <form id="compose"><div id="status" role="status"></div><div class="box"><textarea rows="2" required maxlength="8000" placeholder="输入消息…" aria-label="消息"></textarea><button aria-label="发送">↑</button></div></form>
 </section>
 </html>

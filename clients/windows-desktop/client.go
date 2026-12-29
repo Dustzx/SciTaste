@@ -19,7 +19,7 @@ import (
 )
 
 var hostPattern = regexp.MustCompile(`^([a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}@)?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,252}$`)
-var allow = map[string]bool{"access": true, "list": true, "tools": true, "history": true, "send": true, "stop": true, "status": true, "logout": true}
+var allow = map[string]bool{"access": true, "list": true, "tools": true, "history": true, "send": true, "stop": true, "models": true, "status": true, "logout": true}
 
 type Reply struct {
 	Status int    `json:"status"`
@@ -208,7 +208,7 @@ func (c *Client) route(host string) (*link, error) {
 // Call is the only exported WebView method. A session cannot change destinations.
 func (c *Client) Call(host, raw string) Reply {
 	var q map[string]string
-	if len(raw) > 300000 || json.Unmarshal([]byte(raw), &q) != nil {
+	if len(raw) > 2800000 || json.Unmarshal([]byte(raw), &q) != nil {
 		return failure(400, "请求无效")
 	}
 	op := q["op"]

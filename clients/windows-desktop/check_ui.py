@@ -144,9 +144,16 @@ def check(w, srv, url, tid, model):
         assert page.locator("#list button").count() == 0
         assert "本机" in page.inner_text("#access")
         assert rpc("login|demo-host|2222", '{"op":"prepare"}')["status"] == 409
+        page.click("#modelLoad")
+        page.wait_for_selector("#model")
+        page.select_option("#model", index=1)
+        page.set_input_files("#files", [here / "ui/brand.png"] * 2)
+        page.wait_for_selector("#tray button:nth-child(2)")
         page.fill("#text", "仅本机对话")
         page.click("#send")
         page.locator("#status").filter(has_text="已完成").wait_for()
+        assert not page.locator("#tray button").count()
+        assert model.last_request["model"] == page.input_value("#model")
         local_id = page.evaluate("sessionStorage.current")
         assert local_id and local_id != tid
         page.reload()
@@ -159,7 +166,12 @@ def check(w, srv, url, tid, model):
         assert local_id not in {i[0] for i in w.desktop_accounts.chats()}
         page.fill("#text", "停止本地回复")
         page.click("#send")
-        assert model.blocked.wait(12)
+        # Keep the exposed Go bridge running while waiting for the mock request.
+        for _ in range(240):
+            if model.blocked.is_set():
+                break
+            page.wait_for_timeout(50)
+        assert model.blocked.is_set(), page.inner_text("#status")
         page.locator("#send").filter(has_text="停止").click()
         page.locator("#status").filter(has_text="已停止").wait_for()
         model.release.set()

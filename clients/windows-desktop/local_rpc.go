@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
+	"io"
 	"os/exec"
 	"sync"
 	"time"
@@ -19,6 +20,7 @@ type packet struct {
 	Error  json.RawMessage
 }
 type rpc struct {
+	input    io.Closer
 	cmd      *exec.Cmd
 	enc      *json.Encoder
 	messages chan packet
@@ -31,6 +33,25 @@ var disconnected = errors.New("本机工具连接中断，请核对历史后重�
 
 func (r *rpc) close() {
 	r.once.Do(func() { close(r.closed); _ = r.cmd.Process.Kill() })
+}
+
+// Let the app server flush the final turn and release the thread before a
+// subsequent local message starts. The reader closes messages after cmd.Wait.
+func (r *rpc) finish() {
+	_ = r.input.Close()
+	timer := time.NewTimer(3 * time.Second)
+	defer timer.Stop()
+	for {
+		select {
+		case _, ok := <-r.messages:
+			if !ok {
+				return
+			}
+		case <-timer.C:
+			r.close()
+			return
+		}
+	}
 }
 
 func startRPC(directory string) (*rpc, error) {
@@ -49,7 +70,7 @@ func startRPC(directory string) (*rpc, error) {
 	if err = cmd.Start(); err != nil {
 		return nil, errors.New("无法启动本机 Codex，请检查安装与登录。")
 	}
-	r := &rpc{cmd: cmd, enc: json.NewEncoder(stdin), messages: make(chan packet, 32), closed: make(chan struct{})}
+	r := &rpc{input: stdin, cmd: cmd, enc: json.NewEncoder(stdin), messages: make(chan packet, 32), closed: make(chan struct{})}
 	go func() {
 		defer close(r.messages)
 		defer cmd.Wait()

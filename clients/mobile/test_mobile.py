@@ -20,7 +20,12 @@ for line in sys.stdin:
     elif method=='thread/start':
         assert params['sandbox']=='read-only'
         result={'thread':{'id':'t'}}
+    elif method=='model/list':
+        result={'data':[dict(model='fixture',supportedReasoningEfforts=[dict(reasoningEffort='low')])]}
     elif method=='turn/start':
+        if params.get('model'):
+            assert params['model']=='fixture' and params['effort']=='low'
+            assert len(params['input'])==3 and params['input'][1]['type']=='image'
         assert params['sandboxPolicy']['type']=='readOnly'
         emit(id=msg['id'],result={'turn':{'id':'a'}})
         for tid in ['other','t']:
