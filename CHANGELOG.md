@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — README introduction
+
+- Shorten both introductions to focus on how researchers guide their AI assistants.
+
 ## 2026-12-29 — Public history and native tests
 
 - Clean historical machine paths and personal commit metadata. Test redacted public inputs in isolated fixtures with pinned digests, keeping original research records and production validation unchanged.
