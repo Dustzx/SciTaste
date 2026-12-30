@@ -11,6 +11,16 @@ Windows local mode uses a signed-in native Codex installation. Linked mode fetch
 
 The Linux chat adapter currently uses the Linux x64 Codex executable bundled with the VS Code extension, an authenticated profile and a user-configured local HTTP CONNECT proxy. It stops if the proxy check fails. The Android launcher has its own service and starts in echo mode. It does not grant access to desktop history. Review the [network and device boundaries](workbench/DEPLOYMENT.md) before pairing. Check SHA256SUMS after downloading. Windows and Android hardware verification is pending.
 
+## Codex 与千问共享对话 · 开发版
+
+工作台选「共享」可在同一条文字对话中切换助手。选「协作」可请另一位复核或综合意见。历史范围由发送者预览确认。参阅[跨助手续聊](workbench/README.md#跨助手续聊)。手机预览客户端的共享历史仅在本次打开期间保留。
+
+## Qwen Code · 开发版
+
+The Linux web workbench and linked Windows client can switch between Codex and Qwen Code. The Android and mobile browser services accept a separate `--qwen` option. Qwen uses ACP in plan mode with a read-only workspace and its own Linux profile. Windows standalone and native GTK chat still use Codex. See the [workstation setup](workbench/README.md#qwen-code) and [mobile setup](mobile/README.md#连接助手).
+
+Linux 桌面可打开 `SciTaste-AI`，或在「常用入口 → AI 工具」安装、测试和启用千问。参阅[工作站配置](workbench/README.md#qwen-code)。手机使用单独的配对服务。已发布的预览安装包未包含这项改动。
+
 ## Message actions in the development branch
 
 Copy a reply, quote a passage or edit your previous message in a draft. Sending is always a separate step. Read-only workbench connections only allow copying. Drafts stay on the current device.

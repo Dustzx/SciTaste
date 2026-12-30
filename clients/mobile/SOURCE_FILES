@@ -22,6 +22,7 @@ check_browser.py
 examples/review_queue.py
 features.py
 pairing.py
+qwen.py
 requirements.txt
 server.py
 test_features.py

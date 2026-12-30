@@ -88,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, {"error": "社区暂不可用"})
         if self.path == "/agents":
             return self.reply(200, list(s.agents))
-        if self.path not in ("/ask", "/reset", "/models", "/progress"):
+        if self.path not in ("/ask", "/shared", "/reset", "/models", "/progress"):
             return self.reply(404, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -104,14 +104,25 @@ class Handler(BaseHTTPRequestHandler):
             raw = data.get("pictures", "")
             if not all(isinstance(x, str) for x in (raw, model, effort)) or (effort and not model):
                 raise ValueError
+            shared = self.path == "/shared"
+            if shared:
+                if (
+                    name not in ("codex", "qwen")
+                    or not {"codex", "qwen"}.issubset(s.agents)
+                    or data.get("consent") != name
+                    or model
+                    or raw
+                ):
+                    raise ValueError
+                agent = agent.fresh()
             if (model or raw) and agent.kind != "codex":
                 raise ValueError
             pictures = images(raw)
             text = data.get("text", "")
             if (
                 not isinstance(text, str)
-                or len(text) > 8000
-                or (self.path == "/ask" and not text.strip())
+                or len(text) > (64000 if shared else 8000)
+                or ((shared or self.path == "/ask") and not text.strip())
             ):
                 raise ValueError
         except (KeyError, ValueError, TypeError, RecursionError):
@@ -132,7 +143,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 answer = future.result()
             except Exception as exc:
-                asyncio.run_coroutine_threadsafe(agent.close(), s.loop).result()
+                if not shared:
+                    asyncio.run_coroutine_threadsafe(agent.close(), s.loop).result()
                 reason = str(exc) if isinstance(exc, ProtocolError) else "没有收到完整回复"
                 return self.reply(
                     502, {"error": reason + "。连接已重置，请先核对执行结果，不会自动重发。"}
@@ -142,7 +154,11 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, {"text": answer or "本轮无文本回复"})
         finally:
             agent.progress = ""
-            s.locks[name].release()
+            try:
+                if shared:
+                    asyncio.run_coroutine_threadsafe(agent.close(), s.loop).result()
+            finally:
+                s.locks[name].release()
 
 
 def create(port, agents, bind="127.0.0.1"):
@@ -159,6 +175,9 @@ def create(port, agents, bind="127.0.0.1"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--qwen", type=Path, metavar="ROOT", help="Dedicated Qwen Code installation and profile"
+    )
     parser.add_argument("--codex", action="store_true")
     parser.add_argument("--acp", type=json.loads, help="JSON argv for a trusted ACP v1 agent")
     parser.add_argument("--workspace", type=Path)
@@ -189,10 +208,19 @@ if __name__ == "__main__":
         ):
             parser.error("Android mode requires a specific private interface")
     agents = {"demo": Agent("demo", [], ".")}
-    if (args.codex or args.acp is not None) and not (args.workspace and args.workspace.is_dir()):
+    if (args.codex or args.qwen or args.acp is not None) and not (
+        args.workspace and args.workspace.is_dir()
+    ):
         parser.error("Select a dedicated directory with --workspace")
     if args.codex:
         agents["codex"] = Agent("codex", ["codex", "app-server"], args.workspace)
+    if args.qwen:
+        from qwen import QwenAgent
+
+        try:
+            agents["qwen"] = QwenAgent(args.qwen, args.workspace)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.acp is not None:
         if (
             not isinstance(args.acp, list)

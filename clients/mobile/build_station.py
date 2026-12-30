@@ -14,7 +14,7 @@ assert dist.version == "1.6.6"
 with output.open("wb") as f:
     f.write(b"#!/usr/bin/env python3\n")
     with ZipFile(f, "w", compression=ZIP_DEFLATED) as z:
-        for name in ["agents.py", "server.py", "pairing.py", "features.py"]:
+        for name in ["agents.py", "qwen.py", "server.py", "pairing.py", "features.py"]:
             z.write(root / name, name)
         for p in qr.glob("*.py"):
             z.write(p, "segno/" + p.name)

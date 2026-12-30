@@ -72,7 +72,7 @@ final class Link {
         HttpsURLConnection h=(HttpsURLConnection)new URL(endpoint+path).openConnection();
         h.setSSLSocketFactory(tls.getSocketFactory());
         h.setInstanceFollowRedirects(false);
-        h.setConnectTimeout(probe?3000:7000);h.setReadTimeout(probe?1800:path.equals("/ask")?190000:10000);
+        h.setConnectTimeout(probe?3000:7000);h.setReadTimeout(probe?1800:(path.equals("/ask")||path.equals("/shared"))?190000:10000);
         h.setRequestMethod("POST");
         if(!probe)h.setRequestProperty("Authorization","Bearer "+key);
         h.setRequestProperty("Content-Type","application/json");

@@ -18,6 +18,52 @@ class Pairing(TestCase):
         self.root = Path(tmp.name)
         self.store = auth.Access(self.root)
 
+    def test_qwen_boundary(self):
+        import os
+        from qwen_workbench import Qwen
+
+        home = self.root / "qwen"
+        home.mkdir(mode=0o700)
+        with patch.object(web, "HOME", self.root), patch.dict(
+            os.environ, SCITASTE_QWEN_HOME=str(home)
+        ):
+            with self.assertLogs(level="WARNING"):
+                self.assertNotIn("qwen", web.Workbench().providers)
+            with patch("qwen_workbench.QwenAgent") as agent:
+                desk = web.Workbench()
+                qwen = desk.providers["qwen"]
+                self.assertIsInstance(qwen, Qwen)
+                reader = desk.pair(self.store.issue(scope="read"))
+                sender = desk.pair(self.store.issue())
+
+                def call(token, op, **args):
+                    return desk.dispatch(token, dict(op=op, tool="qwen", **args))
+
+                self.assertEqual(call(reader, "list")["threads"], [])
+                with self.assertRaises(auth.ScopeError):
+                    call(reader, "send")
+                for extras in ({"model": "codex"}, {"pictures": "bad"}, {"effort": "high"}):
+                    with self.assertRaises(web.chat.ChatError):
+                        call(sender, "send", **extras)
+                with self.assertRaises(web.chat.ChatError):
+                    call(sender, "history", id="foreign")
+                with qwen.session("", lambda *_: None) as session:
+                    for i in range(21):
+                        session.db.execute(
+                            "INSERT INTO turns VALUES(NULL,?,?,?,?,?,?,?)",
+                            ("q", "native", str(i), i, "question", "answer", ""),
+                        )
+                    session.db.commit()
+                    page, cursor, base = session.history("q", "", "")
+                    self.assertEqual((len(page), base), (40, "20"))
+                    self.assertEqual(len(session.history("q", "", cursor)[0]), 2)
+                    with self.assertRaises(web.chat.ChatError):
+                        session.chat("q", "", "old", "new")
+                    with self.assertRaises(web.chat.ChatError):
+                        session.chat("q", "", "20", "/command")
+                self.assertNotIn("native", json.dumps(call(reader, "history", id="q")))
+                self.assertEqual(agent.call_count, 1)
+
     def test_modes(self):
         s = self.store
         self.assertEqual(s.mode(), "local")

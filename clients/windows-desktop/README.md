@@ -2,6 +2,8 @@
 
 电脑端可在 Windows 独立运行，或关联 Linux 工作站。需要 Windows x64 和 WebView2 运行时。
 
+当前开发源码在关联同版 Linux 工作站时支持[共享对话与交叉复核](../workbench/README.md#跨助手续聊)。需同时配置 Codex 与 Qwen Code。独立模式仍使用本机 Codex。
+
 ## 选择对话来源
 
 - **关联 Linux** · 首次打开默认选择此模式。使用 Windows OpenSSH 客户端连接运行 scitaste-workbench 的 Linux 工作站。需要转发到 Linux 的 127.0.0.1:18768，无需在 Windows 启用 SSH 服务端。

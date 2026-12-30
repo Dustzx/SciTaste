@@ -26,7 +26,13 @@ python3 server.py --workspace "$HOME/scitaste-sandbox" --codex
 python3 server.py --workspace "$HOME/scitaste-sandbox" --codex --acp '["your-acp-agent","--acp"]'
 ```
 
-最后一行是模板，将数组替换成所选 ACP 助手文档中指定的可执行文件与参数。平台菜单展示已配置的入口，首次发消息才启动进程。不同平台的会话、草稿和回复分开保存。点击「新对话」清理该平台的进程与页面记录。页面断开和刷新只清除页面状态，工作站保留当前上下文。每个平台仅一个会话，持有同一个连接码的设备共享它。仅供本人使用。
+Linux 上可按[工作台说明](../workbench/README.md#qwen-code)为移动服务另建 Qwen Code 专用安装和登录目录。以下示例假定专用目录为 `$HOME/.local/share/scitaste-mobile-qwen`。移动服务只读挂载指定的项目目录。不要将 Qwen 安装目录、登录目录或其上级目录用作项目。菜单中选择 Qwen Code 即可进行文字对话。移动网页会显示进度，历史仅在本次连接内可见。
+
+```sh
+python3 server.py --workspace "$HOME/scitaste-sandbox" --codex --qwen "$HOME/.local/share/scitaste-mobile-qwen"
+```
+
+上面的通用 `--acp` 命令是模板，将数组替换成所选 ACP 助手文档中指定的可执行文件与参数。平台菜单展示已配置的入口，首次发消息才启动进程。不同平台的会话、草稿和回复分开保存。点击「新对话」清理该平台的进程与页面记录。页面断开和刷新只清除页面状态，工作站保留当前上下文。每个平台仅一个会话，持有同一个连接码的设备共享它。仅供本人使用。
 
 | 接口 | 当前支持 | 限制 |
 | --- | --- | --- |
@@ -60,3 +66,8 @@ python3 -B -m unittest -v
 ## 源码范围
 
 SOURCE_FILES 列出候选版文件。分发前请按清单检查全部文件及其许可，禁止直接将工作目录、终端日志或私有配置打包。移动网页和 Android 使用相同的 SciTaste 标识。
+
+
+## 千问和 Codex 共享对话（源码预览）
+
+同步更新客户端与配对服务，在移动服务同时启用 Codex 和 Qwen Code。助手菜单中「共享 · Codex」与「共享 · Qwen Code」使用同一份临时文字记录。每次选择要带入的最近问答（最多 12 轮）并预览后再发送，也可只发本条。原有独立助手的上下文不自动导入。客户端不跨页面、应用重开或设备同步共享记录。工作站工具和模型服务可能留存输入。桌面工作台的共享库与手机独立。

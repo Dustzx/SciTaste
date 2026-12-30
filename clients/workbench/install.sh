@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 umask 077
 fail(){ echo "$*" >&2; exit 1; }
 [ -x /usr/bin/python3 ] && [ -x workbench_server.py ] || fail "缺少系统 Python 或可执行工作台入口"
-for item in station_cli.py station_access.py station_presence.py station_manager.py workbench/{index.html,app.js,style.css}; do
+for item in station_cli.py station_access.py station_presence.py station_manager.py station_tools.py station_tools_ui.py qwen_workbench.py shared_chat.py mobile/qwen.py mobile/agents.py workbench/{index.html,app.js,style.css}; do
   [ -r "$item" ] || fail "缺少 $item"
 done
 /usr/bin/python3 -B -c 'import workbench_server,station_cli,station_access,station_presence'

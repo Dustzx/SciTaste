@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30 — Shared conversations preview
+
+- Add opt-in text handoffs, attributed replies and review drafts to paired workbenches. Keep mobile handoffs local to each open client and require confirmation before each model request.
+
+## 2026-12-30 — Linux AI tool settings
+
+- Add local graphical installation, model discovery, sandboxed testing and activation of Qwen Code. Refresh paired workbenches without granting account administration to viewers or chat clients.
+
+## 2026-12-29 — Qwen Code preview
+
+- Add opt-in Qwen Code text conversations to the Linux web workbench, linked Windows client and mobile pairing server. Keep each assistant’s history, drafts and controls separate.
+
 ## 2026-12-29 — Codex client controls
 
 - Add model and reasoning effort selection, multi-image input, editable text attachments and progress feedback to the desktop and browser development clients. Keep the existing read-only pairing restrictions.

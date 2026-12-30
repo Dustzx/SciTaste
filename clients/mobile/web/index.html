@@ -24,4 +24,10 @@
 <select id="model" aria-label="模型" hidden></select><select id="effort" aria-label="思考深度" hidden></select><span id="tray"></span></div>
 <form id="compose"><div id="status" role="status"></div><div class="box"><textarea rows="2" required maxlength="8000" placeholder="输入消息…" aria-label="消息"></textarea><button aria-label="发送">↑</button></div></form>
 </section>
+<dialog id="handoff" aria-labelledby="receiver">
+<strong id="receiver"></strong><p>本页共享文字，离开后清空。请检查敏感信息，发送可能计费。</p>
+<label>带入历史 <select id="rounds"></select></label>
+<div id="preview"></div>
+<div class="box"><button id="dismiss">取消</button><button id="approve">确认并发送</button></div>
+</dialog>
 </html>

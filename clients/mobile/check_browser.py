@@ -1,8 +1,11 @@
 from test_mobile import Mobile
+import threading
 from playwright.sync_api import sync_playwright
 
 test = Mobile()
 test.setUp()
+test.s.agents["qwen"] = test.s.agents["acp"].fresh()
+test.s.locks["qwen"] = threading.Lock()
 try:
     with sync_playwright() as w:
         browser = w.chromium.launch()
@@ -37,6 +40,28 @@ try:
             p.tap("#compose button")
             p.wait_for_selector("article:not(.mine)")
             assert p.inner_text("article:not(.mine)") == "t"
+            p.select_option("#platform", "shared-codex")
+            p.fill("textarea", "共享测试")
+            p.tap("#compose button")
+            assert "ask" not in p.inner_text("#preview")
+            p.tap("#dismiss")
+            assert p.input_value("textarea") == "共享测试"
+            p.tap("#compose button")
+            p.tap("#approve")
+            p.wait_for_selector("article:not(.mine)")
+            p.select_option("#platform", "shared-qwen")
+            p.fill("textarea", "复核")
+            p.tap("#compose button")
+            assert "共享测试" in p.inner_text("#preview")
+            assert "ask" not in p.inner_text("#preview")
+            p.select_option("#rounds", "0")
+            assert p.inner_text("#preview") == "复核"
+            p.select_option("#rounds", "1")
+            p.tap("#approve")
+            p.wait_for_selector("article:text('操作未授权a')")
+            assert not test.s.agents["qwen"].session
+            assert test.s.agents["codex"].session == "t"
+            assert p.locator("#messages small").all_text_contents() == ["Codex", "Qwen Code"]
             p.select_option("select", "demo")
             assert p.input_value("textarea") == "draft"
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")

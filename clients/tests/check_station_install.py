@@ -13,7 +13,14 @@ with tempfile.TemporaryDirectory() as tmp:
     fake.mkdir()
     (project / "workbench").mkdir(parents=True)
     shutil.copyfile(root / "workbench/install.sh", project / "workbench/install.sh")
+    (project / "mobile").mkdir()
     for item in (
+        "station_tools.py",
+        "station_tools_ui.py",
+        "qwen_workbench.py",
+        "shared_chat.py",
+        "mobile/qwen.py",
+        "mobile/agents.py",
         "station_cli.py",
         "station_access.py",
         "station_presence.py",

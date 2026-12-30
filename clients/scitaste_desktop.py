@@ -220,6 +220,7 @@ class Shell(Gtk.ApplicationWindow):
             ("skills", "核心技能"),
         ]:
             choices.add(button(text, lambda r=route: (pop.popdown(), self.navigate(r))))
+        choices.add(button("AI 工具", lambda: (pop.popdown(), self.manage_devices(tools=True))))
         choices.add(button("设备与连接", lambda: (pop.popdown(), self.manage_devices())))
         choices.add(button("配对网页版", lambda: (pop.popdown(), self.pair_browser())))
         choices.show_all()
@@ -353,7 +354,7 @@ class Shell(Gtk.ApplicationWindow):
             self.stack.set_visible_child_name("offline")
         return True
 
-    def manage_devices(self, connect=False):
+    def manage_devices(self, connect=False, tools=False):
         from station_manager import Manager
         from workbench_server import HOME, Access
 
@@ -363,6 +364,8 @@ class Shell(Gtk.ApplicationWindow):
         elif connect:
             self.devices.kind.set_active_id("local")
             self.devices.stack.set_visible_child_name("connect")
+        if tools:
+            self.devices.stack.set_visible_child_name("tools")
         self.devices.present()
 
     def pair_browser(self):

@@ -30,7 +30,7 @@ def screenshot(name):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    root = Path(tmp)
+    root = Path(tmp) / ".local" / "workbench"
     access = Access(root)
     panel = Manager(access)
     panel.confirm = lambda *args: True

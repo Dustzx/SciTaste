@@ -17,7 +17,9 @@ mkdir -p "$HOME/scitaste-sandbox"
 python3 SciTaste-Station.pyz --workspace "$HOME/scitaste-sandbox" --codex
 ```
 
-ACP 助手可按 README 的 --acp 示例添加。只运行信任的助手。本版本限本人使用。绑定后可以访问工作站已启用的所有助手，不能把演示环境与多人平台混用。
+在 Linux 工作站按[移动端说明](README.md#连接助手)配置 Qwen Code 后，可在上面的启动命令末尾加上 `--qwen "$HOME/.local/share/scitaste-mobile-qwen"`，重新配对后在顶部菜单切换。需使用更新后的启动器和客户端。
+
+其他 ACP 助手可按 README 的 --acp 示例添加。只运行信任的助手。本版本限本人使用。绑定后可以访问工作站已启用的所有助手，不能把演示环境与多人平台混用。
 
 ## 连接与排障
 
@@ -32,3 +34,8 @@ ACP 助手可按 README 的 --acp 示例添加。只运行信任的助手。本�
 安装 requirements.txt 的依赖后，运行 `python3 server.py --pair`，或用 `python3 build_station.py` 在 .local 生成内含 Segno 的独立启动器。运行 `python3 -B -m unittest -v` 检查过期、重复使用、双栈证书、平台隔离和权限。打包仅包含指定的工作站代码和二维码库。
 
 用 Android Studio 打开 android 目录，使用 JDK 17、Android SDK 35 和 Gradle 8.9。仓库不含签名文件或 Wrapper。在 android 下执行 gradle :app:assembleDebug。扫码使用 ZXing Core 3.5.3。安装包名 local.scitaste.openpreview，与原版独立。首次引导可跳过，配对页和聊天页均可重看。单独核验新装、重连、拒绝相机、相册、未确认回复和跨网切换，禁止将模拟器路由当作真实外网结果。
+
+
+## 千问和 Codex 共享对话（源码预览）
+
+同步更新客户端与配对服务，在移动服务同时启用 Codex 和 Qwen Code。助手菜单中「共享 · Codex」与「共享 · Qwen Code」使用同一份临时文字记录。每次选择要带入的最近问答（最多 12 轮）并预览后再发送，也可只发本条。原有独立助手的上下文不自动导入。客户端不跨页面、应用重开或设备同步共享记录。工作站工具和模型服务可能留存输入。桌面工作台的共享库与手机独立。

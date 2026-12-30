@@ -47,3 +47,17 @@ footer{padding-top:6px}.composer{border:1px solid #ddd6ed;border-radius:19px;pad
 #settings::backdrop{background:#24183461}
 #settings select{max-width:100%}#myGrant{white-space:pre-line;font-size:13px}
 @media(max-height:640px){aside{overflow:auto}aside nav{min-height:94px}}
+
+#mode{background:#f4f0fc;color:#593994;border-color:#dfd3f7}
+#scopeHint{font-size:12px;color:#64567f}
+.author{font-size:13px;font-weight:650;color:#5e39a5;margin:22px 0 4px}
+.author.codex{color:#136a5e}
+.author+article{margin-top:0}
+#shareDialog{width:min(580px,94vw);border:0;border-radius:20px;padding:24px;color:inherit}
+#shareDialog::backdrop{background:#221b3659}
+#shareDialog h2{font-size:20px;margin:0}
+#shareNote{font-size:14px}
+#shareBody{max-height:42dvh;overflow:auto;padding:16px;background:#f6f4fa;border-radius:12px;margin:16px 0;overflow-wrap:anywhere}
+#shareHistory,#shareText{white-space:pre-wrap}
+#shareHistory{border-top:1px solid #ded9eb;padding-top:14px;margin-top:14px}
+@media(max-width:850px){header:has(#mode:not([hidden])) #account,header:has(#mode:not([hidden])) strong{display:none}#tool{min-width:0}#refresh{white-space:nowrap;margin-left:auto}}

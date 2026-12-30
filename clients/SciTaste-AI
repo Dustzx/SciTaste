@@ -1,0 +1,13 @@
+#!/usr/bin/python3 -I
+"""Open the Linux owner panel directly from a graphical file manager."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from station_access import Access
+from station_manager import main
+from workbench_server import HOME
+
+if __name__ == "__main__":
+    main(Access(HOME), tools=True)

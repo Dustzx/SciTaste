@@ -31,3 +31,8 @@ textarea{flex:1;resize:none}.box button{font-size:23px;width:46px;height:46px;pa
 #options>*{flex-shrink:0}
 #options button,#options select{margin:0;padding:5px 10px;font-size:13px;white-space:nowrap}
 #status{max-height:14vh;overflow:auto;overflow-wrap:anywhere}
+#handoff{width:min(92vw,510px);color:inherit;border:0;border-radius:20px;padding:20px}
+#handoff::backdrop{background:#21173366}
+#handoff .box button{font-size:15px;width:auto;height:auto;padding:6px 12px}
+#handoff .box #dismiss{margin-left:0;background:#f1ecfd;color:#573498}
+#preview{white-space:pre-wrap;overflow:auto;max-height:38dvh;padding:10px;margin:10px 0;background:#f6f5fa;border-radius:12px;overflow-wrap:anywhere}

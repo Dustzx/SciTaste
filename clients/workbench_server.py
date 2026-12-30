@@ -2,6 +2,7 @@
 """Loopback workbench. No browser-supplied paths, commands or account overrides."""
 
 import json
+import os
 import base64
 import hashlib
 from pathlib import Path
@@ -13,6 +14,7 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shared_chat import Shared
 from station_access import Access, ScopeError, LIFETIME
 import desktop_accounts
 import desktop_chat as chat
@@ -28,7 +30,10 @@ def issue():
 
 class BrowserSession(chat.Session):
     def policy(self, turn=False):
-        return dict(super().policy(turn), approvalPolicy="never")
+        options = dict(super().policy(turn), approvalPolicy="never")
+        if not turn and getattr(self, "ephemeral", False):
+            options["ephemeral"] = True
+        return options
 
 
 class Codex:
@@ -39,6 +44,8 @@ class Codex:
         return chat.selected()
 
     def threads(self):
+        if not (chat.accounts.SHARED / "state_5.sqlite").is_file():
+            return []
         return desktop_accounts.chats()
 
     def directory(self, tid):
@@ -117,6 +124,21 @@ class Job:
 class Workbench:
     def __init__(self, providers=None):
         self.providers = providers or {"codex": Codex()}
+        if providers is None and os.environ.get("SCITASTE_QWEN_HOME"):
+            from qwen_workbench import Qwen
+
+            try:
+                self.providers["qwen"] = Qwen(os.environ["SCITASTE_QWEN_HOME"])
+            except (OSError, ValueError) as exc:
+                import logging
+
+                logging.warning("未启用 Qwen Code，请检查工作站配置 (%s)", type(exc).__name__)
+        self.managed = None
+        self.default = "codex"
+        if providers is None and not os.environ.get("SCITASTE_QWEN_HOME"):
+            from station_tools import Tools
+
+            self.managed = Tools(HOME)
         self.lock = threading.Lock()
         self.access = Access(HOME)
         self.sessions = {}
@@ -154,16 +176,74 @@ class Workbench:
         self.access.authorize(token, op)
         return result
 
+    def refresh_tools(self):
+        # Only the local owner can change the file. Pin the provider during a turn.
+        if not self.managed or any(job.data["running"] for job in self.jobs.values()):
+            return
+        self.default = "codex"
+        try:
+            config = self.managed.read()
+            if config.get("enabled"):
+                current = self.providers.get("qwen")
+                if not current or current.config != config:
+                    self.providers["qwen"] = self.managed.provider(config)
+                if config["default"] or not self.providers["codex"].account():
+                    self.default = "qwen"
+                return
+        except Exception:
+            import logging
+
+            logging.warning("Qwen 配置不可用，请检查 AI 工具设置")
+        self.providers.pop("qwen", None)
+
     def operation(self, token, client, q, op):
-        if op == "tools":
-            return dict(
-                tools=[
-                    dict(id=k, title=v.title, capabilities=v.capabilities)
-                    for k, v in self.providers.items()
-                ]
+        # Return the original receipt even when the owner disabled the tool
+        # while the last reply was finishing.
+        tool = q.get("tool", "")
+        signature = hashlib.sha256(json.dumps(q, sort_keys=True).encode()).digest()
+        request = q.get("request", "")
+        key = client, tool, request
+        if op in ("send", "status", "stop"):
+            with self.lock:
+                job = self.jobs.get(key)
+                if job:
+                    with job.lock:
+                        if op == "send" and signature != job.signature:
+                            raise chat.ChatError("请求内容已变化，请核对原会话")
+                        if op == "stop" and job.session:
+                            job.session.stop.set()
+                        return job.data.copy()
+                if op != "send":
+                    raise chat.ChatError("未找到发送记录，请核对历史")
+        with self.lock:
+            self.refresh_tools()
+            can_share = (
+                "codex" in self.providers
+                and "qwen" in self.providers
+                and bool(self.providers["codex"].account())
             )
-        tool = q["tool"]
-        provider = self.providers[tool]
+            if op == "tools":
+                return dict(
+                    defaultTool=self.default,
+                    shared=can_share,
+                    tools=[
+                        dict(id=k, title=v.title, capabilities=v.capabilities)
+                        for k, v in self.providers.items()
+                    ],
+                )
+            if tool == "shared" and can_share:
+                provider = Shared(HOME, self.providers, q)
+            elif tool in self.providers:
+                provider = self.providers[tool]
+            else:
+                raise chat.ChatError("助手已停用，请刷新网页后切换")
+        if op == "models" and "models" not in provider.capabilities:
+            raise chat.ChatError("当前助手不支持选择模型")
+        if op == "send" and (
+            (q.get("pictures") and "pictures" not in provider.capabilities)
+            or ((q.get("model") or q.get("effort")) and "models" not in provider.capabilities)
+        ):
+            raise chat.ChatError("当前助手不支持所选附件或模型设置")
         if op == "models":
             account = provider.account()
             if not account or q.get("account") != account:
@@ -178,23 +258,8 @@ class Workbench:
                     for i, t, _, stamp in provider.threads()
                 ],
             )
-        signature = hashlib.sha256(json.dumps(q, sort_keys=True).encode()).digest()
-        request = q.get("request", "")
-        key = client, tool, request
-        if op in ("send", "status", "stop"):
-            if not 16 <= len(request) <= 64:
-                raise ValueError()
-            with self.lock:
-                job = self.jobs.get(key)
-                if job:
-                    with job.lock:
-                        if op == "send" and signature != job.signature:
-                            raise chat.ChatError("请求内容已变化，请核对原会话")
-                        if op == "stop" and job.session:
-                            job.session.stop.set()
-                        return job.data.copy()
-                if op != "send":
-                    raise chat.ChatError("未找到发送记录，请核对历史")
+        if op == "send" and not 16 <= len(request) <= 64:
+            raise ValueError()
         tid = q["id"]
         cwd = provider.directory(tid)
         account = provider.account()
@@ -216,8 +281,15 @@ class Workbench:
                 raise chat.ChatError("工作台有回复正在进行，请稍后再试")
             if sum(k[0] == client for k in self.jobs) >= 128:
                 raise chat.ChatError("请重新配对后继续")
+            self.refresh_tools()
+            if tool == "shared":
+                provider.check(self.providers)
+            elif provider is not self.providers.get(tool):
+                raise chat.ChatError("助手配置已变化，请刷新网页")
             self.access.authorize(token, "send")
             job = Job(provider, account, tid, cwd, q["base"], q["text"])
+            if tool == "shared":
+                job.data["speaker"] = q["target"]
             job.session.model = q.get("model", "")
             job.session.effort = q.get("effort", "")
             if job.session.effort and not job.session.model:

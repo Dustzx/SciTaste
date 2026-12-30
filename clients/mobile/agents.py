@@ -1,6 +1,7 @@
 """One isolated conversation per configured agent. No imports from private deployments."""
 
 import asyncio
+from copy import copy
 import json
 import os
 import shutil
@@ -20,6 +21,15 @@ class Agent:
         self.sequence = 0
         self.progress = ""
         self.events = []
+
+    def fresh(self):
+        # Keep the registered command and sandbox, never inherit a process or transcript.
+        agent = copy(self)
+        agent.process = agent.session = None
+        agent.events = []
+        agent.sequence = 0
+        agent.progress = ""
+        return agent
 
     async def send(self, **body):
         if self.kind == "acp":
@@ -59,14 +69,20 @@ class Agent:
                     ):
                         chunk = update["content"]
                         if chunk["type"] == "text":
-                            self.events.append(chunk["text"])
+                            self.on_text(chunk["text"])
                 continue
             if msg.get("id") == self.sequence:
                 if "error" in msg:
                     raise ProtocolError(method + " 未成功，请检查工作站的登录和权限")
                 return msg["result"]
 
-    async def start(self):
+    def on_text(self, text):
+        self.events.append(text)
+
+    def environment(self):
+        return {k: v for k, v in os.environ.items() if not k.startswith("SCITASTE_")}
+
+    async def start(self, resume=""):
         if not shutil.which(self.command[0]):
             raise ProtocolError("工作站未找到助手程序")
         self.process = await asyncio.create_subprocess_exec(
@@ -76,7 +92,7 @@ class Agent:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
             limit=4 * 1024 * 1024,
-            env={k: v for k, v in os.environ.items() if not k.startswith("SCITASTE_")},
+            env=self.environment(),
         )
         info = dict(name="scitaste_mobile", version="0.1.0")
         if self.kind == "acp":
@@ -85,8 +101,16 @@ class Agent:
             )
             if result["protocolVersion"] != 1:
                 raise ProtocolError("需要 ACP v1")
-            result = await self.call("session/new", cwd=self.workspace, mcpServers=[])
-            self.session = result["sessionId"]
+            if resume:
+                if not result.get("agentCapabilities", {}).get("loadSession"):
+                    raise ProtocolError("助手不支持恢复会话")
+                await self.call("session/load", sessionId=resume, cwd=self.workspace, mcpServers=[])
+                self.session = resume
+            else:
+                result = await self.call("session/new", cwd=self.workspace, mcpServers=[])
+                self.session = result.get("sessionId")
+                if not isinstance(self.session, str) or not self.session:
+                    raise ProtocolError("助手未返回有效的会话编号")
         else:
             await self.call("initialize", clientInfo=info)
             await self.send(method="initialized", params={})
@@ -181,10 +205,21 @@ class Agent:
 
     async def close(self):
         proc, self.process, self.session = self.process, None, None
-        if proc and proc.returncode is None:
+        if proc:
             proc.stdin.close()
             try:
                 await asyncio.wait_for(proc.wait(), 2)
             except asyncio.TimeoutError:
-                proc.kill()
+                if proc.returncode is None:
+                    proc.kill()
                 await proc.wait()
+
+            # A sandbox supervisor can exit before the last child closes its pipe.
+            async def drain():
+                while await proc.stdout.read(65536):
+                    pass
+
+            try:
+                await asyncio.wait_for(drain(), 2)
+            except asyncio.TimeoutError:
+                pass

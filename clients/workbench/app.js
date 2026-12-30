@@ -28,14 +28,89 @@ async function api(op,data={}){
   return result;
 }
 function controls(){
+  sharedControls();
   $('extras').inert=busy||encoding||readOnly;
-  for(const k of ['new','older','tool','logout']) $(k).disabled=busy||encoding;
+  for(const k of ['new','older','tool','mode','logout']) $(k).disabled=busy||encoding;
   $('refresh').disabled=encoding || busy && !request;
   $('text').disabled=busy || encoding || readOnly;
   $('send').disabled=readOnly || encoding || (busy ? !request : !ready || !account || !$('text').value.trim());
   $('send').textContent=request?'停止':'发送 ↑';
   $('list').inert=busy||encoding;
 }
+const toolName = name=>name==='qwen'?'Qwen Code':'Codex';
+const otherTool = name=>name==='qwen'?'codex':'qwen';
+function displayedPairs(){
+  const pairs=[];
+  let question='';
+  for(const el of $('messages').querySelectorAll('article.user, article.assistant, article.info')){
+    if(el.matches('.user'))question=el.textContent;
+    if(el.matches('.info'))question='';
+    if(el.matches('.assistant')&&question){
+      pairs.push([question,el.dataset.speaker||tool,el.textContent]);
+      question='';
+    }
+  }
+  return pairs.slice(-12);
+}
+function sharedControls(){
+  const shared=tool==='shared', collab=shared && $('mode').value==='review';
+  $('carry').hidden=readOnly||shared||$('mode').hidden||!id;
+  $('carry').disabled=busy||!ready;
+  $('review').hidden=$('merge').hidden=readOnly||!collab;
+  $('review').disabled=$('merge').disabled=!id||busy||!ready;
+  $('scopeHint').hidden=!shared;
+  $('scopeHint').textContent=shared?(collab?'协作 · ':'共享 · ')+toolName($('tool').value)+' 接收本条，发送前可选历史':'';
+  $('empty').querySelector('p').textContent=readOnly?'请在对话列表中选择一条记录。':
+    shared?'在顶部选择本轮助手。切换助手保留同一条对话，发送前可预览历史。':'新对话使用独立工作目录，也可以选择左侧的原会话继续。';
+}
+function reviewTask(merge){
+  const pairs=displayedPairs();
+  if(!pairs.length)return note('需要一轮完整问答');
+  if($('text').value.trim())return note('请先处理当前草稿');
+  const last=pairs[pairs.length-1][1];
+  $('tool').value=store.target=otherTool(last);
+  $('text').value=merge?'请综合之前的回答和复核意见，说明分歧、证据与最终建议。':
+    '请独立复核 '+toolName(last)+' 上一条回答，指出具体错误、缺失证据，并给出修正建议。';
+  $('text').dispatchEvent(new Event('input'));
+  $('text').focus();
+}
+$('review').onclick=()=>reviewTask(false);
+$('merge').onclick=()=>reviewTask(true);
+function previewTurn(text){
+  const target=$('tool').value, pairs=displayedPairs();
+  const modal=$('shareDialog'), count=$('shareCount');
+  $('recipient').textContent='发送给 '+toolName(target);
+  $('shareText').textContent=text;
+  count.replaceChildren();
+  for(let n=pairs.length;n>=0;n--)count.add(new Option(n?'最近 '+n+' 轮':'仅本条消息',String(n)));
+  count.value=String(Math.min(pairs.length,6));
+  let selected;
+  count.onchange=()=>{
+    selected=pairs.slice(pairs.length-Number(count.value));
+    $('shareHistory').textContent=selected.map(([q,s,a])=>'我\n'+q+'\n\n'+toolName(s)+'\n'+a).join('\n\n');
+    $('shareHistory').hidden=!selected.length;
+    const tooLong=JSON.stringify(selected).length+text.length+128+selected.length*28>64000;
+    $('shareBody').scrollTop=0;
+    $('shareOK').disabled=tooLong;
+    $('shareNote').textContent=tooLong?'内容过长，请减少轮数或缩短本次消息。':
+      '将发送下列文字并保存到工作站共享对话。已配对设备按原权限访问。请检查敏感内容，调用可能计费。';
+  };
+  count.onchange();
+  return new Promise(resolve=>{
+    modal.returnValue='';
+    modal.onclose=()=>{
+      const ok=modal.returnValue==='send';
+      $('shareHistory').textContent=$('shareText').textContent='';
+      modal.onclose=count.onchange=null;
+      resolve(ok?{target,context:JSON.stringify(selected),consent:target}:null);
+    };
+    modal.showModal();
+    $('shareCancel').focus();
+  });
+}
+$('shareCancel').onclick=()=>$('shareDialog').close();
+$('shareOK').onclick=()=>$('shareDialog').close('send');
+
 const slot = () => 'draft:'+JSON.stringify([tool,account,id]);
 $('text').oninput=()=>{store.setItem(slot(),$('text').value);controls()};
 $('text').onkeydown=e=>{
@@ -47,6 +122,11 @@ $('text').onkeydown=e=>{
 // Binary drafts stay in this window. Text files become visible, editable text.
 const photos=new Map(), choices=new Map();
 let capabilities=[], encoding=false;
+const currentSlot=()=>JSON.stringify(['current',tool,account]);
+function rememberThread(){
+  store.current=id;
+  store.setItem(currentSlot(),id);
+}
 function updateTools(){
   $('attach').hidden=!capabilities.includes('pictures') || readOnly;
   $('modelLoad').hidden=!capabilities.includes('models') || readOnly;
@@ -162,7 +242,7 @@ function signalReply(){
   try{if(window.Notification?.permission==='granted')new Notification('SciTaste',{body:'有一条新回复',tag:'scitaste-reply'})}catch{}
 }
 $('me').onclick=()=>{
-  $('myAccount').textContent='当前账号　'+(account||'暂未选择');
+  $('myAccount').textContent='当前账号　'+($('account').textContent||'暂未选择');
   $('myGrant').textContent=$('access').textContent;
   $('alerts').checked=store.alerts==='on';
   $('shortcut').value=store.shortcut||'enter';
@@ -213,11 +293,13 @@ function list(){
 }
 async function refresh(){
   generation++;
-  const data=await api('list');
+  applyList(await api('list'));
+}
+function applyList(data){
   threads=data.threads;
   syncLabel();
   account=data.account;
-  $('account').textContent=account || '请在桌面版选择账号';
+  $('account').textContent=tool==='shared'?'共享文字对话':account || '请在桌面版选择账号';
   list();
 }
 // Match Android's plain-text quote envelope. Only an explicit send submits it.
@@ -280,10 +362,17 @@ function messageActions(article, mine, text){
 function quoteOnly(value){
   return value.startsWith('【引用 · ') && value.trimEnd().endsWith('\n\n【本次消息】');
 }
-function append(role,text,parent=$('messages')){
+function append(role,text,parent=$('messages'),speaker='',imported=false){
   const a=document.createElement('article');
   const mine=['user','user-phone','user-computer'].includes(role);
   a.className=mine?'user':role;
+  if(speaker && role==='assistant'){
+    a.dataset.speaker=speaker;
+    const label=document.createElement('div');
+    label.className='author '+speaker;
+    label.textContent=toolName(speaker)+(imported==='pending'?' · 待确认':imported?' · 已带入':'');
+    parent.append(label);
+  }
   a.textContent=text;
   if(role==='activity'||role==='progress'){
     let log=parent.lastElementChild;
@@ -314,7 +403,7 @@ function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 async function history(older){
   const page=await api('history',{id,cursor:older?cursor:''});
   const frag=document.createDocumentFragment();
-  for(const [role,text] of page.messages) append(role,text,frag);
+  for(const [role,text,speaker,imported] of page.messages)append(role,text,frag,speaker,imported);
   const old=$('feed').scrollHeight;
   $('messages').prepend(frag);
   cursor=page.cursor;
@@ -328,7 +417,7 @@ async function openThread(next, resume=false){
   olderLoaded=false; followUp=false;
   loadedStamp=stamp(threads,next);
   busy=true; ready=false; id=next; base=cursor='';
-  store.current=id;
+  rememberThread();
   $('rail').classList.remove('show');
   $('messages').replaceChildren();
   $('empty').hidden=!!id;
@@ -364,7 +453,7 @@ async function monitor(key,initial){
         photos.delete(previous);
         store.removeItem(previous);
         $('text').value='';
-        id=store.current=data.id;
+        id=data.id;rememberThread();
         base=data.turn;
         if(previous!==slot()&&pref){choices.delete(previous);choices.set(slot(),pref)}
         updateTools();
@@ -380,14 +469,22 @@ async function monitor(key,initial){
       data=await api('status',{request:key});
     }
     $('live').hidden=true;
-    if(data.answer){append('assistant',data.answer);signalReply()}
+    if(data.answer){append('assistant',data.answer,$('messages'),data.speaker);signalReply()}
     if(data.error && data.turn)append('info',data.error);
     note(data.error || '已完成');
     if(followLatest)bottom();
     delete store.job;
-    request='';busy=false;
+    request='';
     ready=!data.error || !data.turn;
-    await refresh();
+    try{
+      await refresh();
+      if(tool==='shared' && id){
+        const outcome=$('status').textContent;
+        busy=false;
+        await openThread(id);
+        if(ready)note(outcome);
+      }
+    }finally{busy=false}
     loadedStamp=stamp(threads,id);
   }catch(e){
     note(e.message+' · 请刷新核对，未自动重发');
@@ -403,13 +500,16 @@ $('send').onclick=async()=>{
   const text=$('text').value.trim();
   if(!text||busy||encoding||!ready)return;
   if(quoteOnly(text))return note('请填写本次消息');
-  busy=true;controls();note('正在发送…');
+  busy=true;controls();
+  const sharing=tool==='shared'?await previewTurn(text):{};
+  if(!sharing){busy=false;controls();note('已取消，未发送');return}
+  note('正在发送…');
   const key=store.job=crypto.randomUUID();
   try{
     const extras={}, pref=choices.get(slot());
     if(pref?.model){extras.model=pref.model;extras.effort=pref.effort}
     if(photos.has(slot()))extras.pictures=photos.get(slot()).map(item=>item.url).join('|');
-    const initial=await api('send',{request:key,id,base,text,account,...extras});
+    const initial=await api('send',{request:key,id,base,text,account,...extras,...sharing});
     await monitor(key,initial);
   }catch(e){
     busy=false; delete store.job; ready=false;
@@ -425,7 +525,15 @@ $('refresh').onclick=async()=>{
   if(request)return monitor(request);
   if(busy)return;
   busy=true;controls();
-  try{await refresh();busy=false;await openThread(id)}
+  try{
+    const {tools,shared}=await api('tools');
+    if(!!shared!==!$('mode').hidden || tools.map(t=>t.id).join()!==Array.from($('tool').options,o=>o.value).join()){
+      await init();
+      return;
+    }
+    const previous=account;
+    await refresh();busy=false;await openThread(account===previous?id:'');
+  }
   catch(e){busy=false;controls();note(e.message)}
 };
 $('new').onclick=()=>openThread('');
@@ -447,18 +555,75 @@ async function init(){
     $('empty').querySelector('h1').textContent='查看历史会话';
     $('empty').querySelector('p').textContent='从对话列表中选择一条记录。';
   }
-  const {tools}=await api('tools');
+  const {tools,defaultTool,shared}=await api('tools');
+  $('mode').hidden=!shared;
+  $('toolHint').textContent=pairing.kind==='standalone'?'本机模式仅支持 Codex。':'在 Linux 桌面「设备与连接 → AI 工具」配置助手后，点击顶部「刷新」。';
+  $('availableTools').textContent=tools.map(t=>t.title+(t.id===defaultTool?'（默认）':'')).join(' · ');
   $('tool').replaceChildren(...tools.map(t=>new Option(t.title,t.id)));
-  tool=$('tool').value;
-  capabilities=tools.find(t=>t.id===tool)?.capabilities||[];
-  await refresh();
+  const saved=store.tool||defaultTool||'codex';
+  $('mode').value=shared&&saved==='shared'?(store.mode==='review'?'review':'shared'):'solo';
+  if(store.job && !(saved==='shared'&&shared) && !tools.some(t=>t.id===saved)){
+    delete store.job;
+    store.current='';
+    $('err').textContent='原助手已停用，请在工作站核对上一轮结果。';
+    throw Error($('err').textContent);
+  }
+  if(saved==='shared' && shared)$('tool').value=store.target||'codex';
+  else if(tools.some(t=>t.id===saved))$('tool').value=saved;
+  else if(defaultTool)$('tool').value=defaultTool;
+  async function activate(resume,carry=null){
+    const next=$('mode').value==='solo'?$('tool').value:'shared';
+    busy=true;controls();generation++;
+    try{
+      // Commit the selection only after the new list arrives. A failed switch
+      // leaves the old thread, draft, attachments and capabilities together.
+      const data=await api('list',{tool:next});
+      tool=store.tool=next;
+      store.mode=$('mode').value;
+      store.target=$('tool').value;
+      capabilities=tools.find(t=>t.id===tool)?.capabilities||[];
+      $('search').value='';
+      applyList(data);
+      busy=false;
+      const last=store.getItem(currentSlot())||'';
+      await openThread(carry?'':resume && store.job ? store.current||'' : last,resume);
+      if(carry){
+        for(const [q,s,a] of carry){
+          append('user',q);
+          append('assistant',a,$('messages'),s,'pending');
+        }
+        note('已暂存最近 '+carry.length+' 轮。发送前可选轮数，原对话不变。');
+        bottom();
+      }
+    }catch(e){
+      $('tool').value=store.target||tool;
+      $('mode').value=store.mode||'solo';
+      busy=false;controls();
+      if(resume)throw e;
+      note('切换失败 · '+e.message);
+    }
+  }
+  $('tool').onchange=()=>{
+    if(tool!=='shared')return activate(false);
+    store.target=$('tool').value;
+    sharedControls();
+  };
+  $('mode').onchange=()=>{
+    if(tool==='shared'&&$('mode').value!=='solo'){
+      store.mode=$('mode').value;sharedControls();return;
+    }
+    return activate(false);
+  };
+  $('carry').onclick=()=>{
+    const pairs=displayedPairs();
+    if(!pairs.length)return note('当前没有可带入的完整文字问答');
+    $('mode').value='shared';$('tool').value=otherTool(tool);
+    return activate(false,pairs);
+  };
   $('gate').hidden=true;$('app').hidden=false;
-  await openThread(store.current||'',true);
+  try{await activate(true)}
+  catch(e){$('gate').hidden=false;$('app').hidden=true;throw e}
 }
-$('tool').onchange=async()=>{
-  tool=$('tool').value;
-  await refresh();await openThread('');
-};
 $('pair').onsubmit=async e=>{
   e.preventDefault();
   try{
@@ -506,7 +671,7 @@ async function syncThreads(){
         ready=false;controls();syncLabel('有新消息 · 刷新核对后再发送',true);return;
       }
       const frag=document.createDocumentFragment();
-      for(const [role,text] of page.messages)append(role,text,frag);
+      for(const [role,text,speaker,imported] of page.messages)append(role,text,frag,speaker,imported);
       $('messages').replaceChildren(frag);
       base=page.base;cursor=page.cursor;$('older').hidden=!cursor;
       bottom();

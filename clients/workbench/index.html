@@ -29,6 +29,7 @@
  </aside>
  <main>
  <header><button id="menu" aria-label="展开或收起对话">☰</button><strong>工作台</strong>
+ <select id="mode" hidden aria-label="对话模式"><option value="solo">独立</option><option value="shared">共享</option><option value="review">协作</option></select>
  <select id="tool" aria-label="AI 工具"></select><span id="account"></span><button id="refresh">刷新</button></header>
  <div id="feed"><div id="content">
  <button id="older" hidden>查看更早的消息</button>
@@ -38,6 +39,9 @@
  <footer><div id="status" role="status"></div>
  <div id="viewOnly" hidden>只读配对 · 可查看历史，发送和停止均未授权</div><div class="composer"><div id="extras">
  <input id="files" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,.txt,.md,.csv,.json,.log,.py,.tex">
+ <button id="carry" hidden type="button">转到共享对话</button>
+ <button id="review" hidden type="button">交叉复核</button><button id="merge" hidden type="button">综合结论</button>
+ <small id="scopeHint" hidden></small>
  <button id="attach" hidden type="button">＋ 附件</button>
  <button id="modelLoad" hidden type="button">选择模型</button>
  <select id="model" aria-label="模型" hidden></select><select id="effort" aria-label="思考深度" hidden></select>
@@ -45,9 +49,15 @@
  <div class="bar"><small>只读沙箱 · 网页不批准额外权限</small><button id="send" class="primary">发送 ↑</button></div></div></footer>
  </main>
 </div>
+<dialog id="shareDialog" aria-labelledby="recipient">
+ <h2 id="recipient"></h2><p id="shareNote"></p>
+ <label>带入历史　<select id="shareCount"></select></label>
+ <div id="shareBody"><strong>本次消息</strong><div id="shareText"></div><div id="shareHistory"></div></div>
+ <div class="railLine"><button id="shareCancel">取消</button><button id="shareOK" class="primary">确认并发送</button></div>
+</dialog>
 <dialog id="settings" aria-label="我的">
  <div class="railLine"><strong>我的</strong><button id="doneSettings">完成</button></div>
- <h3>Personal AI</h3><p id="myAccount"></p>
+ <h3>AI 工具</h3><p id="availableTools"></p><small id="toolHint"></small><p id="myAccount"></p>
  <button id="setModel">模型与思考深度</button>
  <p><label>发送快捷键　<select id="shortcut"><option value="enter">Enter</option><option value="ctrl">Ctrl / ⌘ + Enter</option></select></label></p>
  <p><label><input type="checkbox" id="alerts"> 后台回复完成时提示</label></p>

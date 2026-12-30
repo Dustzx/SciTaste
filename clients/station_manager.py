@@ -127,7 +127,7 @@ class Manager(Gtk.Window):
         self.access = access
         self.set_name("station")
         self.set_icon_from_file(str(ROOT / "workbench" / "brand.png"))
-        self.set_default_size(760, 610)
+        self.set_default_size(760, 710)
         self.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.style = Gtk.CssProvider()
         self.style.load_from_data(CSS)
@@ -153,16 +153,20 @@ class Manager(Gtk.Window):
         self.devices = box()
         self.wizard = box()
         self.station = box()
+        from station_tools_ui import Panel
+
+        self.note = label("", "muted")
+        self.tools = Panel(self)
         for name, title, content in [
             ("devices", "授权管理", self.devices),
             ("connect", "连接设备", self.wizard),
+            ("tools", "AI 工具", self.tools.view),
             ("install", "部署与检查", self.station),
         ]:
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroll.add(content)
             self.stack.add_titled(scroll, name, title)
-        self.note = label("", "muted")
         shell.add(self.note)
         self.build_devices()
         self.build_wizard()
@@ -184,6 +188,10 @@ class Manager(Gtk.Window):
         self.note.set_text("")
         self.hide_code()
         self.refresh()
+        self.tools.key.set_text("")
+        if self.stack.get_visible_child_name() == "tools":
+            self.tools.feedback.set_text("")
+            self.tools.load()
         if self.stack.get_visible_child_name() == "install":
             self.check()
 
@@ -434,10 +442,12 @@ class Manager(Gtk.Window):
         return False
 
 
-def main(access):
+def main(access, tools=False):
     if not Gtk.init_check()[0]:
         raise SystemExit("请在图形桌面打开，终端可运行 scitaste-workbench devices")
     window = Manager(access)
+    if tools:
+        window.stack.set_visible_child_name("tools")
     window.connect("destroy", lambda *_: Gtk.main_quit())
     window.present()
     Gtk.main()
