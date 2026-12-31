@@ -4,6 +4,7 @@ const labels = {demo:'本地演示',codex:'Codex',qwen:'Qwen Code',acp:'ACP 助�
 let key='', states={}, current;
 const input=$('textarea');
 function leave(){
+  $('#desk').close();$('#cards').replaceChildren();
   key='';states={};current=null;
   if($('#handoff').open)$('#handoff').close('cancel');
   try{sessionStorage.removeItem('stationDemo')}catch{}
@@ -11,7 +12,7 @@ function leave(){
   $('#tray').replaceChildren();$('#model').replaceChildren();$('#effort').replaceChildren();
   $('#messages').replaceChildren();
   $('#login').reset();$('#compose').reset();
-  $('#leave').hidden=$('#chat').hidden=true;
+  $('#deskOpen').hidden=$('#leave').hidden=$('#chat').hidden=true;
   $('#pair').hidden=false;
 }
 async function request(path, data={}){
@@ -260,7 +261,7 @@ $('#login').onsubmit=async e=>{
     current=states[agents[0]];$('#key').value='';
     await syncHistory();
     if(!current)return;
-    $('#pair').hidden=true;$('#leave').hidden=$('#chat').hidden=false;draw();
+    $('#pair').hidden=true;$('#deskOpen').hidden=$('#leave').hidden=$('#chat').hidden=false;draw();
   }catch(err){$('#error').textContent=err.message;}
   finally{$('#login button').disabled=false;}
 };
@@ -373,4 +374,46 @@ if(location.hostname==='127.0.0.1'){
     else demo=sessionStorage.getItem('stationDemo');
   }catch{}
   if(demo){$('#key').value=demo;$('#login').requestSubmit();}
+}
+
+const desk=$('#desk');
+let deskPage='home', deskVersion=-1, deskPending=false;
+$('#deskOpen').onclick=()=>{desk.showModal();loadDesk('home');};
+$('#deskHome').onclick=()=>loadDesk('home');
+$('#deskReload').onclick=()=>loadDesk(deskPage);
+$('#deskClose').onclick=()=>desk.close();
+async function loadDesk(page,op='',text=''){
+  if(deskPending)return;
+  deskPending=true;
+  const status=$('#deskStatus'), cards=$('#cards');
+  status.textContent='正在连接工作站…';
+  cards.inert=true;
+  try{
+    const result=await request('/desk',{page,op,text,version:String(deskVersion)});
+    if(!desk.open)return;
+    deskPage=page;deskVersion=result.version;
+    cards.replaceChildren();
+    for(const card of result.cards){
+      const item=document.createElement('section');
+      const title=document.createElement('strong'),body=document.createElement('p');
+      title.textContent=card.title;body.textContent=card.body;
+      item.append(title,body);
+      for(const action of card.actions){
+        const btn=document.createElement('button');
+        btn.textContent=action.label;
+        btn.onclick=()=>{
+          if(action.op.startsWith('go/'))return loadDesk(action.op.slice(3));
+          const value=action.hint?prompt(action.hint):'';
+          if(action.hint&&!value?.trim())return;
+          if(action.confirm&&!confirm(action.confirm+'\n\n'+value))return;
+          loadDesk(page,action.op,value);
+        };
+        item.append(btn);
+      }
+      cards.append(item);
+    }
+    status.textContent='';
+    if(!op)desk.scrollTop=0;
+  }catch(e){status.textContent=e.message+' · 请刷新核对，工作站需为 0.5.0 或以上。';}
+  finally{deskPending=false;cards.inert=false;}
 }

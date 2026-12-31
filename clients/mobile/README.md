@@ -1,4 +1,15 @@
-# SciTaste Mobile · 0.4.3 · Source preview
+# SciTaste Mobile · 0.5.0 · Source preview
+
+## 科研工作台
+
+下载[同版 Station 和手机应用](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0)。电脑上运行 `python3 SciTaste-Station.pyz --history personal`。手机扫码，电脑浏览器打开终端给出的本机对话地址并输入连接码。Android 和浏览器点「科研台」，iOS 点「科研工作台」。Windows 可使用 `py -3` 代替 `python3`，启动器需要 Python 3.10+ 和 OpenSSL。
+
+1. 打开 Skill 管理，为群聊启用一条提示技能。也可以添加自定义提示、分开给 Tavi 和群聊启停。这里不会安装或执行仓库的技能脚本。
+2. 在多窗口群聊里先问实验窗口，再让写作窗口或绘图窗口接续。每次只请求一个角色，确认框显示会发给该平台的指令和最近三轮历史（每条回答最多取前 1200 字）。角色按轮创建独立会话，不操控已有桌面窗口。Tavi 有独立对话与待办，待办仅站内显示。工作台各保留 12 轮，换端后点刷新。
+3. 默认是本地回显。真实平台需在电脑配置，例如 `python3 SciTaste-Station.pyz --history personal --workspace /path/to/sandbox --codex --codex-profile lab=/absolute/path/to/codex-home`。仅传入信任且已登录的独立 Codex 目录，可重复提供不同别名。另可使用 `--qwen ROOT`。在「AI 平台与账号」分别为各角色选平台，手动切换工作台共用的 Codex 账号或查询当前限额。普通对话仍用原账号。没有 Qwen 余额查询和自动轮换。
+4. 「站内社区」只在配对设备间共享帖子与评论。「研究岛社区」可用 `--community-origin https://your-hub.example` 接入自建服务中心，默认仅读公开动态。添加 `--community-user 用户名` 并在电脑终端输入密码后，所有配对端均可使用该身份确认公开发帖。只连接可信服务。公开内容不会随本地清空而删除。
+
+所有配对端都有工作台写权限，并能使用启用的账号。不要向其他人分享配对码或使用含私密数据的工作目录。模型调用可能计费。切换平台前检查发送预览。省略 `--history` 时本地工作台仅存于内存，启用后明文存于同一工作站数据库。此版没有后台主动推送、研究岛地图或独立桌面应用联动。
 
 [参与功能共创与 PR 评审](CONTRIBUTING.md)
 
@@ -40,7 +51,7 @@ python3 server.py --workspace "$HOME/scitaste-sandbox" --codex --qwen "$HOME/.lo
 2. 在第一端发送一条消息，确认第二端在几秒内出现完整问答。在第二端继续发送，第一端的未发送草稿会保留。
 3. 刷新后重新输入连接码即可恢复记录。本机 `start.py` 回显演示在当前标签页自动恢复。点击「断开」清空本页。选择「新对话」会清除此会话在所有相连浏览器的近期记录。
 
-**配对安卓、iPhone 或 iPad**。使用同版本 0.4.3 客户端和工作站。源码安装依赖后在本目录执行 `python3 server.py --pair --history personal`，或运行 `python3 SciTaste-Station.pyz --history personal`。每台手机分别扫码，第二台请刷新电脑配对页并点生成新码。电脑浏览器使用终端的本机对话地址与连接码。所有已配对设备拥有相同访问权。重启会使旧连接凭据全部失效，需重新配对。
+**配对安卓、iPhone 或 iPad**。使用同版本 0.5.0 客户端和工作站。源码安装依赖后在本目录执行 `python3 server.py --pair --history personal`，或运行 `python3 SciTaste-Station.pyz --history personal`。每台手机分别扫码，第二台请刷新电脑配对页并点生成新码。电脑浏览器使用终端的本机对话地址与连接码。所有已配对设备拥有相同访问权。重启会使旧连接凭据全部失效，需重新配对。
 
 **账号发现**。需要在服务中心显示此工作站时，登录「我的设备」登记工作站。在上述命令末尾追加 `--hub-origin http://127.0.0.1:18769`（按实际可信回环入口或 HTTPS 地址替换），按提示输入登记码。以后用同一命令启动即可复用登记。其他端在同一服务中心登录同一账号后可查看在线列表。移除登记会停止上报，手机配对需在工作站另行撤销。账号发现不提供网络中继。
 

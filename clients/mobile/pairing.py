@@ -182,7 +182,16 @@ def start(stack, server):
     stack.callback(server.shutdown)
 
 
-def serve(agents, port, handler, addresses=None, advertise=None, launch=True, transcripts=None):
+def serve(
+    agents,
+    port,
+    handler,
+    addresses=None,
+    advertise=None,
+    launch=True,
+    transcripts=None,
+    island=None,
+):
     if transcripts is None:
         from server import conversations
 
@@ -219,10 +228,14 @@ def serve(agents, port, handler, addresses=None, advertise=None, launch=True, tr
         stack.callback(stop)
         browser = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         browser.auth, browser.agents, browser.locks, browser.loop = token, agents, locks, loop
+        from desk import Desk
+
         browser.transcripts = transcripts
+        browser.desk = Desk(next(iter(transcripts.values())).archive, island)
         start(stack, browser)
         for s in sockets:
             s.transcripts = transcripts
+            s.desk = browser.desk
             s.auth, s.ticket, s.agents, s.locks, s.loop = token, ticket, agents, locks, loop
             s.socket = ctx.wrap_socket(s.socket, server_side=True, do_handshake_on_connect=False)
             start(stack, s)

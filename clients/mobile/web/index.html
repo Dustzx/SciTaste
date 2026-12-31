@@ -8,7 +8,7 @@
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
-<header><img src="/icon.png" alt="" width="36" height="36"><strong>SciTaste</strong><button id="leave" hidden>断开</button></header>
+<header><img src="/icon.png" alt="" width="36" height="36"><strong>SciTaste</strong><button id="deskOpen" hidden>科研台</button><button id="leave" hidden>断开</button></header>
 <main id="pair">
 <small>SCITASTE &nbsp; / &nbsp; MOBILE</small>
 <h1>连接工作站</h1>
@@ -30,5 +30,9 @@
 <label>带入历史 <select id="rounds"></select></label>
 <div id="preview"></div>
 <div class="box"><button id="dismiss">取消</button><button id="approve">确认并发送</button></div>
+</dialog>
+<dialog id="desk" aria-label="科研工作台">
+<div class="deskbar"><button id="deskHome">工作台</button><button id="deskReload">刷新</button><button id="deskClose">返回对话</button></div>
+<p role="status" id="deskStatus"></p><div id="cards"></div>
 </dialog>
 </html>

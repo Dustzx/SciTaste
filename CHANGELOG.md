@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Share Research Desk across Open 0.5.0 Android, iOS and the station browser. Add Tavi tasks, role chat, scoped prompt skills, opt-in Codex profiles, private posts and optional Research Island access.
+
 
 - Introduce the Android mobile feature tour in both READMEs and point Open downloads to the matching 0.4.3 app and station.
 

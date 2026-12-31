@@ -18,6 +18,8 @@ def call(origin, op, data, key=None):
     if not re.fullmatch(r"(?:https://[a-zA-Z0-9.-]+|http://127\.0\.0\.1)(?::[0-9]{1,5})?", origin):
         raise ValueError("需要 HTTPS 服务地址或本机回环地址")
     headers = {"Content-Type": "application/json"}
+    if op in ("feed", "skills", "login", "logout", "post"):
+        headers["Origin"] = origin
     if key:
         headers["Authorization"] = "Bearer " + key
     req = urllib.request.Request(origin + "/v1/" + op, json.dumps(data).encode(), headers)
@@ -25,7 +27,7 @@ def call(origin, op, data, key=None):
     if origin.startswith("http://127.0.0.1"):
         handlers.append(urllib.request.ProxyHandler({}))
     with urllib.request.build_opener(*handlers).open(req, timeout=10) as res:
-        return json.loads(res.read(2048))
+        return json.loads(res.read(131072 if op in ("feed", "skills") else 2048))
 
 
 def confirm(origin, device, access, request, prompt=input):

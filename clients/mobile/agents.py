@@ -80,7 +80,12 @@ class Agent:
         self.events.append(text)
 
     def environment(self):
-        return {k: v for k, v in os.environ.items() if not k.startswith("SCITASTE_")}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("SCITASTE_")}
+        if self.kind == "codex" and getattr(self, "codex_home", None):
+            env["CODEX_HOME"] = self.codex_home
+            for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+                env.pop(key, None)
+        return env
 
     async def start(self, resume=""):
         if not shutil.which(self.command[0]):

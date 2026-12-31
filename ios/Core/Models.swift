@@ -94,3 +94,13 @@ struct BoardRequest: Encodable {
     var title, body, target, nonce, pr: String?
     var index: Int?
 }
+
+struct DeskAction: Decodable, Identifiable {
+    let label, op, hint, confirm: String
+    var id: String { op }
+}
+
+struct DeskCard: Decodable {
+    let title, body: String
+    let actions: [DeskAction]
+}

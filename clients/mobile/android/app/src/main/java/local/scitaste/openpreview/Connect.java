@@ -276,7 +276,7 @@ public final class Connect extends Activity {
     void chat(){
         init();
         LinearLayout top=new LinearLayout(this);page.addView(top,-1,-2);
-        top.addView(label("SciTaste Open",21,INK),new LinearLayout.LayoutParams(0,-2,1));
+        top.addView(button("科研台",false,v->desk("home","",-1,"")),new LinearLayout.LayoutParams(0,-2,1));
         Button guideButton=button("指引",false);
         guideButton.setOnClickListener(v->showGuide(false,0));top.addView(guideButton);
         ((LinearLayout.LayoutParams)guideButton.getLayoutParams()).rightMargin=dp(6);
@@ -473,5 +473,64 @@ public final class Connect extends Activity {
                 });
             }
         }).start();
+    }
+    AlertDialog panel;
+    void desk(String section,String op,int rev,String text){
+        final Link station=link;
+        if(panel!=null)panel.dismiss();
+        panel=new AlertDialog.Builder(this).setMessage("正在连接工作站…").setNegativeButton("关闭",null).show();
+        AlertDialog loading=panel;
+        new Thread(()->{
+            try{
+                JSONObject request=new JSONObject().put("page",section).put("op",op)
+                    .put("version",String.valueOf(rev)).put("text",text);
+                JSONObject result=new JSONObject(station.call("/desk",request));
+                runOnUiThread(()->{
+                    if(isDestroyed()||station!=link||!loading.isShowing())return;
+                    loading.dismiss();
+                    showDesk(section,result);
+                });
+            }catch(Exception e){
+                runOnUiThread(()->{
+                    if(!isDestroyed()&&loading.isShowing())loading.setMessage("请检查连接并使用 0.5.0 工作站。未自动重发。");
+                });
+            }
+        }).start();
+    }
+    void showDesk(String section,JSONObject result){
+        LinearLayout stack=column();stack.setPadding(dp(16),0,dp(16),dp(8));
+        ScrollView view=new ScrollView(this);view.addView(stack);
+        JSONArray cards=result.optJSONArray("cards");
+        if(cards==null)stack.addView(label(result.optString("error","请刷新核对"),16,INK));
+        int rev=result.optInt("version",-1);
+        for(int i=0;cards!=null&&i<cards.length();i++){
+            JSONObject card=cards.optJSONObject(i);
+            stack.addView(label(card.optString("title"),18,PURPLE));
+            TextView body=label(card.optString("body"),15,INK);
+            body.setTextIsSelectable(true);stack.addView(body);
+            JSONArray actions=card.optJSONArray("actions");
+            for(int k=0;k<actions.length();k++){
+                JSONObject a=actions.optJSONObject(k);
+                Button b=button(a.optString("label"),k==0,v->deskAction(section,rev,a));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+                lp.bottomMargin=dp(6);stack.addView(b,lp);
+            }
+        }
+        panel=new AlertDialog.Builder(this).setView(view).setPositiveButton("返回对话",null)
+            .setNegativeButton("工作台",(d,i)->desk("home","",-1,""))
+            .setNeutralButton("刷新",(d,i)->desk(section,"",-1,"")).show();
+    }
+    void deskAction(String page,int rev,JSONObject a){
+        String op=a.optString("op"),hint=a.optString("hint"),check=a.optString("confirm");
+        if(op.startsWith("go/")){desk(op.substring(3),"",-1,"");return;}
+        if(hint.isEmpty()&&check.isEmpty()){desk(page,op,rev,"");return;}
+        EditText editor=field(hint);
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(a.optString("label")).setNegativeButton("取消",null);
+        if(!hint.isEmpty())dialog.setView(editor);
+        if(!check.isEmpty())dialog.setMessage(check);
+        dialog.setPositiveButton("确认",(d,i)->{
+            String value=editor.getText().toString().trim();
+            if(hint.isEmpty()||!value.isEmpty())desk(page,op,rev,value);
+        }).show();
     }
 }

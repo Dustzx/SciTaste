@@ -1,6 +1,11 @@
 import XCTest
 @testable import SciTaste
 final class CoreTests: XCTestCase {
+    func testDesk() throws {
+        let json = #"{"title":"Tavi","body":"note","actions":[{"label":"Ask","op":"tavi","confirm":"Review","hint":"Question"}]}"#
+        let card = try JSONDecoder().decode(DeskCard.self, from: Data(json.utf8))
+        XCTAssertEqual(card.actions.first?.op, "tavi")
+    }
     func testTicket() throws {
         let pin = String(repeating: "a", count: 64)
         let code = String(repeating: "_", count: 32)
