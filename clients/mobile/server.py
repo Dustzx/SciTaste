@@ -36,6 +36,40 @@ ASSETS = {
 }
 
 
+class Transcript:
+    """A bounded, in-memory view of completed turns in one browser conversation."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.version = 0
+        self.turns = []
+        self.receiver = ""
+        self.trimmed = False
+
+    def snapshot(self, known=None):
+        result = {"version": self.version}
+        if known != self.version:
+            result.update(turns=self.turns.copy(), receiver=self.receiver, trimmed=self.trimmed)
+        return result
+
+    def append(self, question, answer, author, shared):
+        self.receiver = author if shared else ""
+        if len(question) + len(answer) > 250000:
+            answer = answer[:240000] + "（超长回复已截断）"
+            self.trimmed = True
+        self.turns.append([question, answer, author])
+        while len(self.turns) > 50 or sum(len(q) + len(a) for q, a, _ in self.turns) > 250000:
+            self.turns.pop(0)
+            self.trimmed = True
+        self.version += 1
+
+    def clear(self):
+        self.version += 1
+        self.turns.clear()
+        self.receiver = ""
+        self.trimmed = False
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 12
 
@@ -88,13 +122,43 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, {"error": "社区暂不可用"})
         if self.path == "/agents":
             return self.reply(200, list(s.agents))
-        if self.path not in ("/ask", "/shared", "/reset", "/models", "/progress"):
+        if self.path not in ("/ask", "/shared", "/reset", "/models", "/progress", "/history"):
             return self.reply(404, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 2500000:
                 raise ValueError
             data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError
+            sync = self.path == "/history" or "version" in data
+            log = None
+            if sync:
+                if not hasattr(s, "transcripts"):
+                    return self.reply(404, {})
+                slot = data["slot"]
+                log = s.transcripts[slot]
+                version = data.get("version")
+                if self.path == "/history":
+                    if not log.lock.acquire(False):
+                        return self.reply(200, {"busy": True})
+                    try:
+                        snapshot = log.snapshot(version)
+                    finally:
+                        log.lock.release()
+                    return self.reply(200, snapshot)
+                if type(version) is not int or self.path not in ("/ask", "/shared", "/reset"):
+                    raise ValueError
+                if self.path == "/reset" and slot == "shared":
+                    if not log.lock.acquire(False):
+                        return self.conflict()
+                    try:
+                        if version != log.version:
+                            return self.conflict()
+                        log.clear()
+                        return self.reply(200, log.snapshot())
+                    finally:
+                        log.lock.release()
             name = data["agent"]
             agent = s.agents[name]
             if self.path == "/progress":
@@ -105,6 +169,22 @@ class Handler(BaseHTTPRequestHandler):
             if not all(isinstance(x, str) for x in (raw, model, effort)) or (effort and not model):
                 raise ValueError
             shared = self.path == "/shared"
+            if sync:
+                if shared:
+                    question = data["question"]
+                    if (
+                        slot not in ("codex", "qwen", "shared")
+                        or not isinstance(question, str)
+                        or not question.strip()
+                        or len(question) > 8000
+                        or not isinstance(data["text"], str)
+                        or not data["text"].endswith(question)
+                    ):
+                        raise ValueError
+                elif slot != name:
+                    raise ValueError
+            elif self.path in ("/ask", "/reset") and hasattr(s, "transcripts"):
+                log = s.transcripts.get(name)
             if shared:
                 if (
                     name not in ("codex", "qwen")
@@ -128,9 +208,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": "请检查平台和输入长度"})
         if not s.locks[name].acquire(False):
             return self.reply(409, {"error": "当前助手仍在处理上一条消息"})
+        locked = False
         try:
+            if log is not None:
+                locked = log.lock.acquire(False)
+                if not locked or (sync and version != log.version):
+                    return self.conflict()
+                if not shared and log.receiver and self.path != "/reset":
+                    return self.conflict()
             if self.path == "/reset":
                 asyncio.run_coroutine_threadsafe(agent.close(), s.loop).result()
+                if log is not None:
+                    log.clear()
+                if sync:
+                    return self.reply(200, log.snapshot())
                 return self.reply(200, {})
             agent.progress = ""
             task = (
@@ -150,8 +241,15 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if self.path == "/models":
                 return self.reply(200, dict(models=answer))
-            self.reply(200, {"text": answer or "本轮无文本回复"})
+            answer = answer or "本轮无文本回复"
+            if log is not None:
+                log.append(question if shared else text, answer, name, shared)
+            if sync:
+                return self.reply(200, log.snapshot())
+            self.reply(200, {"text": answer})
         finally:
+            if locked:
+                log.lock.release()
             agent.progress = ""
             try:
                 if shared:
@@ -159,12 +257,18 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 s.locks[name].release()
 
+    def conflict(self):
+        return self.reply(409, {"error": "另一端已更新或正在回复，请同步后核对。"})
+
 
 def create(port, agents, bind="127.0.0.1"):
     server = ThreadingHTTPServer((bind, port), Handler)
     server.agents = agents
     server.auth = ("Bearer " + secrets.token_urlsafe(24)).encode()
     server.locks = {name: threading.Lock() for name in agents}
+    server.transcripts = {name: Transcript() for name in agents}
+    if {"codex", "qwen"}.issubset(agents):
+        server.transcripts["shared"] = Transcript()
     server.loop = asyncio.new_event_loop()
     server.worker = threading.Thread(target=server.loop.run_forever, daemon=True)
     server.worker.start()

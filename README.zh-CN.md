@@ -35,7 +35,7 @@
 
 > 请在独立目录下载 Dustzx/SciTaste 的 main 分支，先审阅 start.py，再用本机 Python 运行 start.py --check。根据当前系统启动默认回显演示并验证。不修改已有工作站，不读取或上传密钥，不调用付费模型。最后告诉我如何复用已登录的 AI 或接入个人工作站。
 
-**希望手机和电脑一起用？** 先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
+**希望手机和电脑一起用？** 两端浏览器可在同一个人工作站上[同步近期对话](clients/mobile/README.md#浏览器跨端续聊)，请使用最新完整源码。 先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
 
 **[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。
 

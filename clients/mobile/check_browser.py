@@ -1,15 +1,15 @@
 from test_mobile import Mobile
-import threading
 from playwright.sync_api import sync_playwright
 
 test = Mobile()
 test.setUp()
-test.s.agents["qwen"] = test.s.agents["acp"].fresh()
-test.s.locks["qwen"] = threading.Lock()
 try:
     with sync_playwright() as w:
         browser = w.chromium.launch()
         for width in [320, 390, 430]:
+            if width != 320:
+                test.tearDown()
+                test.setUp()
             p = browser.new_page(
                 viewport={"width": width, "height": 740}, is_mobile=True, has_touch=True
             )
@@ -104,6 +104,51 @@ try:
             p.wait_for_selector("#pair")
             p.close()
             print(width, "OK")
+        browser.close()
+finally:
+    test.tearDown()
+
+
+def check_sync(browser, station):
+    url = "http://127.0.0.1:" + str(station.server_port)
+    desktop = browser.new_page()
+    phone = browser.new_page(viewport={"width": 390, "height": 800}, is_mobile=True)
+    for page in (desktop, phone):
+        page.set_default_timeout(8500)
+        page.on("dialog", lambda d: d.accept())
+        page.goto(url)
+        page.fill("#key", station.auth.decode()[7:])
+        page.click("#login button")
+        page.wait_for_selector("#chat")
+    phone.fill("textarea", "手机草稿")
+    desktop.fill("textarea", "来自电脑")
+    desktop.click("#compose button")
+    phone.wait_for_selector("article:not(.mine):has-text('来自电脑')")
+    assert phone.input_value("textarea") == "手机草稿"
+    phone.click("#compose button")
+    desktop.wait_for_selector("article:not(.mine):has-text('手机草稿')")
+    phone.reload()
+    phone.fill("#key", station.auth.decode()[7:])
+    phone.click("#login button")
+    phone.wait_for_selector("article:not(.mine):has-text('手机草稿')")
+    assert phone.locator("article.mine").all_text_contents() == ["来自电脑", "手机草稿"]
+    desktop.fill("textarea", "保留在电脑的草稿")
+    phone.click("#reset")
+    desktop.wait_for_selector("article", state="detached")
+    assert desktop.input_value("textarea") == "保留在电脑的草稿"
+    desktop.click("#leave")
+    assert not desktop.locator("article").count()
+    desktop.close()
+    phone.close()
+    print("PASS independent browser sessions, two-way history, drafts, reload and reset")
+
+
+test = Mobile()
+test.setUp()
+try:
+    with sync_playwright() as w:
+        browser = w.chromium.launch()
+        check_sync(browser, test.s)
         browser.close()
 finally:
     test.tearDown()

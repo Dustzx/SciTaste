@@ -36,3 +36,4 @@ textarea{flex:1;resize:none}.box button{font-size:23px;width:46px;height:46px;pa
 #handoff .box button{font-size:15px;width:auto;height:auto;padding:6px 12px}
 #handoff .box #dismiss{margin-left:0;background:#f1ecfd;color:#573498}
 #preview{white-space:pre-wrap;overflow:auto;max-height:38dvh;padding:10px;margin:10px 0;background:#f6f5fa;border-radius:12px;overflow-wrap:anywhere}
+#sync{color:#65577d;font-size:12px;min-height:20px;padding:6px 0 0}

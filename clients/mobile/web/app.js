@@ -5,6 +5,9 @@ let key='', states={}, current;
 const input=$('textarea');
 function leave(){
   key='';states={};current=null;
+  if($('#handoff').open)$('#handoff').close('cancel');
+  try{sessionStorage.removeItem('stationDemo')}catch{}
+  $('#sync').textContent='';
   $('#tray').replaceChildren();$('#model').replaceChildren();$('#effort').replaceChildren();
   $('#messages').replaceChildren();
   $('#login').reset();$('#compose').reset();
@@ -86,6 +89,51 @@ latest.type='button'; latest.className='latest'; latest.textContent='回到最�
 $('#compose').before(latest);
 const feed=$('#messages');
 const nearEnd=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<90;
+function applyHistory(s,data){
+  if(!data.turns||data.version<s.version)return;
+  s.version=data.version;
+  s.items=data.turns.flatMap(([q,a,author])=>[
+    [true,q],[false,a,['codex','qwen'].includes(author)?author:'']
+  ]);
+  s.trimmed=data.trimmed;
+  if(s.name!=='shared'){
+    if(data.receiver&&s.photos.length){
+      s.photos=[];
+      s.status='另一端已切换助手，未发送的图片已从本页移除。';
+    }
+    s.receiver=data.receiver;
+    if(s===current)$('#platform').value=s.receiver||s.name;
+  }
+}
+function syncLabel(s){
+  $('#sync').textContent=s.syncError|| (s.remoteBusy?'另一端正在处理，请稍候':
+    s.version===undefined?'正在读取工作站记录…':
+    s.trimmed?'已同步近期文字 · 较早记录已移除':'工作站同步 · 仅本次服务运行期间保留');
+}
+async function syncHistory(){
+  const s=current;
+  if(!s||s.syncing||s.busy||document.hidden||$('#handoff').open)return;
+  s.syncing=true;
+  try{
+    const data=await request('/history',{slot:s.name,version:s.version});
+    if(s!==current||s.busy||$('#handoff').open)return;
+    s.syncError='';s.remoteBusy=!!data.busy;
+    if(data.turns&&data.version>(s.version??-1)){
+      const follow=nearEnd(),top=feed.scrollTop,changed=s.version!==undefined;
+      applyHistory(s,data);
+      draw(follow);
+      if(!follow)feed.scrollTop=top;
+      if(changed&&!s.status)feedback('已同步另一端的变更，请核对后再发送。');
+    }
+  }catch{
+    s.syncError='同步中断，正在重连。消息不会自动发送。';
+  }finally{
+    s.syncing=false;
+    if(s===current)syncLabel(s);
+  }
+}
+setInterval(syncHistory,3000);
+document.addEventListener('visibilitychange',syncHistory);
 latest.onclick=()=>{feed.scrollTop=feed.scrollHeight};
 feed.onscroll=()=>{latest.hidden=nearEnd()};
 function options(s){
@@ -167,11 +215,12 @@ $('#files').onchange=async()=>{
 };
 function draw(follow=true){
   const s=current, list=$('#messages');
+  syncLabel(s);
   options(s);
   list.replaceChildren();
   if(!s.items.length){
     const p=document.createElement('p');
-    p.textContent=s.name==='shared'?'共享对话只保留在本页。切换两个共享助手可接续聊天。':s.name==='demo'?'试发一条消息，演示模式不调用模型。':'工作站已配置此助手。发送首条消息后建立会话。';
+    p.textContent=s.name==='shared'?'切换两个共享助手可接续聊天。发送前请确认历史范围。':s.name==='demo'?'试发一条消息，演示模式不调用模型。':'工作站已配置此助手。发送首条消息后建立会话。';
     list.append(p);
   }
   for(const [mine,text,author] of s.items){
@@ -208,6 +257,8 @@ $('#login').onsubmit=async e=>{
       for(const target of ['codex','qwen'])$('#platform').add(new Option('共享 · '+labels[target],'shared-'+target));
     }
     current=states[agents[0]];$('#key').value='';
+    await syncHistory();
+    if(!current)return;
     $('#pair').hidden=true;$('#leave').hidden=$('#chat').hidden=false;draw();
   }catch(err){$('#error').textContent=err.message;}
   finally{$('#login button').disabled=false;}
@@ -230,7 +281,7 @@ $('#platform').onchange=e=>{
   current=states[kind==='slot'?id:kind];
   if(kind==='shared')current.receiver=id;
   else e.target.value=current.receiver||current.name;
-  input.value=current.draft;draw();
+  input.value=current.draft;draw();syncHistory();
 };
 function sharedPreview(s,text,target){
   const dialog=$('#handoff'), rounds=$('#rounds'), pairs=[];
@@ -267,12 +318,16 @@ async function run(reset){
   const s=current, text=input.value.trim();
   if(s.busy||(!reset&&!text))return;
   if(!reset && quoteOnly(text))return feedback('请填写本次消息');
-  const target=s.receiver, shared=!!target;
-  if(s.name==='shared'&&reset){
-    s.items=[];input.value=s.draft=s.status='';draw();return;
+  if(s.version===undefined||s.syncError||s.remoteBusy){
+    const known=s.version;
+    await syncHistory();
+    if(s!==current||s.version===undefined||s.syncError||s.remoteBusy)return;
+    if(known!==s.version)return feedback('记录已更新，请核对后再次操作。');
   }
+  const target=s.receiver, shared=!!target;
+  const sync={slot:s.name,version:s.version};
   const body=shared&&!reset?await sharedPreview(s,text,target):text;
-  if(shared&&!reset&&!body)return;
+  if(s!==current||shared&&!reset&&!body)return;
   s.busy=true;s.status=reset?'正在重置…':'正在等待回复…';
   if(!reset){s.items.push([true,text]);input.value=s.draft='';}
   draw();
@@ -288,14 +343,10 @@ async function run(reset){
   try{
     const extras=reset?{}:{model:s.model,effort:s.effort,pictures:s.photos.map(p=>p.url).join('|')};
     const prefs=target==='codex'?{model:s.model,effort:s.effort}:{};
-    const result=shared&&!reset?await request('/shared',{agent:target,consent:target,text:body,...prefs}):await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text,...extras});
+    const result=shared&&!reset?await request('/shared',{agent:target,consent:target,text:body,question:text,...sync,...prefs}):await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text,...sync,...extras});
+    applyHistory(s,result);
     s.photos=[];
-    if(reset){
-      s.model=s.effort='';s.receiver='';
-      if(current===s)$('#platform').value=s.name;
-    }
-    if(reset){s.items=[];s.draft='';if(s===current)input.value='';}
-    else s.items.push([false,result.text,target||(['codex','qwen'].includes(s.name)?s.name:'')]);
+    if(reset){s.model=s.effort=s.draft='';if(s===current)input.value='';}
     s.status='';
   }catch(err){
     if(!reset){
@@ -305,16 +356,20 @@ async function run(reset){
       else s.items.push([true,text]);
     }
     s.status=err.message+' 请先核对，消息不会自动重发。';}
-  finally{clearInterval(poll);s.busy=false;if(current===s)draw(reset || nearEnd());}
+  finally{clearInterval(poll);s.busy=false;if(current===s){draw(reset || nearEnd());syncHistory()}}
 }
 $('#compose').onsubmit=e=>{e.preventDefault();run(false);};
-$('#reset').onclick=()=>{if(confirm(current.name==='shared'?'清空共享文字和草稿？':'结束 '+labels[current.name]+' 原会话并清空本页记录和草稿？'))run(true);};
+$('#reset').onclick=()=>{if(confirm('清空此对话在所有已连接浏览器的同步记录？本页草稿也会清空。'))run(true);};
 $('#leave').onclick=()=>{if(confirm('清空本页并断开？工作站会话仍保留。'))leave();};
 
 // The starter runs an echo-only service on an ephemeral loopback port.
 const localDemo=/^#demo=([A-Za-z0-9_-]{32})$/.exec(location.hash);
-if(localDemo&&location.hostname==='127.0.0.1'){
-  window.history.replaceState(null,'',location.pathname);
-  $('#key').value=localDemo[1];
-  $('#login').requestSubmit();
+if(location.hostname==='127.0.0.1'){
+  let demo=localDemo?.[1];
+  if(demo)window.history.replaceState(null,'',location.pathname);
+  try{
+    if(demo)sessionStorage.setItem('stationDemo',demo);
+    else demo=sessionStorage.getItem('stationDemo');
+  }catch{}
+  if(demo){$('#key').value=demo;$('#login').requestSubmit();}
 }

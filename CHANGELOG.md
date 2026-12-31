@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Synchronize recent browser conversations on a single personal station. Keep drafts local, check revisions before sending or resetting, and restore completed text on reconnect.
+
 - Include the service hub, skills and station clients in the Linux bundle and probe the extracted package.
 - Reuse an installed Linux workbench from the same directory. Show the chat connection command first and keep loopback registration off HTTP proxies.
 
