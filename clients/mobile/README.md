@@ -1,8 +1,12 @@
-# SciTaste Mobile · 0.5.1 · Source preview
+# SciTaste Mobile · 0.6.0 · Source preview
+
+[Open 0.6.0](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.6.0) · 电脑打开 SciTaste，选择 ChatGPT 登录 Codex 或输入百炼北京地域 API Key。手机单独文字聊天可直接输入 OpenAI 或百炼北京地域 API Key，可能产生费用。要使用科研台，在电脑「账号与设备 → 连接手机」生成二维码，同一可信网络内扫码。退出程序会断开所有设备，清除内存对话。研究岛登录可跳过。
 
 ## 科研工作台
 
-下载[同版 Station 和手机应用](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1)。电脑上运行 `python3 SciTaste-Station.pyz --history personal`。手机扫码，电脑浏览器打开终端给出的本机对话地址并输入连接码。Android 和浏览器点「科研台」，iOS 点「科研工作台」。Windows 可使用 `py -3` 代替 `python3`，启动器需要 Python 3.10+ 和 OpenSSL。
+下方是可选的命令行启动方式。
+
+下载[同版 Station 和手机应用](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.6.0)。电脑上运行 `python3 SciTaste-Station.pyz --history personal`。手机扫码，电脑浏览器打开终端给出的本机对话地址并输入连接码。Android 和浏览器点「科研台」，iOS 点「科研工作台」。Windows 可使用 `py -3` 代替 `python3`，启动器需要 Python 3.10+ 和 OpenSSL。
 
 1. 打开 Skill 管理，为群聊启用一条提示技能。也可以添加自定义提示、分开给 Tavi 和群聊启停。这里不会安装或执行仓库的技能脚本。
 2. 在多窗口群聊里先问实验窗口，再让写作窗口或绘图窗口接续。每次只请求一个角色，确认框显示会发给该平台的指令和最近三轮历史（每条回答最多取前 1200 字）。角色按轮创建独立会话，不操控已有桌面窗口。Tavi 有独立对话与待办。两页各保留 12 轮，前台约每 3 秒检查本工作站更新。公开研究岛动态仍需手动刷新。
@@ -52,7 +56,7 @@ python3 server.py --workspace "$HOME/scitaste-sandbox" --codex --qwen "$HOME/.lo
 2. 在第一端发送一条消息，确认第二端在几秒内出现完整问答。在第二端继续发送，第一端的未发送草稿会保留。
 3. 刷新后重新输入连接码即可恢复记录。本机 `start.py` 回显演示在当前标签页自动恢复。点击「断开」清空本页。选择「新对话」会清除此会话在所有相连浏览器的近期记录。
 
-**配对安卓、iPhone 或 iPad**。使用同版本 0.5.1 客户端和工作站。源码安装依赖后在本目录执行 `python3 server.py --pair --history personal`，或运行 `python3 SciTaste-Station.pyz --history personal`。每台手机分别扫码，第二台请刷新电脑配对页并点生成新码。电脑浏览器使用终端的本机对话地址与连接码。所有已配对设备拥有相同访问权。重启会使旧连接凭据全部失效，需重新配对。
+**配对安卓、iPhone 或 iPad**。使用同版本 0.6.0 客户端和工作站。源码安装依赖后在本目录执行 `python3 server.py --pair --history personal`，或运行 `python3 SciTaste-Station.pyz --history personal`。每台手机分别扫码，第二台请刷新电脑配对页并点生成新码。电脑浏览器使用终端的本机对话地址与连接码。所有已配对设备拥有相同访问权。重启会使旧连接凭据全部失效，需重新配对。
 
 **账号发现**。需要在服务中心显示此工作站时，登录「我的设备」登记工作站。在上述命令末尾追加 `--hub-origin http://127.0.0.1:18769`（按实际可信回环入口或 HTTPS 地址替换），按提示输入登记码。以后用同一命令启动即可复用登记。其他端在同一服务中心登录同一账号后可查看在线列表。移除登记会停止上报，手机配对需在工作站另行撤销。账号发现不提供网络中继。
 

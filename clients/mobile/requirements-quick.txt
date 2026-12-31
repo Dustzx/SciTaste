@@ -1,0 +1,5 @@
+segno==1.6.6
+certifi==2026.11.20
+cryptography==51.0.1
+pyinstaller==6.22.3
+psutil==7.2.2

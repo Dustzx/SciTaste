@@ -39,6 +39,7 @@ struct Scanner: UIViewControllerRepresentable {
 struct Home: View {
     @State private var saved = Client.saved
     @State private var scanner = false
+    @State private var direct = false
     @State private var busy = false
     @State private var message = ""
     @State private var code = ""
@@ -53,7 +54,9 @@ struct Home: View {
             } else {
                 VStack(spacing: 24) {
                     Image(systemName: "desktopcomputer").font(.largeTitle)
-                    Text("连接个人工作站").font(.title2.bold())
+                    Text("今天想让 AI 做什么？").font(.title2.bold())
+                    Button("在手机上使用 AI") { direct = true }.buttonStyle(.borderedProminent)
+                        .sheet(isPresented: $direct) { DirectChat() }
                     if saved {
                         Button("连接上次的工作站") {
                             busy = true
@@ -71,7 +74,7 @@ struct Home: View {
                             } else { message = "未能清除钥匙串中的配对" }
                         }
                     } else {
-                    Text("在可信电脑上运行 SciTaste-Station.pyz，扫描三分钟内有效的二维码。")
+                    Text("使用电脑上的 Codex、群聊和 Skill？打开电脑端「账号与设备 → 连接手机」。")
                     Button("扫码连接电脑") {
                         Task {
                             guard DataScannerViewController.isSupported,
@@ -117,7 +120,7 @@ struct Chat: View {
     let client: Client
     let agents: [String]
     let leave: () -> Void
-    let labels = ["demo":"本地演示", "codex":"Codex", "qwen":"Qwen Code", "acp":"ACP"]
+    let labels = ["dash":"千问 · 百炼", "demo":"本地演示", "codex":"Codex", "qwen":"Qwen Code", "acp":"ACP"]
     @State private var origin = ""
     @State private var thread = ThreadState()
     @State private var slots: [String:ThreadState] = [:]
@@ -561,5 +564,98 @@ struct ResearchDesk: View {
                 page = next
             } catch { status = error.localizedDescription + " · 请刷新核对" }
         }
+    }
+}
+
+private final class DirectTransport: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+private struct DirectChat: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var platform = 0
+    @State private var key = ""
+    @State private var input = ""
+    @State private var log: [String] = []
+    @State private var busy = false
+    @State private var status = ""
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                if log.isEmpty {
+                    Picker("平台", selection: $platform) {
+                        Text("OpenAI").tag(0)
+                        Text("千问 · 北京").tag(1)
+                    }.pickerStyle(.segmented).disabled(busy)
+                        .onChange(of: platform) { _ in key = ""; status = "" }
+                    SecureField("个人 API Key", text: $key)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().disabled(busy)
+                        .textFieldStyle(.roundedBorder)
+                    Text("直接发送给所选平台，按 API 计费。ChatGPT 订阅请通过电脑登录 Codex。随附最近 6 轮，退出后清空对话和密钥。")
+                        .font(.footnote).foregroundColor(.secondary)
+                }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 16) {
+                            ForEach(log.indices, id: \.self) { index in
+                                Text(log[index]).textSelection(.enabled)
+                                    .foregroundColor(index % 2 == 0 ? .indigo : .primary).id(index)
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    }.onChange(of: log.count) { n in proxy.scrollTo(n-1, anchor: .bottom) }
+                }
+                if busy { ProgressView("等待回复…") }
+                Text(status).font(.footnote)
+                HStack {
+                    TextField("输入消息…", text: $input, axis: .vertical).lineLimit(1...5)
+                        .textFieldStyle(.roundedBorder).disabled(busy)
+                    Button("发送") { Task { await send() } }
+                        .disabled(busy || key.isEmpty || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .padding()
+            .navigationTitle(platform == 0 ? "GPT-5 mini" : "qwen-plus")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("退出对话") { dismiss() } }
+        }
+    }
+
+    @MainActor func send() async {
+        guard !busy else { return }
+        let token = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard (8...1024).contains(token.utf8.count), token.utf8.allSatisfy({ (33...126).contains($0) }), input.count <= 8000 else {
+            status = "请检查密钥和消息长度（最多 8000 字）"
+            return
+        }
+        busy = true
+        status = ""
+        let service = platform == 0 ? "https://api.openai.com/v1" : "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        var request = URLRequest(url: URL(string: service + "/chat/completions")!, timeoutInterval: 150)
+        request.httpMethod = "POST"
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let messages = (Array(log.suffix(12)) + [input]).enumerated().map { index, text in
+            ["role":index % 2 == 0 ? "user":"assistant", "content":text]
+        }
+        let session = URLSession(configuration: .ephemeral, delegate: DirectTransport(), delegateQueue: nil)
+        defer { session.invalidateAndCancel(); busy = false }
+        do {
+            let payload: [String:Any] = ["model":platform == 0 ? "gpt-5-mini":"qwen-plus","messages":messages]
+            request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+            let (data, response) = try await session.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 2_000_000,
+                  let result = try JSONSerialization.jsonObject(with: data) as? [String:Any],
+                  let choices = result["choices"] as? [[String:Any]],
+                  let message = choices.first?["message"] as? [String:Any],
+                  let answer = message["content"] as? String, !answer.isEmpty else { throw Failure("无回复") }
+            log.append(contentsOf:[input,answer])
+            input = ""
+        } catch { status = "未确认回复，请检查网络、密钥和额度。未自动重发。" }
     }
 }

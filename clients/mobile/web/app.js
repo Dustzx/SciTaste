@@ -1,6 +1,6 @@
 'use strict';
 const $ = sel => document.querySelector(sel);
-const labels = {demo:'本地演示',codex:'Codex',qwen:'Qwen Code',acp:'ACP 助手'};
+const labels = {dash:'千问 · 百炼',demo:'本地演示',codex:'Codex',qwen:'Qwen Code',acp:'ACP 助手'};
 let key='', states={}, current;
 const input=$('textarea');
 function leave(){
@@ -446,3 +446,130 @@ async function loadDesk(page,op='',text='',auto=false){
   }catch(e){status.textContent=e.message+' · 请刷新核对，工作站需为 0.5.1 或以上。';}
   finally{deskPending=false;cards.inert=false;}
 }
+
+// The desktop capability is never included in mobile tickets.
+async function desktopStart(){
+  if(location.hostname!=='127.0.0.1')return;
+  const first=/^#open=([\w-]{43})$/.exec(location.hash);
+  let owner=first?.[1];
+  if(first)history.replaceState(null,'',location.pathname);
+  else try{owner=sessionStorage.getItem('quickOwner');}catch{}
+  if(!owner)return;
+  const panel=$('#quick'),note=$('#quickStatus');
+  $('#pair').hidden=true;
+  panel.showModal();
+  let active=[],pending=false;
+  const api=async(op,data={})=>{
+    const res=await fetch('/owner',{method:'POST',headers:{'Content-Type':'application/json','X-Desktop':owner},body:JSON.stringify({op,...data})});
+    const answer=await res.json();
+    if(!res.ok)throw Error(answer.error||'无法连接本机，请重新打开 SciTaste');
+    return answer;
+  };
+  const hideQr=()=>{$('#quickQr').removeAttribute('src');$('#pairCode').hidden=true;};
+  const close=()=>{hideQr();panel.close();};
+  function update(data){
+    active=data.active;
+    const link=$('#official');
+    link.hidden=!data.loginURL;
+    if(data.loginURL)link.href=data.loginURL;else link.removeAttribute('href');
+    pending=!!data.pending;
+    note.textContent=data.pending||data.error||(data.community?'研究岛已连接':'');
+    $('#useCodex').hidden=active.includes('codex');
+    $('#dashBox').hidden=active.includes('dash');
+    $('#quickDemo').hidden=!!active.length;
+    $('#quickPhone').hidden=!active.length;
+    $('#quickReturn').hidden=!current;
+    $('#islandBox').hidden=data.community;
+    $('#activeAccounts').textContent=active.length?'已连接 · '+active.map(a=>labels[a]).join(' / '):'';
+    for(const b of panel.querySelectorAll('button:not(#quickQuit)'))b.disabled=pending;
+  }
+  async function enter(data){
+    if(!current){
+      $('#key').value=data.chat;
+      await $('#login').onsubmit({preventDefault(){}});
+      if(!current)throw Error('无法打开对话，请重新启动');
+    }else{
+      for(const name of data.active)if(!states[name]){
+        states[name]={name,photos:[],rows:[],model:'',effort:'',items:[],busy:false,status:'',draft:''};
+        $('#platform').add(new Option(labels[name],name));
+        $('#platform').value=name;
+        $('#platform').dispatchEvent(new Event('change'));
+      }
+    }
+    $('#quickMenu').hidden=false;
+    $('#leave').hidden=true;
+    close();
+  }
+  async function connect(provider,key=''){
+    if(pending)return;
+    try{
+      let data=await api('connect',{provider,key});
+      update(data);
+      while(data.pending){
+        await new Promise(r=>setTimeout(r,1000));
+        data=await api('status');
+        update(data);
+      }
+      if(data.active.includes(provider))await enter(data);
+    }catch(e){note.textContent=e.message;pending=false;for(const b of panel.querySelectorAll('button'))b.disabled=false;}
+  }
+  panel.oncancel=e=>{if(!current||pending)e.preventDefault();else hideQr();};
+  $('#quickReturn').onclick=close;
+  $('#quickMenu').onclick=async()=>{
+    panel.showModal();
+    try{update(await api('status'));}catch(e){note.textContent=e.message;}
+  };
+  $('#useCodex').onclick=()=>connect('codex');
+  $('#quickDemo').onclick=()=>connect('demo');
+  $('#dashLogin').onsubmit=e=>{
+    e.preventDefault();
+    const value=$('#dashKey').value.trim();$('#dashKey').value='';
+    connect('dash',value);
+  };
+  $('#quickPhone').onclick=async()=>{
+    if(!confirm('开启局域网配对？只让自己的手机扫码。已配对设备能查看近期记录、使用启用的账号和平台。'))return;
+    try{
+      const data=await api('phone');
+      const bytes=Uint8Array.from(atob(data.qr),c=>c.charCodeAt(0));
+      const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+      $('#quickQr').onload=()=>URL.revokeObjectURL(url);
+      $('#quickQr').src=url;
+      $('#pairCode').hidden=false;
+      $('#pairCode').scrollIntoView();
+    }catch(e){note.textContent=e.message;}
+  };
+  $('#islandLogin').onsubmit=async e=>{
+    e.preventDefault();
+    try{
+      const data={origin:$('#islandUrl').value.trim(),user:$('#islandUser').value.trim(),password:$('#islandPass').value};
+      $('#islandPass').value='';
+      update(await api('island',data));
+    }catch(err){note.textContent=err.message;}
+  };
+  $('#quickQuit').onclick=async()=>{
+    if(!confirm('退出程序并断开手机？本次对话将清空，Codex 官方登录会保留。'))return;
+    try{
+      await api('stop');
+      try{sessionStorage.removeItem('quickOwner');}catch{}
+      leave();close();document.body.textContent='SciTaste 已退出，可以关闭此页。';
+    }catch(e){note.textContent=e.message;}
+  };
+  try{
+    if(first){
+      owner=(await api('enter')).owner;
+      try{sessionStorage.setItem('quickOwner',owner);}catch{}
+    }
+    const state=await api('status');
+    update(state);
+    if(state.active.length)await enter(state);
+    else if(state.pending){
+      let next=state;
+      while(next.pending){
+        await new Promise(r=>setTimeout(r,1000));
+        next=await api('status');update(next);
+      }
+      if(next.active.length)await enter(next);
+    }
+  }catch(e){note.textContent=e.message;}
+}
+desktopStart();

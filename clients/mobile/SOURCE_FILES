@@ -12,6 +12,7 @@ android/app/src/main/assets/proposal-after.png
 android/app/src/main/assets/proposal-before.png
 android/app/src/main/java/local/scitaste/openpreview/Connect.java
 android/app/src/main/java/local/scitaste/openpreview/Conversation.java
+android/app/src/main/java/local/scitaste/openpreview/DirectChat.java
 android/app/src/main/java/local/scitaste/openpreview/Guide.java
 android/app/src/main/java/local/scitaste/openpreview/Link.java
 android/app/src/main/java/local/scitaste/openpreview/Scan.java
@@ -19,13 +20,18 @@ android/app/src/main/java/org/scitaste/community/FeatureBoard.java
 android/app/src/main/res/drawable-nodpi/icon.png
 android/settings.gradle
 android_pair.py
+build_quick.py
 build_station.py
 check_browser.py
 desk.py
+easy_providers.py
 examples/review_queue.py
 features.py
 pairing.py
+quick.py
+quick_checks.py
 qwen.py
+requirements-quick.txt
 requirements.txt
 server.py
 test_desk.py

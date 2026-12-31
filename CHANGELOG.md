@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open 0.6.0 adds standalone desktop downloads with guided Codex and Qwen access, optional hub login and on-demand QR pairing. Android and iOS also support direct text chat with personal API keys.
+
 - Open 0.5.1 refreshes paired desks while active, adds Tavi due times and optional browser notifications, and checks Codex profiles on demand before a user previews the next turn.
 
 - Bundle the paired desk launcher in Windows and Linux desktop downloads.
