@@ -6,14 +6,20 @@ out=${1:?Supply a new .tar.gz output path}
 [[ ! -e "$out" && ! -L "$out" ]] || { echo 'Output already exists' >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-git archive --format=tar.gz --prefix=SciTaste-Linux/ HEAD -- \
+git archive --format=tar --prefix=SciTaste-Linux/ HEAD -- \
     LICENSE README.md README.zh-CN.md clients start.py skills \
     site/assets/scitaste-mascot-cropped.png workspace/README.md \
-    workspace/hub workspace/scripts > "$tmp/client.tar.gz"
-tar -xzf "$tmp/client.tar.gz" -C "$tmp"
+    workspace/hub workspace/scripts > "$tmp/client.tar"
+tar -xf "$tmp/client.tar" -C "$tmp"
 (
     cd "$tmp/SciTaste-Linux"
     test -x clients/workbench_server.py
+    test -x clients/research-desk.sh
+    python3 clients/mobile/build_station.py
+    mv clients/mobile/.local/SciTaste-Station.pyz clients/
+    rmdir clients/mobile/.local
+    tar -rf "$tmp/client.tar" -C "$tmp" SciTaste-Linux/clients/SciTaste-Station.pyz
+    bash clients/research-desk.sh --help >/dev/null
     test -s workspace/hub/hub.js
     test -s site/assets/scitaste-mascot-cropped.png
     python3 -IBS - <<'PY'
@@ -30,4 +36,4 @@ with service_hub.server(0) as hub:
         hub.shutdown()
 PY
 )
-(set -o noclobber; cat "$tmp/client.tar.gz" > "$out")
+(set -o noclobber; gzip -c "$tmp/client.tar" > "$out")

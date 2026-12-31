@@ -12,3 +12,21 @@ if [[ $EUID -eq 0 ]]; then
 fi
 bash workbench/install.sh
 printf '%s\n' '工作台已安装。请保留当前目录。' '在应用菜单打开「SciTaste 设备与连接」，或在终端运行 ~/.local/bin/scitaste-workbench manage'
+if [ -f SciTaste-Station.pyz ]; then
+  directory="$HOME/.local/share/applications"
+  mkdir -p "$directory"
+  entry="$directory/scitaste-research-desk.desktop"
+  if [[ ! -e "$entry" && ! -L "$entry" && "$PWD" != *['"$%`\']* ]]; then
+    (set -o noclobber; cat > "$entry" <<ENTRY
+[Desktop Entry]
+Type=Application
+Name=SciTaste 科研台
+Exec="$PWD/research-desk.sh"
+Icon=$PWD/workbench/brand.png
+Terminal=true
+Categories=Utility;
+ENTRY
+    )
+  fi
+  echo '在安装目录运行 bash clients/research-desk.sh 打开科研台与手机配对。'
+fi
