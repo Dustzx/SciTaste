@@ -42,8 +42,8 @@ def connect(srv, page, device):
                 "**/hub.js",
                 lambda route: route.fulfill(body=script, content_type="text/javascript"),
             )
-            page.reload()
-            page.get_by_text("连接工作台", exact=True).click()
+            page.reload()  # Install the isolated workbench URL before any navigation.
+            page.get_by_text("连接工作台", exact=True).click(timeout=12000)
             page.click("#submit")
             page.wait_for_selector("#stationCheck:not(:empty)")
             assert "#" not in page.url
@@ -72,6 +72,7 @@ def run(srv, browser):
         p = browser.new_page(viewport={"width": width, "height": 820})
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.set_default_timeout(6000)
+        p.route("http://127.0.0.1:18768/**", lambda route: route.abort())
         p.goto(srv.origin)
         return p
 
@@ -93,17 +94,21 @@ def run(srv, browser):
     a.click("#alt")
     a.fill("#inputs input", "工作站乙")
     a.click("#submit")
-    ticket = a.locator("#inputs input").last
     a.get_by_text("一次性连接码", exact=True).wait_for()
+    command = a.locator("#inputs input").first.input_value()
+    assert command == f"python3 start.py --station --origin {srv.origin}"
+    ticket = a.locator("#inputs input").last
+    a.locator("#title").filter(has_text="剩余").wait_for()
     device = station_link.call(srv.origin, "redeem", dict(invite=ticket.input_value()))
     a.click("#submit")
     a.get_by_text("工作站乙", exact=True).wait_for()
-    b.reload()
-    b.get_by_text("工作站乙", exact=True).wait_for()
+    b.get_by_text("工作站乙", exact=True).wait_for(timeout=12000)
+    b.locator(".row").filter(has_text="工作站乙").locator(".online").wait_for()
     connect(srv, b, device)
     b.locator(".row").filter(has_text="工作站乙").get_by_text("移除").click()
     b.click("#submit")
     b.get_by_text("工作站乙", exact=True).wait_for(state="detached")
+    a.get_by_text("工作站乙", exact=True).wait_for(state="detached", timeout=12000)
     h.publish("公告", "在线更新验证")
     b.click("[data-tab=news]")
     b.get_by_text("在线更新验证").wait_for()

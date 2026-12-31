@@ -1,6 +1,6 @@
 # SciTaste clients · Preview
 
-[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-1) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
+[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
 
 | Client | Get started |
 | --- | --- |
@@ -11,7 +11,7 @@ Windows local mode uses a signed-in native Codex installation. Linked mode fetch
 
 The Linux chat adapter currently uses the Linux x64 Codex executable bundled with the VS Code extension, an authenticated profile and a user-configured local HTTP CONNECT proxy. It stops if the proxy check fails. The Android launcher has its own service and starts in echo mode. It does not grant access to desktop history. Review the [network and device boundaries](workbench/DEPLOYMENT.md) before pairing. Check SHA256SUMS after downloading. Windows and Android hardware verification is pending.
 
-[服务中心内测](../workspace/README.md#service-hub-preview)提供社区账号、技能和设备在线状态。用自己的工作站配对聊天。服务中心需完整源码。
+[服务中心内测](../workspace/README.md#service-hub-preview)提供社区账号、技能和设备在线状态。用自己的工作站配对聊天。服务中心使用 Linux 包或完整源码。发布维护者可在仓库根目录运行 `bash clients/package-linux.sh /tmp/SciTaste-Linux.tar.gz` 打包当前提交，构建时会从解压目录检查服务中心。
 
 ## 官方服务、个人工作站与客户端
 
