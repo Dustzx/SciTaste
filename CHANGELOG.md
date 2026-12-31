@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Refresh visible device lists every five seconds and show a countdown for station registration codes.
+- Add a local health check for the running account and community service.
+
 ## 2026-12-31 — Public client preview
 
 - Added a self-signed-by-developer iOS project for station QR pairing, same-chat provider switching and explicit text history review.

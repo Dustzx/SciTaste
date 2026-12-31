@@ -8,11 +8,13 @@ function action(text,fn){
 }
 const storage=sessionStorage;
 let token=storage.hub||'', me='', updates=[], read=0, skills=[], dimensions=[];
+let displayedNodes='', watching=false;
 let device=JSON.parse(storage.node||'null'), ticket='', revision=0;
-if(location.hostname==='127.0.0.1')$('env').textContent='SCITASTE　 /　本机预览';
+if(location.hostname==='127.0.0.1')$('env').textContent='SCITASTE　 /　本机或隧道接入';
 function reset(){
   token=me=''; read=0; device=null;
   delete storage.hub; delete storage.node;
+  clearInterval(countdown);ticket='';
   $('modal').close(); $('inputs').replaceChildren();
   $('nodes').replaceChildren(); $('welcome').textContent='从这里开始你的研究';
   $('account').textContent='登录 / 注册';
@@ -32,13 +34,16 @@ function show(tab){
 
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',String(b.dataset.tab===tab));
   for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==tab;
+  if(tab==='devices'&&me)watchDevices();
   if(tab==='feed')feed().catch(report);
   if(tab==='skills')catalog().catch(report);
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.tab);
 function report(e){$('status').textContent=e.message}
 const modal=$('modal');
+let countdown;
 function dismiss(){
+  clearInterval(countdown);
   modal.close(); $('inputs').replaceChildren();
   if(ticket){api('cancel',{invite:ticket}).catch(report);ticket=''}
 }
@@ -83,6 +88,9 @@ async function revoke(node){
   if(device?.node===node){delete storage.node;device=null}
 }
 function showNodes(nodes){
+  const snapshot=JSON.stringify([me,nodes]);
+  if(snapshot===displayedNodes)return;
+  displayedNodes=snapshot;
   const box=$('nodes');box.replaceChildren();
   if(!me){box.append(empty('登录后查看你的设备','也可以先逛研究岛、下载技能或浏览服务通知。',action('浏览公开技能',()=>show('skills'))));return}
   if(!nodes.length)box.append(empty('还没有登记设备','可以先登记当前浏览器，也可以为个人工作站生成连接码。'));
@@ -113,8 +121,22 @@ function add(station=false){
   if(!me)return login();
   form(station?'登记个人工作站':'登记此浏览器',station?'生成连接码':'确认登记',async()=>{
     if(station){
-      const result=await api('invite',{label:name.value});ticket=result.invite;
+      const deadline=Date.now()+120000;
+      const result=await api('invite',{label:name.value});
+      if(!modal.open||!name.isConnected){
+        await api('cancel',{invite:result.invite});
+        return false;
+      }
+      ticket=result.invite;
       form('连接码 · 两分钟有效','完成并关闭',async()=>{});
+      countdown=setInterval(()=>{
+        const left=Math.ceil((deadline-Date.now())/1000);
+        if(left>0){$('title').textContent='连接码 · 剩余 '+left+' 秒';return}
+        clearInterval(countdown);
+        $('title').textContent='连接码已过期';
+        code.value='';
+        $('error').textContent='请关闭窗口，重新生成连接码。';
+      },1000);
       hint('在目标电脑的 SciTaste 仓库目录运行以下命令，按提示输入连接码。关闭此窗口将取消未使用的码。');
       for(const [os,script] of [['Windows · PowerShell','.\\workspace\\scripts\\station_link.ps1'],['Linux / macOS','python3 workspace/scripts/station_link.py']]){
         const cmd=input(os);cmd.value=script+' '+location.origin;cmd.readOnly=true;
@@ -183,6 +205,12 @@ async function refresh(){
     showNodes(data.nodes||[]);news();$('status').textContent='';
   }catch(e){report(e)}
 }
+// Only active device views need quick discovery. Heartbeats keep their own cadence.
+async function watchDevices(){
+  if(watching||!token||document.hidden||$('devices').hidden||modal.open)return;
+  watching=true;
+  try{await refresh()}finally{watching=false}
+}
 async function pulse(){
   if(device)try{await api('heartbeat',{node:device.node,protocol:'1'},device.key)}catch(e){report(e)}
   await refresh();
@@ -192,4 +220,5 @@ if('EventSource' in window){
   stream.onmessage=e=>{if(Number(e.data)>(updates[0]?.id||0))refresh()};
 }
 show('devices');pulse();setInterval(pulse,30000);
+setInterval(watchDevices,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
