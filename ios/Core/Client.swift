@@ -26,6 +26,9 @@ struct Response: Decodable {
     var key, text, error, progress: String?
     var agents: [String]?
     var models: [Model]?
+    var items: [Proposal]?
+    var more: Bool?
+    var image: String?
 }
 
 private struct SavedStation: Codable {
@@ -70,7 +73,7 @@ final class Client {
             throw Failure("未找到工作站，请重新配对")
         }
         let client = Client(saved.url, saved.pin, saved.key)
-        let (data, response) = try await client.request("agents", [:], timeout: 10)
+        let (data, response) = try await client.request("agents", [String:String](), timeout: 10)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let agents = try? JSONDecoder().decode([String].self, from: data), !agents.isEmpty
         else { throw Failure("配对已失效，请解除后重新扫码") }
@@ -107,7 +110,15 @@ final class Client {
         }
         return value
     }
-    private func request(_ path: String, _ body: [String:String], timeout: Double) async throws -> (Data, URLResponse) {
+    func board(_ body: BoardRequest) async throws -> Response {
+        let (data, response) = try await request("features", body, timeout: 20)
+        let result = try JSONDecoder().decode(Response.self, from: data)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw Failure(result.error ?? "社区服务不可用")
+        }
+        return result
+    }
+    private func request<T: Encodable>(_ path: String, _ body: T, timeout: Double) async throws -> (Data, URLResponse) {
         var request = URLRequest(url: url.appendingPathComponent(path), timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.setValue("Bearer " + (path == "probe" ? "" : key), forHTTPHeaderField: "Authorization")

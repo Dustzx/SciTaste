@@ -124,6 +124,7 @@ struct Chat: View {
     @State private var models: [Model] = []
     @State private var busy = false
     @State private var status = ""
+    @State private var board = false
     @State private var preview = false
     @State private var reset = false
     @State private var disconnect = false
@@ -164,6 +165,9 @@ struct Chat: View {
             if !Client.saved { status = "未能保存配对，退出后需要重新扫码" }
         } }
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Button("共创榜") { board = true }.disabled(busy)
+            }
             ToolbarItem(placement: .navigationBarLeading) {
                 Button("断开") { disconnect = true }.disabled(busy)
             }
@@ -185,6 +189,7 @@ struct Chat: View {
             Button("取消", role: .cancel) {}
             Button("断开", role: .destructive, action: leave)
         }
+        .sheet(isPresented: $board) { Board(client: client) }
         .sheet(isPresented: $preview) {
             VStack {
                 Text("发送给 " + title).font(.headline)
@@ -308,6 +313,106 @@ struct Chat: View {
             thread.turns.append(Turn(prompt: original, reply: reply, agent: target))
             thread.draft = ""
             picture = ""
+        }
+    }
+}
+
+struct Board: View {
+    let client: Client
+    @Environment(\.dismiss) private var dismiss
+    @State private var rows: [Proposal] = []
+    @State private var more = false
+    @State private var page = 0
+    @State private var busy = false
+    @State private var notice = ""
+    @State private var title = ""
+    @State private var details = ""
+    @State private var target = "Open"
+    @State private var nonce = UUID().uuidString
+    @State private var links: [Int:String] = [:]
+    @State private var picture: UIImage?
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    DisclosureGroup("新建提案") {
+                        Text("提交到工作站配置的共创榜，请勿填写私密科研信息。").font(.footnote)
+                        TextField("标题（最多 56 字）", text: $title)
+                        TextField("描述（最多 1000 字）", text: $details, axis: .vertical)
+                        Picker("适用版本", selection: $target) {
+                            ForEach(["双端","Open","原版","工作站"], id: \.self) { Text($0) }
+                        }
+                        Button("提交提案") {
+                            submit(BoardRequest(action: "create", title: title, body: details, target: target, nonce: nonce))
+                        }.disabled(title.isEmpty || details.isEmpty || title.count > 56 || details.count > 1000)
+                    }
+                }
+                ForEach(rows) { row in entry(row) }
+                HStack {
+                    Button("上一页") { submit(BoardRequest(action: "list", page: page - 1)) }.disabled(page == 0)
+                    Spacer()
+                    Text("第 \(page + 1) 页")
+                    Spacer()
+                    Button("下一页") { submit(BoardRequest(action: "list", page: page + 1)) }.disabled(!more)
+                }.buttonStyle(.borderless)
+            }.disabled(busy)
+            .navigationTitle("功能共创榜")
+            .toolbar { Button("完成") { dismiss() } }
+            .onAppear { submit(BoardRequest(action: "list")) }
+            .overlay { if busy { ProgressView() } }
+            .safeAreaInset(edge: .bottom) { if !notice.isEmpty { Text(notice).padding() } }
+            .sheet(isPresented: Binding(get: { picture != nil }, set: { if !$0 { picture = nil } })) {
+                if let image = picture { Image(uiImage: image).resizable().scaledToFit() }
+            }
+        }
+    }
+    func entry(_ row: Proposal) -> some View {
+        Section {
+            Text(row.title).font(.headline)
+            Text(row.body).textSelection(.enabled)
+            Text("\(row.author) · \(row.target) · \(row.status) · \(row.score) 票").font(.caption)
+            if !row.note.isEmpty { Text(row.note) }
+            ForEach(row.prs, id: \.url) { pr in Text(pr.url).textSelection(.enabled) }
+            ForEach(0..<min(3, max(0, row.photos)), id: \.self) { index in
+                Button("查看图片 \(index + 1)") {
+                    submit(BoardRequest(action: "image", id: row.id, index: index))
+                }
+            }
+            if row.status != "已合并" {
+                Button(row.mine == 1 ? "取消支持" : "支持") {
+                    submit(BoardRequest(action: "vote", page: page, id: row.id, support: row.mine == 0))
+                }
+                TextField("GitHub PR 链接", text: $links[row.id, default: ""]).textInputAutocapitalization(.never)
+                Button("关联 PR") {
+                    submit(BoardRequest(action: "link", page: page, id: row.id, pr: links[row.id]))
+                }.disabled(links[row.id, default: ""].isEmpty)
+            }
+        }
+    }
+    func submit(_ request: BoardRequest) {
+        guard !busy else { return }
+        busy = true
+        notice = ""
+        Task {
+            defer { busy = false }
+            do {
+                let result = try await client.board(request)
+                if request.action == "image" {
+                    guard let raw = result.image, let data = Data(base64Encoded: raw),
+                          let image = UIImage(data: data) else { throw Failure("图片读取失败") }
+                    picture = image
+                    return
+                }
+                guard let items = result.items else { throw Failure("未收到提案列表") }
+                rows = items
+                page = request.page
+                more = result.more ?? false
+                if request.action == "create" {
+                    title = ""; details = ""; nonce = UUID().uuidString
+                    notice = "提案已提交"
+                }
+                if request.action == "link", let id = request.id { links[id] = nil }
+            } catch { notice = error.localizedDescription }
         }
     }
 }
