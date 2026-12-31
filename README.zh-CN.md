@@ -1,6 +1,6 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste：手持热咖啡与科研笔记本的研究者"> &nbsp; SciTaste</h1>
 <p align="center"><strong>让自动化科研始终带着你的科研品味。</strong></p>
-<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0">电脑端下载</a> · <a href="#手机端功能一览">手机端预览</a> · <a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0">Open 下载</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1">电脑端下载</a> · <a href="#手机端功能一览">手机端预览</a> · <a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1">Open 下载</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
 
 哪些问题值得追，怎样的证据才有说服力，由你判断。SciTaste 让这些判断持续引导 AI 助手的工作。
 
@@ -8,11 +8,11 @@
 
 ## 手机端功能一览
 
-**[Open 0.5.0 科研工作台](clients/mobile/README.md#科研工作台)** 已支持 Tavi 对话和待办、分角色群聊、提示型 Skill、平台选择、Codex 账号切换及研究岛动态。Android、iOS 开发版和电脑浏览器共用工作站。下方完整客户端中的主动提醒和地图尚未移植。 Windows 从开始菜单打开「SciTaste 科研台」，Linux 解压后运行 `bash clients/research-desk.sh`，需要 Python 3.10+ 和 OpenSSL。
+**[Open 0.5.1 科研工作台](clients/mobile/README.md#科研工作台)** 已支持 Tavi 对话和待办、分角色群聊、提示型 Skill、平台选择、Codex 账号切换及研究岛动态。Android、iOS 开发版和电脑浏览器共用工作站。Tavi 支持前台到期提醒与可选浏览器通知，手机后台推送和地图尚未移植。 Windows 从开始菜单打开「SciTaste 科研台」，Linux 解压后运行 `bash clients/research-desk.sh`，需要 Python 3.10+ 和 OpenSSL。
 
 组会前，先问 Tavi 还有哪些实验要核对，再把图表交给群里的不同窗口一起检查。常用的复核步骤可以保存为 Skill。
 
-以下是 **SciTaste Mobile 安卓端**的模拟器截图。对话、帖子、账号和额度均为示例数据，多 AI 平台配置来自预览版本。[Open 0.5.0](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0) 是独立客户端，功能范围不同。点图可放大。
+以下是 **SciTaste Mobile 安卓端**的模拟器截图。对话、帖子、账号和额度均为示例数据，多 AI 平台配置来自预览版本。[Open 0.5.1](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1) 是独立客户端，功能范围不同。点图可放大。
 
 <table>
 <tr>
@@ -72,18 +72,18 @@
 
 ## 快速体验客户端
 
-**第一次使用**，解压 [Linux 包](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Linux-0.5.0.tar.gz) 或下方完整源码，在目录里运行 `python3 start.py` 试发一句话。Windows 用 `py -3.12 start.py` 运行完整源码。默认只回显文字。
+**第一次使用**，解压 [Linux 包](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Linux-0.5.1.tar.gz) 或下方完整源码，在目录里运行 `python3 start.py` 试发一句话。Windows 用 `py -3.12 start.py` 运行完整源码。默认只回显文字。
 
 **受邀内测**，先访问邀请人给的服务中心地址。登录后在「我的设备」登记工作站，在 Linux 解压目录运行弹窗第一条命令，按提示粘贴登记码。自建服务中心可运行 `python3 start.py --hub`，账号与其他实例独立。跨设备对话需先按[工作站连接说明](workspace/README.md#同账号工作站连接)配置可信转发。原生手机应用使用单独的扫码流程。
 
 | 设备 | 下载 | 第一次使用 |
 | --- | --- | --- |
-| Windows x64 | [安装版](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Setup-0.5.0-x64.exe) · [便携版](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Portable-0.5.0-x64.zip) | 已登录 Codex 时选择「本机使用」。也可关联 Linux 工作站。 |
-| Linux | [工作台源码包](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Linux-0.5.0.tar.gz) | 解压到长期保留的位置，在解压目录运行 `bash clients/install-linux.sh`。 |
-| Android 11+ | [Open 0.5.0 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Open-0.5.0.apk) · [电脑端配对程序](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Station.pyz) | 在可信电脑上运行 `python3 SciTaste-Station.pyz`，手机扫码。默认回显，真实对话需[配置助手](clients/mobile/ANDROID.md)。 |
+| Windows x64 | [安装版](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Setup-0.5.1-x64.exe) · [便携版](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Portable-0.5.1-x64.zip) | 已登录 Codex 时选择「本机使用」。也可关联 Linux 工作站。 |
+| Linux | [工作台源码包](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Linux-0.5.1.tar.gz) | 解压到长期保留的位置，在解压目录运行 `bash clients/install-linux.sh`。 |
+| Android 11+ | [Open 0.5.1 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Open-0.5.1.apk) · [电脑端配对程序](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Station.pyz) | 在可信电脑上运行 `python3 SciTaste-Station.pyz`，手机扫码。默认回显，真实对话需[配置助手](clients/mobile/ANDROID.md)。 |
 | iPhone / iPad | [Safari](clients/mobile/README.md#手机上使用) · [Xcode 工程](ios/README.md) | Safari 需要可信 HTTPS 转发。原生预览需自行签名，运行后扫描电脑端配对码。 |
 
-安装前核对 [Open 0.5.0 校验值](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SHA256SUMS) 或 [桌面端校验值](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SHA256SUMS)。Windows 包未进行代码签名。Android 使用独立预览证书。Linux 安装程序需要用户级 systemd。只体验浏览器版可使用下方源码入口。
+安装前核对 [Open 0.5.1 校验值](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SHA256SUMS) 或 [桌面端校验值](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SHA256SUMS)。Windows 包未进行代码签名。Android 使用独立预览证书。Linux 安装程序需要用户级 systemd。只体验浏览器版可使用下方源码入口。
 
 [下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) 并解压，在包含 `start.py` 的目录打开终端。推荐 Python 3.12。首次体验无需安装依赖、注册账号或提供模型密钥。
 
@@ -99,11 +99,11 @@
 
 > 请在独立目录下载 Dustzx/SciTaste 的 main 分支，先审阅 start.py，再用本机 Python 运行 start.py --check。根据当前系统启动默认回显演示并验证。不修改已有工作站，不读取或上传密钥，不调用付费模型。最后告诉我如何复用已登录的 AI 或接入个人工作站。
 
-**希望手机和电脑一起用？** 0.5.0 配对工作站、Android、iOS 和电脑浏览器支持[同步近期对话与本机保存](clients/mobile/README.md#浏览器跨端续聊)。桌面工作台保留独立历史。先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
+**希望手机和电脑一起用？** 0.5.1 配对工作站、Android、iOS 和电脑浏览器支持[同步近期对话与本机保存](clients/mobile/README.md#浏览器跨端续聊)。桌面工作台保留独立历史。先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
 
 **[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。
 
-**[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.5.0 和 Linux 桌面源码包可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。iOS 提供开发工程和 Safari 入口。
+**[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.5.1 和 Linux 桌面源码包可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。iOS 提供开发工程和 Safari 入口。
 
 ## 最快接入 Codex
 

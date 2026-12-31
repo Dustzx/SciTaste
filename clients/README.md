@@ -2,12 +2,12 @@
 
 Windows 安装后在开始菜单打开「SciTaste 科研台」，便携版运行 ResearchDesk.cmd。Linux 解压后运行 `bash clients/research-desk.sh`。科研台使用浏览器与手机共享，和原有桌面对话独立。需 Python 3.10+、OpenSSL，打包前安装 clients/mobile/requirements.txt。
 
-[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
+[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
 
 | Client | Get started |
 | --- | --- |
-| Desktop · Windows or Linux | [Windows x64 0.5.0](windows-desktop/README.md) can use the current PC or connect to a Linux workstation. On Linux, run the GTK desktop and use the optional [web workbench](workbench/README.md). |
-| Mobile · Android or browser | Use [SciTaste Open 0.5.0](mobile/ANDROID.md) and its QR pairing launcher or the [mobile browser](mobile/README.md). |
+| Desktop · Windows or Linux | [Windows x64 0.5.1](windows-desktop/README.md) can use the current PC or connect to a Linux workstation. On Linux, run the GTK desktop and use the optional [web workbench](workbench/README.md). |
+| Mobile · Android or browser | Use [SciTaste Open 0.5.1](mobile/ANDROID.md) and its QR pairing launcher or the [mobile browser](mobile/README.md). |
 
 Windows local mode uses a signed-in native Codex installation. Linked mode fetches history from the selected Linux computer and submits messages there. It does not merge local databases.
 

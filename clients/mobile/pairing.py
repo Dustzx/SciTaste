@@ -157,7 +157,9 @@ class Desktop(BaseHTTPRequestHandler):
             '<!doctype html><meta charset="utf-8"><title>SciTaste Open</title>'
             "<style>body{margin:6vh auto;text-align:center;color:#342348;background:#f6f4fc;font:18px system-ui}"
             "img{width:min(78vw,54vh,480px);image-rendering:pixelated;border-radius:20px}small{color:#695682}</style>"
-            "<h1>SciTaste Open</h1>" + content
+            "<h1>SciTaste Open</h1>"
+            + content
+            + f'<p><a href="http://127.0.0.1:{self.server.browser_port}/" target="_blank" rel="noreferrer">打开电脑对话与科研台</a> · 输入终端连接码</p>'
         ).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html;charset=utf-8")
@@ -241,6 +243,7 @@ def serve(
             start(stack, s)
         viewer = ThreadingHTTPServer(("127.0.0.1", 0), Desktop)
         viewer.ticket = ticket
+        viewer.browser_port = browser.server_port
         viewer.host = "127.0.0.1:" + str(viewer.server_port)
         viewer.path = "/" + secrets.token_urlsafe(24)
         start(stack, viewer)

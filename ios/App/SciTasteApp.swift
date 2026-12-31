@@ -126,6 +126,7 @@ struct Chat: View {
     @State private var status = ""
     @State private var board = false
     @State private var desk = false
+    @State private var pulse: DeskPulse?
     @State private var preview = false
     @State private var reset = false
     @State private var disconnect = false
@@ -138,8 +139,8 @@ struct Chat: View {
     var body: some View {
         VStack {
             controls.disabled(busy)
-            Button("科研工作台") { desk = true }.disabled(busy)
-                .sheet(isPresented: $desk) { ResearchDesk(client: client) }
+            Button((pulse?.due ?? 0) > 0 ? "Tavi · \(pulse?.due ?? 0) 项到期" : "科研工作台") { desk = true }.disabled(busy)
+                .sheet(isPresented: $desk) { ResearchDesk(client: client, pulse: pulse) }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
@@ -297,9 +298,10 @@ struct Chat: View {
         guard !busy, !preview, !reset, !board, picture.isEmpty else { return }
         let key = origin, seen = thread.version
         do {
-            let result = try await client.post("history", ["slot":key,"version":String(seen)], timeout: 8)
+            let result = try await client.post("history", ["slot":key,"version":String(seen),"deskPulse":"1"], timeout: 8)
             guard !Task.isCancelled, !busy, !preview, !reset, picture.isEmpty,
                   origin == key, thread.version == seen, result.busy != true else { return }
+            pulse = result.deskPulse
             if result.turns != nil {
                 try apply(result)
                 status = seen < 0 ? "" : "已同步其他设备的记录，请核对后发送"
@@ -457,6 +459,8 @@ struct Board: View {
 
 struct ResearchDesk: View {
     let client: Client
+    let pulse: DeskPulse?
+    @State private var due = 0
     @Environment(\.dismiss) private var dismiss
     @State private var page = "home"
     @State private var version = -1
@@ -503,6 +507,9 @@ struct ResearchDesk: View {
             }
             .disabled(pending)
             .onAppear { if version < 0 { load("home") } }
+            .onChange(of: pulse?.version) { _ in refreshIfNeeded() }
+            .onChange(of: pulse?.due) { _ in refreshIfNeeded() }
+            .onChange(of: selection?.id) { _ in refreshIfNeeded() }
             .sheet(item: $selection) { action in
                 NavigationStack {
                     Form {
@@ -529,6 +536,12 @@ struct ResearchDesk: View {
         }
     }
 
+    func refreshIfNeeded() {
+        guard let value = pulse, version >= 0, !pending, selection == nil,
+              page != "island", value.version >= version else { return }
+        if value.version > version || value.due != due { load(page) }
+    }
+
     func load(_ next: String, _ op: String = "", _ text: String = "") {
         guard !pending else { return }
         pending = true
@@ -540,10 +553,11 @@ struct ResearchDesk: View {
                     "page":next, "op":op, "version":String(version), "text":text
                 ])
                 guard let items = result.cards, let revision = result.version else {
-                    throw Failure("请使用 0.5.0 工作站")
+                    throw Failure("请使用 0.5.1 工作站")
                 }
                 cards = items
                 version = revision
+                due = result.due ?? 0
                 page = next
             } catch { status = error.localizedDescription + " · 请刷新核对" }
         }

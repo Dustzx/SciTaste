@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open 0.5.1 refreshes paired desks while active, adds Tavi due times and optional browser notifications, and checks Codex profiles on demand before a user previews the next turn.
+
 - Bundle the paired desk launcher in Windows and Linux desktop downloads.
 - Share Research Desk across Open 0.5.0 Android, iOS and the station browser. Add Tavi tasks, role chat, scoped prompt skills, opt-in Codex profiles, private posts and optional Research Island access.
 

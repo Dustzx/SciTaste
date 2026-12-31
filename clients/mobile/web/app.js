@@ -4,6 +4,7 @@ const labels = {demo:'本地演示',codex:'Codex',qwen:'Qwen Code',acp:'ACP 助�
 let key='', states={}, current;
 const input=$('textarea');
 function leave(){
+  $('#deskOpen').textContent='科研台';lastNotice=0;document.title='SciTaste Mobile';
   $('#desk').close();$('#cards').replaceChildren();
   key='';states={};current=null;
   if($('#handoff').open)$('#handoff').close('cancel');
@@ -117,8 +118,9 @@ async function syncHistory(){
   if(!s||s.syncing||s.busy||document.hidden||$('#handoff').open)return;
   s.syncing=true;
   try{
-    const data=await request('/history',{slot:s.name,version:s.version});
+    const data=await request('/history',{slot:s.name,version:s.version,deskPulse:'1'});
     if(s!==current||s.busy||$('#handoff').open)return;
+    if(data.deskPulse)showPulse(data.deskPulse);
     s.syncError='';s.remoteBusy=!!data.busy;
     if(data.turns&&data.version>(s.version??-1)){
       const follow=nearEnd(),top=feed.scrollTop,changed=s.version!==undefined;
@@ -377,12 +379,38 @@ if(location.hostname==='127.0.0.1'){
 }
 
 const desk=$('#desk');
-let deskPage='home', deskVersion=-1, deskPending=false;
+let deskPage='home', deskVersion=-1, deskPending=false, deskDue=0, lastNotice=0;
+function showPulse(info){
+  const n=info.due||0;
+  $('#deskOpen').textContent=n?'Tavi · '+n:'科研台';
+  document.title=n?'Tavi · '+n+' 项到期':'SciTaste Mobile';
+  if(info.lastDue>lastNotice){
+    lastNotice=info.lastDue;
+    if(window.Notification?.permission==='granted'){
+      try{new Notification('Tavi · 有待办到期',{tag:'scitaste-tavi',body:'请打开科研台查看。'});}catch{}
+    }
+  }
+  if(!deskPending&&desk.open&&deskPage!=='island'&&
+     (info.version>deskVersion||info.version===deskVersion&&deskDue!==n)){
+    loadDesk(deskPage,'','',true);
+  }
+}
+$('#notify').hidden=!window.Notification;
+$('#notify').onclick=async()=>{
+  const result=await Notification.requestPermission();
+  $('#deskStatus').textContent=result==='granted'?'已允许页面运行时提醒':'未授权，保留页内提示';
+};
+let polling=false;
+setInterval(async()=>{
+  if(!document.hidden||!current||polling||window.Notification?.permission!=='granted')return;
+  polling=true;
+  try{showPulse(await request('/desk',{page:'pulse'}));}catch{}finally{polling=false;}
+},15000);
 $('#deskOpen').onclick=()=>{desk.showModal();loadDesk('home');};
 $('#deskHome').onclick=()=>loadDesk('home');
 $('#deskReload').onclick=()=>loadDesk(deskPage);
 $('#deskClose').onclick=()=>desk.close();
-async function loadDesk(page,op='',text=''){
+async function loadDesk(page,op='',text='',auto=false){
   if(deskPending)return;
   deskPending=true;
   const status=$('#deskStatus'), cards=$('#cards');
@@ -391,7 +419,8 @@ async function loadDesk(page,op='',text=''){
   try{
     const result=await request('/desk',{page,op,text,version:String(deskVersion)});
     if(!desk.open)return;
-    deskPage=page;deskVersion=result.version;
+    deskPage=page;deskVersion=result.version;deskDue=result.due||0;
+    if(result.due!==undefined)showPulse(result);
     cards.replaceChildren();
     for(const card of result.cards){
       const item=document.createElement('section');
@@ -413,7 +442,7 @@ async function loadDesk(page,op='',text=''){
       cards.append(item);
     }
     status.textContent='';
-    if(!op)desk.scrollTop=0;
-  }catch(e){status.textContent=e.message+' · 请刷新核对，工作站需为 0.5.0 或以上。';}
+    if(!op&&!auto)desk.scrollTop=0;
+  }catch(e){status.textContent=e.message+' · 请刷新核对，工作站需为 0.5.1 或以上。';}
   finally{deskPending=false;cards.inert=false;}
 }

@@ -285,6 +285,8 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply(200, {"busy": True})
                     try:
                         snapshot = log.snapshot(version)
+                        if data.get("deskPulse") == "1":
+                            snapshot["deskPulse"] = s.desk.pulse(s.desk.state)
                     finally:
                         log.lock.release()
                     return self.reply(200, snapshot)

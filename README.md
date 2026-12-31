@@ -1,6 +1,6 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."> &nbsp; SciTaste</h1>
 <p align="center"><strong>Your research taste, throughout automated research.</strong></p>
-<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0">Desktop downloads</a> · <a href="#scitaste-mobile-in-action">Mobile tour</a> · <a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0">Open downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1">Desktop downloads</a> · <a href="#scitaste-mobile-in-action">Mobile tour</a> · <a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1">Open downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
 
 You decide which questions matter and what counts as convincing evidence. SciTaste uses those judgments to guide your AI assistant as your research evolves.
 
@@ -8,11 +8,11 @@ Start with portable **skills** in your AI coding assistant; add the optional **l
 
 ## SciTaste Mobile in action
 
-**[Open 0.5.0 Research Desk](clients/mobile/README.md#科研工作台)** connects Android, iOS development builds and desktop browsers to Tavi chat and tasks, role-based discussions, prompt skills, provider and Codex account selection, and the Research Island feed. Background reminders and the map shown below remain exclusive to the full client. Open **SciTaste 科研台** from the Windows Start menu or run `bash clients/research-desk.sh` in the Linux bundle. Requires Python 3.10+ and OpenSSL.
+**[Open 0.5.1 Research Desk](clients/mobile/README.md#科研工作台)** connects Android, iOS development builds and desktop browsers to Tavi chat and tasks, role-based discussions, prompt skills, provider and Codex account selection, and the Research Island feed. Tavi supports foreground reminders and optional browser notifications. Mobile background push and the map are still pending. Open **SciTaste 科研台** from the Windows Start menu or run `bash clients/research-desk.sh` in the Linux bundle. Requires Python 3.10+ and OpenSSL.
 
 Before a lab meeting, ask Tavi which results still need checking, review a figure in a group chat and save reusable review steps as a skill.
 
-These **SciTaste Mobile** Android emulator screenshots use sample conversations, posts, accounts and quotas. AI platform settings come from a preview build. The separate [Open 0.5.0](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0) client has a different feature set. Select any image to enlarge it.
+These **SciTaste Mobile** Android emulator screenshots use sample conversations, posts, accounts and quotas. AI platform settings come from a preview build. The separate [Open 0.5.1](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1) client has a different feature set. Select any image to enlarge it.
 
 <table>
 <tr>
@@ -72,11 +72,11 @@ These **SciTaste Mobile** Android emulator screenshots use sample conversations,
 
 ## Try the client beta
 
-[Windows x64 installer](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Setup-0.5.0-x64.exe) · [Linux package](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Linux-0.5.0.tar.gz) · [Android Open 0.5.0 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Open-0.5.0.apk) + [station launcher](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SciTaste-Station.pyz)
+[Windows x64 installer](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Setup-0.5.1-x64.exe) · [Linux package](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Linux-0.5.1.tar.gz) · [Android Open 0.5.1 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Open-0.5.1.apk) + [station launcher](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SciTaste-Station.pyz)
 
 [iPhone and iPad project](ios/README.md) · [Safari via trusted HTTPS](clients/mobile/README.md#手机上使用). The native preview requires your own signing team.
 
-Windows builds are unsigned. Check the [Open 0.5.0 checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SHA256SUMS) or [desktop checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.0/SHA256SUMS) before installing. Android requires a trusted computer running the station launcher.
+Windows builds are unsigned. Check the [Open 0.5.1 checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SHA256SUMS) or [desktop checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-0.5.1/SHA256SUMS) before installing. Android requires a trusted computer running the station launcher.
 
 [Download the source ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) · [中文上手指南](README.zh-CN.md#快速体验客户端) · [Connect a workstation](workspace/README.md#service-hub-preview)
 
@@ -88,9 +88,9 @@ Linux bundles also include the hub and station. For a private beta, sign in at t
 
 **[Try the service hub from source](workspace/README.md#service-hub-preview)** · Explore the community, download skills and register devices. This beta keeps model credentials and conversations on each user's own workstation.
 
-Use matching 0.5.0 Android, iOS and station builds to [sync recent text](clients/mobile/README.md#浏览器跨端续聊) with a desktop browser. Run `python3 clients/mobile/server.py --pair --history personal` after installing the mobile requirements. Omit `--history personal` for memory-only storage. The separate desktop workbench keeps its own history.
+Use matching 0.5.1 Android, iOS and station builds to [sync recent text](clients/mobile/README.md#浏览器跨端续聊) with a desktop browser. Run `python3 clients/mobile/server.py --pair --history personal` after installing the mobile requirements. Omit `--history personal` for memory-only storage. The separate desktop workbench keeps its own history.
 
-**[Client setup](clients/README.md)** · Get Windows x64 0.5.0 and Linux desktop sources from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.0). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
+**[Client setup](clients/README.md)** · Get Windows x64 0.5.1 and Linux desktop sources from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
 
 ## Quick start
 

@@ -41,14 +41,16 @@ async def run_agent(base, prompt, home, quota=False):
             await worker.start()
             limits = (await worker.call("account/rateLimits/read")).get("rateLimits") or {}
             rows = []
+            available = []
             for key in ("primary", "secondary"):
                 window = limits.get(key) or {}
                 used = window.get("usedPercent")
                 minutes = window.get("windowDurationMins")
                 if type(used) in (float, int) and 0 <= used <= 100:
+                    available.append(100 - used)
                     rows.append(f"{minutes} 分钟" if type(minutes) is int else key)
                     rows[-1] += f" · 剩余 {100 - used:g}%"
-            return " / ".join(rows) or "当前账号未返回额度"
+            return " / ".join(rows) or "当前账号未返回额度", min(available, default=None)
         return (await worker.ask(prompt) or "无文本回复")[:6000]
     finally:
         await worker.close()
@@ -131,16 +133,33 @@ class Desk:
             quota="",
         )
 
+        # Keep 0.5.0 tasks readable, including on downgrade. Due times are station UTC seconds.
+        deadlines = self.state.setdefault("deadlines", [])
+        if len(deadlines) != len(self.state["tasks"]):
+            self.state["deadlines"] = [0] * len(self.state["tasks"])
+        self.state["quota"] = ""
+
+    @staticmethod
+    def pulse(state):
+        now = time.time()
+        expired = [d for d in state["deadlines"] if 0 < d <= now]
+        return dict(version=state["version"], due=len(expired), lastDue=max(expired, default=0))
+
     def request(self, server, q):
         if not isinstance(q, dict) or not all(isinstance(x, str) for x in q.values()):
             raise Invalid("请求格式错误")
+        page = q.get("page", "home")
+        op = q.get("op", "")
+        # Only complete, committed snapshots are published. Readers need not wait for a model.
+        if not op and page == "pulse":
+            return self.pulse(self.state)
+        if not op and page in (*PAGES, "home"):
+            return self.render(server, page)
         if not self.lock.acquire(False):
             raise Invalid("工作台正在处理，请稍后刷新")
         try:
-            page = q.get("page", "home")
             if page not in (*PAGES, "home"):
                 raise Invalid("未知页面")
-            op = q.get("op", "")
             if op:
                 if q.get("version") != str(self.state["version"]):
                     raise Invalid("另一端已更新，请刷新后核对")
@@ -177,7 +196,11 @@ class Desk:
                         s["targets"][role] = name
                         return
             if op == "quota" and "codex" in server.agents:
-                s["quota"] = self.invoke(server, s, "codex", "", True)
+                s["quota"], _ = self.invoke(server, s, "codex", "", True)
+                s["quota"] += " · " + time.strftime("%H:%M")
+                return
+            if op == "selectQuota" and homes:
+                self.select_quota(server, s, homes)
                 return
         if page == "skills":
             if op == "add" and text and len(text) <= 400 and len(s["skills"]) < 24:
@@ -212,9 +235,19 @@ class Desk:
         if page == "tavi":
             if op == "task" and text and len(s["tasks"]) < 20:
                 s["tasks"].append(text)
+                s["deadlines"].append(0)
                 return
             for i in range(len(s["tasks"])):
+                if op == f"remind/{i}":
+                    if not text.isascii() or not text.isdecimal() or not 1 <= int(text) <= 43200:
+                        raise Invalid("提醒时间请输入 1 到 43200 的整数分钟")
+                    s["deadlines"][i] = int(time.time()) + int(text) * 60
+                    return
+                if op == f"cancel/{i}":
+                    s["deadlines"][i] = 0
+                    return
                 if op == f"done/{i}":
+                    s["deadlines"].pop(i)
                     s["tasks"].pop(i)
                     return
         if page in ("tavi", "group"):
@@ -231,6 +264,34 @@ class Desk:
                 return
         raise Invalid("请检查输入、长度或工作站配置")
 
+    def select_quota(self, server, s, homes):
+        # This action never sends a message. The next turn still requires the new preview.
+        current = s["account"]
+        results = {}
+        report = []
+        for account in ("", *homes):
+            try:
+                summary, remaining = self.invoke(
+                    server, dict(s, account=account), "codex", "", True
+                )
+            except Invalid:
+                summary, remaining = "查询失败", None
+            report.append((account or "默认账号") + " · " + summary)
+            if remaining is not None:
+                results[account] = remaining
+        if current not in results:
+            note = "当前额度未知，保留原选择"
+        elif results[current] >= 15:
+            note = "当前余量充足，未切换"
+        else:
+            best = max(results, key=results.get)
+            if results[best] >= 15:
+                s["account"] = best
+                note = "已选择 " + (best or "默认账号") + "，发送前请核对"
+            else:
+                note = "没有余量达到 15% 的账号，未切换"
+        s["quota"] = "\n".join([time.strftime("%H:%M") + " · " + note, *report])
+
     def invoke(self, server, s, name, prompt, quota=False):
         if name not in server.agents:
             raise Invalid("平台未启用，请重新选择")
@@ -246,7 +307,7 @@ class Desk:
         try:
             work = run_agent(base, prompt, home, quota)
             return asyncio.run_coroutine_threadsafe(
-                asyncio.wait_for(work, 160), server.loop
+                asyncio.wait_for(work, 8 if quota else 160), server.loop
             ).result()
         except Exception:
             raise Invalid("未获得结果，请检查登录和平台状态。未自动重试。") from None
@@ -267,6 +328,7 @@ class Desk:
 
     def render(self, server, page):
         s = self.state
+        pulse = self.pulse(s)
         cards = []
 
         def card(title, body="", actions=None):
@@ -281,6 +343,12 @@ class Desk:
                 "同一工作站的配对设备共享内容。"
                 + ("已启用本地存储。" if self.archive else "服务退出后清空。"),
             )
+            if pulse["due"]:
+                card(
+                    "Tavi · " + str(pulse["due"]) + " 项待办已到时间",
+                    "",
+                    [act("查看提醒", "go/tavi")],
+                )
             for key, title in PAGES.items():
                 note = {
                     "tavi": f"{len(s['tasks'])} 项待办",
@@ -313,7 +381,18 @@ class Desk:
                     "Codex · " + (s["account"] or "默认账号"),
                     s["quota"] or "额度按需查询，切换后需重新查询。",
                     [act(n or "默认账号", "account/" + n) for n in ("", *profiles)]
-                    + [act("查询额度", "quota")],
+                    + [act("查询额度", "quota")]
+                    + (
+                        [
+                            act(
+                                "检查余量并优选账号",
+                                "selectQuota",
+                                confirm="查询所有已配置账号。当前任一已知时段余量低于 15% 时，切换到最低余量最高且达到 15% 的账号。只影响科研台，不发送消息。",
+                            )
+                        ]
+                        if profiles
+                        else []
+                    ),
                 )
             for name in ("codex", "qwen"):
                 if name not in server.agents:
@@ -370,12 +449,27 @@ class Desk:
             )
             if page == "tavi":
                 card(
-                    "待办 · 仅在站内显示",
-                    "不会发送给模型。",
+                    "待办与提醒",
+                    "不会发给模型。提醒时间按工作站时区显示，前台连接时提示。",
                     [act("添加待办", "task", "记录下一步")],
                 )
                 for i, task in enumerate(s["tasks"]):
-                    card(task, "", [act("完成", f"done/{i}")])
+                    due = s["deadlines"][i]
+                    hint = "已到时间 · " if 0 < due <= pulse["lastDue"] else "提醒 · "
+                    stamp = (
+                        hint + time.strftime("%m-%d %H:%M %Z", time.localtime(due)) if due else ""
+                    )
+                    buttons = [
+                        act("完成", f"done/{i}"),
+                        act(
+                            "稍后提醒" if due else "设置提醒",
+                            f"remind/{i}",
+                            "多少分钟后提醒？1–43200",
+                        ),
+                    ]
+                    if due:
+                        buttons.append(act("取消提醒", f"cancel/{i}"))
+                    card(task, stamp, buttons)
             for question, who, answer in reversed(s[page]):
                 card(who, "我：" + question + "\n\n" + answer)
             if s[page]:
@@ -384,4 +478,4 @@ class Desk:
                     "保留最近 12 轮。",
                     [act("清空", "clear", confirm="清空全部配对端的本页记录？")],
                 )
-        return dict(cards=cards, version=s["version"])
+        return dict(cards=cards, **pulse)

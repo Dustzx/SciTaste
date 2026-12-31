@@ -1,6 +1,12 @@
 import XCTest
 @testable import SciTaste
 final class CoreTests: XCTestCase {
+    func testDeskPulse() throws {
+        let data = Data(#"{"version":4,"due":1,"lastDue":12345}"#.utf8)
+        let pulse = try JSONDecoder().decode(DeskPulse.self, from: data)
+        XCTAssertEqual(pulse.version, 4)
+        XCTAssertEqual(pulse.due, 1)
+    }
     func testDesk() throws {
         let json = #"{"title":"Tavi","body":"note","actions":[{"label":"Ask","op":"tavi","confirm":"Review","hint":"Question"}]}"#
         let card = try JSONDecoder().decode(DeskCard.self, from: Data(json.utf8))

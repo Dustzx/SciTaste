@@ -1,4 +1,4 @@
-# SciTaste 工作台 · Windows x64 预览版 0.5.0
+# SciTaste 工作台 · Windows x64 预览版 0.5.1
 
 Windows 安装后在开始菜单打开「SciTaste 科研台」，便携版运行 ResearchDesk.cmd。Linux 解压后运行 `bash clients/research-desk.sh`。科研台使用浏览器与手机共享，和原有桌面对话独立。需 Python 3.10+、OpenSSL，打包前安装 clients/mobile/requirements.txt。
 
@@ -17,7 +17,7 @@ Windows 安装后在开始菜单打开「SciTaste 科研台」，便携版运行
 
 ## 安装
 
-运行 SciTaste-Setup-0.5.0-x64.exe 安装到当前用户目录。安装器提供开始菜单、桌面快捷方式和卸载入口。也可以解压便携包后打开 SciTaste.exe。预览版未进行 Windows 代码签名。请核对交付来源和安装包 SHA-256。安装不会写入 SSH 配置。
+运行 SciTaste-Setup-0.5.1-x64.exe 安装到当前用户目录。安装器提供开始菜单、桌面快捷方式和卸载入口。也可以解压便携包后打开 SciTaste.exe。预览版未进行 Windows 代码签名。请核对交付来源和安装包 SHA-256。安装不会写入 SSH 配置。
 
 ## 首次关联 Linux
 
