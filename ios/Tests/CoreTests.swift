@@ -11,6 +11,18 @@ final class CoreTests: XCTestCase {
         }
         XCTAssertThrowsError(try Ticket(value + "|extra"))
     }
+    func testHistory() throws {
+        var state = ThreadState()
+        state.draft = "draft"
+        try state.update(2, [["question","reply","qwen"]], "qwen", true)
+        XCTAssertEqual(state.draft, "draft")
+        XCTAssertEqual(state.receiver, "qwen")
+        XCTAssertThrowsError(try state.update(1, [], "", true))
+        XCTAssertThrowsError(try state.update(3, [["missing"]], "", true))
+        XCTAssertEqual(state.turns.first?.reply, "reply")
+        try state.update(3, [], "", true)
+        XCTAssertTrue(state.turns.isEmpty)
+    }
     func testTransfer() {
         var state = ThreadState()
         state.draft = "next"

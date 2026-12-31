@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'local.scitaste.openpreview'
     compileSdk 35
-    defaultConfig { minSdk 30; targetSdk 35; versionCode 7; versionName '0.4.2' }
+    defaultConfig { minSdk 30; targetSdk 35; versionCode 8; versionName '0.4.3' }
     packaging { jniLibs { useLegacyPackaging true } }
 }
 dependencies { implementation 'com.google.zxing:core:3.5.3' }

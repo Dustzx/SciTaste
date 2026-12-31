@@ -57,6 +57,17 @@ struct Model: Decodable {
     let efforts: [String]
 }
 struct ThreadState {
+    var version = -1
+    var persistent = false
+    mutating func update(_ next: Int, _ rows: [[String]], _ destination: String, _ saved: Bool) throws {
+        guard next >= version, rows.count <= 50, rows.allSatisfy({ $0.count == 3 }) else {
+            throw Failure("工作站返回的记录无效")
+        }
+        turns = rows.map { Turn(prompt: $0[0], reply: $0[1], agent: $0[2]) }
+        receiver = destination
+        version = next
+        persistent = saved
+    }
     var turns: [Turn] = []
     var draft = "", receiver = "", model = "", effort = ""
     func preview(_ count: Int) -> String {

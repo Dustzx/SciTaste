@@ -96,6 +96,7 @@ function applyHistory(s,data){
     [true,q],[false,a,['codex','qwen'].includes(author)?author:'']
   ]);
   s.trimmed=data.trimmed;
+  s.persistent=data.persistent;
   if(s.name!=='shared'){
     if(data.receiver&&s.photos.length){
       s.photos=[];
@@ -108,7 +109,7 @@ function applyHistory(s,data){
 function syncLabel(s){
   $('#sync').textContent=s.syncError|| (s.remoteBusy?'另一端正在处理，请稍候':
     s.version===undefined?'正在读取工作站记录…':
-    s.trimmed?'已同步近期文字 · 较早记录已移除':'工作站同步 · 仅本次服务运行期间保留');
+    s.trimmed?'已同步近期文字 · 较早记录已移除':s.persistent?'本机保存近期文字 · 重启后模型上下文不保留':'工作站同步 · 仅本次服务运行期间保留');
 }
 async function syncHistory(){
   const s=current;

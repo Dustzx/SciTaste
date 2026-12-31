@@ -5,6 +5,7 @@ import java.util.ArrayList;
 /** Visible turns only. A provider switch never resumes another provider's private session. */
 final class Conversation {
     final ArrayList<String> pairs = new ArrayList<>();
+    long version=-1;
     String receiver;
     boolean scoped;
 

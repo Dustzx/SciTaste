@@ -24,6 +24,10 @@ private final class Pin: NSObject, URLSessionTaskDelegate {
 
 struct Response: Decodable {
     var key, text, error, progress: String?
+    var version: Int?
+    var receiver: String?
+    var turns: [[String]]?
+    var persistent, busy: Bool?
     var agents: [String]?
     var models: [Model]?
     var items: [Proposal]?

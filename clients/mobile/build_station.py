@@ -16,6 +16,9 @@ with output.open("wb") as f:
     with ZipFile(f, "w", compression=ZIP_DEFLATED) as z:
         for name in ["agents.py", "qwen.py", "server.py", "pairing.py", "features.py"]:
             z.write(root / name, name)
+        z.write(root.parents[1] / "workspace/scripts/station_link.py", "station_link.py")
+        for name in ("index.html", "app.js", "style.css", "icon.png", "app.webmanifest"):
+            z.write(root / "web" / name, "web/" + name)
         for p in qr.glob("*.py"):
             z.write(p, "segno/" + p.name)
         licence = next(x for x in dist.files if x.name == "LICENSE")
