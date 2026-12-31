@@ -1,6 +1,6 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste：手持热咖啡与科研笔记本的研究者"> &nbsp; SciTaste</h1>
 <p align="center"><strong>让自动化科研始终带着你的科研品味。</strong></p>
-<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231">下载电脑端和移动端</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-1">下载电脑端和移动端</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
 
 哪些问题值得追，怎样的证据才有说服力，由你判断。SciTaste 让这些判断持续引导 AI 助手的工作。
 
@@ -10,12 +10,12 @@
 
 | 设备 | 下载 | 第一次使用 |
 | --- | --- | --- |
-| Windows x64 | [安装版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Setup-0.3.4-x64.exe) · [便携版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Portable-0.3.4-x64.zip) | 已登录 Codex 时选择「本机使用」。也可关联 Linux 工作站。 |
-| Linux | [工作台源码包](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Linux-20261231.tar.gz) | 解压到长期保留的位置，在解压目录运行 `bash clients/install-linux.sh`。 |
-| Android 11+ | [手机 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Open-0.4.2.apk) · [电脑端配对程序](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Station.pyz) | 在可信电脑上运行 `python3 SciTaste-Station.pyz`，手机扫码。默认回显，真实对话需[配置助手](clients/mobile/ANDROID.md)。 |
+| Windows x64 | [安装版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SciTaste-Setup-0.3.4-x64.exe) · [便携版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SciTaste-Portable-0.3.4-x64.zip) | 已登录 Codex 时选择「本机使用」。也可关联 Linux 工作站。 |
+| Linux | [工作台源码包](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SciTaste-Linux-20261231.tar.gz) | 解压到长期保留的位置，在解压目录运行 `bash clients/install-linux.sh`。 |
+| Android 11+ | [手机 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SciTaste-Open-0.4.2.apk) · [电脑端配对程序](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SciTaste-Station.pyz) | 在可信电脑上运行 `python3 SciTaste-Station.pyz`，手机扫码。默认回显，真实对话需[配置助手](clients/mobile/ANDROID.md)。 |
 | iPhone / iPad | [Safari](clients/mobile/README.md#手机上使用) · [Xcode 工程](ios/README.md) | Safari 需要可信 HTTPS 转发。原生预览需自行签名，运行后扫描电脑端配对码。 |
 
-安装前核对 [SHA256SUMS](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SHA256SUMS)。Windows 包未进行代码签名。Android 使用独立预览证书。Linux 安装程序需要用户级 systemd。只体验浏览器版可使用下方源码入口。
+安装前核对 [SHA256SUMS](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-1/SHA256SUMS)。Windows 包未进行代码签名。Android 使用独立预览证书。Linux 安装程序需要用户级 systemd。只体验浏览器版可使用下方源码入口。
 
 [下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) 并解压，在包含 `start.py` 的目录打开终端。推荐 Python 3.12。首次体验无需安装依赖、注册账号或提供模型密钥。
 
@@ -35,7 +35,7 @@
 
 **[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。
 
-**[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.3.4、Linux 桌面源码包和 Android Open 0.4.2 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。iOS 提供开发工程和 Safari 入口。
+**[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.3.4、Linux 桌面源码包和 Android Open 0.4.2 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-1)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。iOS 提供开发工程和 Safari 入口。
 
 ## 最快接入 Codex
 

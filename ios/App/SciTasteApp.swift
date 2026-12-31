@@ -382,7 +382,10 @@ struct Board: View {
                 Button(row.mine == 1 ? "取消支持" : "支持") {
                     submit(BoardRequest(action: "vote", page: page, id: row.id, support: row.mine == 0))
                 }
-                TextField("GitHub PR 链接", text: $links[row.id, default: ""]).textInputAutocapitalization(.never)
+                TextField("GitHub PR 链接", text: Binding(
+                    get: { links[row.id] ?? "" },
+                    set: { links[row.id] = $0 }
+                )).textInputAutocapitalization(.never)
                 Button("关联 PR") {
                     submit(BoardRequest(action: "link", page: page, id: row.id, pr: links[row.id]))
                 }.disabled(links[row.id, default: ""].isEmpty)

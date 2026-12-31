@@ -2,7 +2,7 @@ name: SciTaste iOS
 on:
   workflow_dispatch:
   push:
-    branches: ['main', 'release/clients-20261231']
+    branches: [main]
     paths:
       - 'ios/**'
       - '.github/workflows/scitaste-ios.yml'
@@ -18,6 +18,13 @@ jobs:
           persist-credentials: false
       - name: Test core and run iPhone simulator smoke test
         run: bash ios/test-simulator.sh
+  device:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Compile device build without credentials
         run: |
           xcodebuild -project ios/SciTaste.xcodeproj -scheme SciTaste -sdk iphoneos -configuration Release -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build

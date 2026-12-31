@@ -1,6 +1,6 @@
 # SciTaste clients · Preview
 
-[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
+[Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-1) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)
 
 | Client | Get started |
 | --- | --- |
