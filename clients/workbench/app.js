@@ -56,6 +56,12 @@ function sharedControls(){
   const shared=tool==='shared', collab=shared && $('mode').value==='review';
   $('carry').hidden=readOnly||shared||$('mode').hidden||!id;
   $('carry').disabled=busy||!ready;
+  const separate=$('tool').querySelector('optgroup');
+  if(separate)separate.hidden=readOnly||shared||!id;
+  for(const option of $('tool').children){
+    if(option.tagName==='OPTION')option.textContent=toolName(option.value)+
+      (separate&&!separate.hidden&&option.value!==tool?' · 接续当前对话':'');
+  }
   $('review').hidden=$('merge').hidden=readOnly||!collab;
   $('review').disabled=$('merge').disabled=!id||busy||!ready;
   $('scopeHint').hidden=!shared;
@@ -527,7 +533,7 @@ $('refresh').onclick=async()=>{
   busy=true;controls();
   try{
     const {tools,shared}=await api('tools');
-    if(!!shared!==!$('mode').hidden || tools.map(t=>t.id).join()!==Array.from($('tool').options,o=>o.value).join()){
+    if(!!shared!==!$('mode').hidden || tools.map(t=>t.id).join()!==Array.from($('tool').querySelectorAll(':scope > option'),o=>o.value).join()){
       await init();
       return;
     }
@@ -560,6 +566,12 @@ async function init(){
   $('toolHint').textContent=pairing.kind==='standalone'?'本机模式仅支持 Codex。':'在 Linux 桌面「设备与连接 → AI 工具」配置助手后，点击顶部「刷新」。';
   $('availableTools').textContent=tools.map(t=>t.title+(t.id===defaultTool?'（默认）':'')).join(' · ');
   $('tool').replaceChildren(...tools.map(t=>new Option(t.title,t.id)));
+  if(shared&&!readOnly){
+    const separate=document.createElement('optgroup');
+    separate.label='打开独立会话列表';
+    for(const t of tools)separate.append(new Option(t.title,'solo-'+t.id));
+    $('tool').append(separate);
+  }
   const saved=store.tool||defaultTool||'codex';
   $('mode').value=shared&&saved==='shared'?(store.mode==='review'?'review':'shared'):'solo';
   if(store.job && !(saved==='shared'&&shared) && !tools.some(t=>t.id===saved)){
@@ -571,13 +583,16 @@ async function init(){
   if(saved==='shared' && shared)$('tool').value=store.target||'codex';
   else if(tools.some(t=>t.id===saved))$('tool').value=saved;
   else if(defaultTool)$('tool').value=defaultTool;
-  async function activate(resume,carry=null){
+  async function activate(resume,carry=null,draft=""){
     const next=$('mode').value==='solo'?$('tool').value:'shared';
     busy=true;controls();generation++;
     try{
       // Commit the selection only after the new list arrives. A failed switch
       // leaves the old thread, draft, attachments and capabilities together.
       const data=await api('list',{tool:next});
+      if(draft && store.getItem('draft:'+JSON.stringify([next,data.account,'']))){
+        throw Error('共享对话已有草稿，请先处理');
+      }
       tool=store.tool=next;
       store.mode=$('mode').value;
       store.target=$('tool').value;
@@ -588,6 +603,10 @@ async function init(){
       const last=store.getItem(currentSlot())||'';
       await openThread(carry?'':resume && store.job ? store.current||'' : last,resume);
       if(carry){
+        if(draft){
+          $('text').value=draft;
+          $('text').dispatchEvent(new Event('input'));
+        }
         for(const [q,s,a] of carry){
           append('user',q);
           append('assistant',a,$('messages'),s,'pending');
@@ -604,7 +623,25 @@ async function init(){
     }
   }
   $('tool').onchange=()=>{
-    if(tool!=='shared')return activate(false);
+    const selected=$('tool').value;
+    if(selected.startsWith('solo-')){
+      $('tool').value=selected.slice(5);
+      return activate(false);
+    }
+    if(tool!=='shared'){
+      if(readOnly||!shared||!id||selected===tool)return activate(false);
+      if(photos.get(slot())?.length){
+        $('tool').value=tool;
+        return note('跨平台仅支持文字，请先处理待发送图片');
+      }
+      const pairs=displayedPairs();
+      if(!ready||!pairs.length){
+        $('tool').value=tool;
+        return note('没有可接续的完整问答，可选择独立会话列表');
+      }
+      $('mode').value='shared';
+      return activate(false,pairs,$('text').value);
+    }
     store.target=$('tool').value;
     sharedControls();
   };

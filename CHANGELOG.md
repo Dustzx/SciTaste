@@ -4,6 +4,10 @@
 
 - Add a local service hub for Research Island accounts, device presence and revocation, community posts, skill downloads and live notices. Include outbound Python and PowerShell presence clients. Chat and execution permissions stay with each workstation.
 
+## 2026-12-31 — Client platform switching (source preview)
+
+- Continue visible text turns across Codex and Qwen Code with a per-send preview. Android Open 0.4.2 adds a platform panel and Codex model controls. The Linux mobile pairing server can opt into the desktop Qwen configuration without sending credentials to the client.
+
 ## 2026-12-30 — Shared conversations preview
 
 - Add opt-in text handoffs, attributed replies and review drafts to paired workbenches. Keep mobile handoffs local to each open client and require confirmation before each model request.

@@ -89,7 +89,9 @@ const nearEnd=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<90;
 latest.onclick=()=>{feed.scrollTop=feed.scrollHeight};
 feed.onscroll=()=>{latest.hidden=nearEnd()};
 function options(s){
-  $('#options').hidden=s.name!=='codex';
+  $('#options').hidden=(s.receiver||s.name)!=='codex';
+  $('#attach').hidden=!!s.receiver;
+  $('#platform').disabled=s.busy;
   $('#options').inert=s.busy;
   $('#model').hidden=!s.rows.length;
   $('#model').replaceChildren(new Option('默认模型',''));
@@ -113,7 +115,7 @@ $('#models').onclick=async()=>{
   if(s.busy)return;
   s.busy=true;draw(false);
   try{
-    s.rows=(await request('/models',{agent:s.name})).models;
+    s.rows=(await request('/models',{agent:s.receiver||s.name})).models;
     s.model=s.effort='';
     s.status=s.rows.length?'下一条消息生效':'没有可选模型';
   }catch(e){s.status=e.message}
@@ -199,6 +201,10 @@ $('#login').onsubmit=async e=>{
     }
     if(agents.includes('codex')&&agents.includes('qwen')){
       states.shared={name:'shared',photos:[],rows:[],model:'',effort:'',items:[],busy:false,status:'',draft:''};
+      const separate=document.createElement('optgroup');
+      separate.label='返回原会话';
+      for(const id of ['codex','qwen'])separate.append(new Option(labels[id]+' 会话','slot-'+id));
+      $('#platform').append(separate);
       for(const target of ['codex','qwen'])$('#platform').add(new Option('共享 · '+labels[target],'shared-'+target));
     }
     current=states[agents[0]];$('#key').value='';
@@ -207,7 +213,24 @@ $('#login').onsubmit=async e=>{
   finally{$('#login button').disabled=false;}
 };
 $('#platform').onchange=e=>{
-  current.draft=input.value;current=states[e.target.value.split('-')[0]];input.value=current.draft;draw();
+  const choice=e.target.value, [kind,id]=choice.split('-');
+  const providers=['codex','qwen'];
+  if(states.shared&&providers.includes(choice)&&providers.includes(current.name)&&
+     current.items.some(([mine,_,author])=>!mine&&author)){
+    if(current.photos.length){
+      e.target.value=current.receiver||current.name;
+      return feedback('跨平台仅支持文字，请先处理待发送图片');
+    }
+    current.receiver=choice;
+    options(current);
+    feedback(labels[choice]+' · 发送前选择历史范围');
+    return;
+  }
+  current.draft=input.value;
+  current=states[kind==='slot'?id:kind];
+  if(kind==='shared')current.receiver=id;
+  else e.target.value=current.receiver||current.name;
+  input.value=current.draft;draw();
 };
 function sharedPreview(s,text,target){
   const dialog=$('#handoff'), rounds=$('#rounds'), pairs=[];
@@ -244,17 +267,17 @@ async function run(reset){
   const s=current, text=input.value.trim();
   if(s.busy||(!reset&&!text))return;
   if(!reset && quoteOnly(text))return feedback('请填写本次消息');
-  const shared=s.name==='shared', target=$('#platform').value.split('-')[1];
-  if(shared&&reset){
+  const target=s.receiver, shared=!!target;
+  if(s.name==='shared'&&reset){
     s.items=[];input.value=s.draft=s.status='';draw();return;
   }
-  const body=shared?await sharedPreview(s,text,target):text;
-  if(shared&&!body)return;
+  const body=shared&&!reset?await sharedPreview(s,text,target):text;
+  if(shared&&!reset&&!body)return;
   s.busy=true;s.status=reset?'正在重置…':'正在等待回复…';
   if(!reset){s.items.push([true,text]);input.value=s.draft='';}
   draw();
   let polling=false;
-  const poll=(!reset&&['codex','qwen'].includes(s.name))?setInterval(async()=>{
+  const poll=(!shared&&!reset&&['codex','qwen'].includes(s.name))?setInterval(async()=>{
     if(states[s.name]!==s||polling)return;
     polling=true;
     try{
@@ -264,11 +287,15 @@ async function run(reset){
   },1500):null;
   try{
     const extras=reset?{}:{model:s.model,effort:s.effort,pictures:s.photos.map(p=>p.url).join('|')};
-    const result=shared?await request('/shared',{agent:target,consent:target,text:body}):await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text,...extras});
+    const prefs=target==='codex'?{model:s.model,effort:s.effort}:{};
+    const result=shared&&!reset?await request('/shared',{agent:target,consent:target,text:body,...prefs}):await request(reset?'/reset':'/ask',{agent:s.name,text:reset?'':text,...extras});
     s.photos=[];
-    if(reset)s.model=s.effort='';
+    if(reset){
+      s.model=s.effort='';s.receiver='';
+      if(current===s)$('#platform').value=s.name;
+    }
     if(reset){s.items=[];s.draft='';if(s===current)input.value='';}
-    else s.items.push([false,result.text,shared?target:'']);
+    else s.items.push([false,result.text,target||(['codex','qwen'].includes(s.name)?s.name:'')]);
     s.status='';
   }catch(err){
     if(!reset){
@@ -281,5 +308,5 @@ async function run(reset){
   finally{clearInterval(poll);s.busy=false;if(current===s)draw(reset || nearEnd());}
 }
 $('#compose').onsubmit=e=>{e.preventDefault();run(false);};
-$('#reset').onclick=()=>{if(confirm('结束当前助手会话并清空本页记录和草稿？'))run(true);};
+$('#reset').onclick=()=>{if(confirm(current.name==='shared'?'清空共享文字和草稿？':'结束 '+labels[current.name]+' 原会话并清空本页记录和草稿？'))run(true);};
 $('#leave').onclick=()=>{if(confirm('清空本页并断开？工作站会话仍保留。'))leave();};

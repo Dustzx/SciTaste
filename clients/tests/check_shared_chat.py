@@ -47,9 +47,9 @@ def test(runtime, mock):
         page.click("#list button")
         page.wait_for_selector("article.assistant")
         page.fill("#text", "Codex 草稿")
-        page.click("#carry")
+        page.select_option("#tool", "qwen")
         page.wait_for_selector(".author.codex")
-        assert page.input_value("#tool") == "qwen" and not page.input_value("#text")
+        assert page.input_value("#tool") == "qwen" and page.input_value("#text") == "Codex 草稿"
         page.fill("#text", "交接给千问")
         page.click("#send")
         assert "原始会话" in page.inner_text("#shareHistory")

@@ -63,7 +63,7 @@ jobs:
         working-directory: clients
         run: |
           mkdir -m 700 .local
-          python -m unittest test_station_access test_shared_chat
+          python -m unittest test_station_access test_shared_chat test_station_mobile
           python tests/check_station_install.py
           node --check workbench/app.js
       - name: Check mobile pairing and adapters
@@ -73,6 +73,8 @@ jobs:
           python -m pip install -r requirements.txt
           python -m unittest discover
           node --check web/app.js
+          javac --release 8 -encoding UTF-8 -d .local android/app/src/main/java/local/scitaste/openpreview/Conversation.java ConversationTest.java
+          java -ea -cp .local local.scitaste.openpreview.ConversationTest
       - uses: actions/setup-go@v6
         with:
           go-version-file: clients/windows-desktop/go.mod

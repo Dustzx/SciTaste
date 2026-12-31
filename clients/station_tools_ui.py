@@ -63,7 +63,7 @@ class Panel:
         self.feedback = manager.note
         self.url.connect("changed", self.change_url)
         self.view.add(
-            label("网页和关联 Linux 的 Windows 工作台可用。手机配对服务独立配置。", "muted")
+            label("网页和关联电脑可用。手机配对服务使用 --workbench-qwen 可复用此配置。", "muted")
         )
 
     def change_url(self, *_):
