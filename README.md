@@ -9,6 +9,10 @@ Start with portable **skills** in your AI coding assistant; add the optional **l
 
 ## Quick start
 
+**Try the client beta** · [Download the separate beta ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) · [Setup and supported platforms](https://github.com/Dustzx/SciTaste/tree/beta/clients-hub-20261231#try-the-client-beta)
+
+Extract the ZIP and open a terminal in the folder containing `start.py`. With Python 3.12, run `py -3.12 start.py` on Windows or `python3 start.py` on Linux or macOS. The local echo demo needs no model account. The launcher is on the beta branch only. For skills alone, continue below.
+
 ### 1. Use skills in your existing assistant
 
 Requires Git and Python 3.9+. Clone once, then install only what you need:

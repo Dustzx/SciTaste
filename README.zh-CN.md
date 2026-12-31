@@ -9,6 +9,10 @@ AI 工具不断变强，研究者仍需要判断：什么问题值得做、什�
 
 ## 最快接入 Codex
 
+**体验客户端内测版** · [下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) · [接入已有 AI 和工作站](https://github.com/Dustzx/SciTaste/blob/beta/clients-hub-20261231/README.zh-CN.md#快速体验客户端)
+
+解压后在含 `start.py` 的目录打开终端。推荐 Python 3.12。Windows 运行 `py -3.12 start.py`，Linux 或 macOS 运行 `python3 start.py`。浏览器会打开本机回显演示，无需模型账号。启动器仅在内测分支提供。只需安装技能可直接看下文。
+
 需要 Git 与 Python 3.9+。`--project` 指你自己的目标项目，不是技能库目录。
 
 ```bash
