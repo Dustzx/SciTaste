@@ -24,6 +24,8 @@ Linux bundles also include the hub and station. For a private beta, sign in at t
 
 **[Try the service hub from source](workspace/README.md#service-hub-preview)** · Explore the community, download skills and register devices. This beta keeps model credentials and conversations on each user's own workstation.
 
+With the latest source, two browsers can [continue a conversation](clients/mobile/README.md#浏览器跨端续聊) on one personal station. Completed text stays in station memory until shutdown. Native app and desktop history remain separate.
+
 **[Client setup](clients/README.md)** · Get Windows x64 0.3.4, Linux desktop sources and Android Open 0.4.2 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
 
 ## Quick start

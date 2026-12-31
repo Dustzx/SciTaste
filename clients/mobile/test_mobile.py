@@ -56,9 +56,10 @@ class Mobile(unittest.TestCase):
             0,
             {
                 k: Agent(k, [sys.executable, "-u", "-c", FIXTURE], ".")
-                for k in ("demo", "acp", "codex")
+                for k in ("demo", "acp", "codex", "qwen")
             },
         )
+        self.s.agents["qwen"] = self.s.agents["acp"].fresh()
         threading.Thread(target=self.s.serve_forever, daemon=True).start()
 
     def tearDown(self):
@@ -81,6 +82,46 @@ class Mobile(unittest.TestCase):
         res = client.getresponse()
         return res.status, json.loads(res.read())
 
+    def test_history(self):
+        self.assertEqual(self.post("/history", token="wrong", slot="demo")[0], 401)
+        self.assertEqual(self.post("/history", slot="other")[0], 400)
+        self.assertEqual(self.post("/history", slot="demo")[1]["turns"], [])
+        with self.s.transcripts["demo"].lock:
+            self.assertEqual(self.post("/history", slot="demo")[1], {"busy": True})
+        status, first = self.post("/ask", slot="demo", version=0)
+        self.assertEqual(status, 200)
+        self.assertEqual(first["turns"][0][0], "test")
+        self.assertIn("test", first["turns"][0][1])
+        self.assertEqual(first["turns"][0][2], "demo")
+        self.assertEqual(self.post("/history", slot="demo", version=1)[1], {"version": 1})
+        self.assertEqual(self.post("/history", slot="acp")[1]["turns"], [])
+        for path in ("/ask", "/reset"):
+            self.assertEqual(self.post(path, slot="demo", version=0)[0], 409)
+        self.assertEqual(self.post("/reset", slot="demo", version=1)[1]["turns"], [])
+        self.assertEqual(self.post("/ask", slot="demo", version=1)[0], 409)
+
+    def test_scoped_history(self):
+        scope = dict(slot="codex", consent="qwen", question="st")
+        status, shared = self.post("/shared", "qwen", version=0, **scope)
+        self.assertEqual(status, 200)
+        self.assertEqual(shared["turns"], [["st", "操作未授权a", "qwen"]])
+        self.assertEqual(shared["receiver"], "qwen")
+        self.assertEqual(self.post("/history", slot="qwen")[1]["turns"], [])
+        self.assertEqual(self.post("/ask", "codex", slot="codex", version=1)[0], 409)
+        self.assertEqual(self.post("/reset", "codex", slot="codex", version=1)[0], 200)
+
+    def test_bounded_history(self):
+        log = self.s.transcripts["demo"]
+        for n in range(51):
+            log.append(str(n), "answer", "demo", False)
+        self.assertEqual(len(log.turns), 50)
+        self.assertEqual(log.turns[0][0], "1")
+        self.assertTrue(log.trimmed)
+        log.append("new", "x" * 300000, "demo", False)
+        self.assertLess(len(log.turns[-1][1]), 250000)
+        log.clear()
+        self.assertFalse(log.trimmed)
+
     def test_access(self):
         self.assertEqual(self.post("/agents", token="wrong")[0], 401)
         self.assertEqual(self.post("/ask", "unknown")[0], 400)
@@ -92,8 +133,6 @@ class Mobile(unittest.TestCase):
         self.assertIn("test", self.post("/ask")[1]["text"])
 
     def test_scoped_model_and_consent(self):
-        self.s.agents["qwen"] = self.s.agents["acp"].fresh()
-        self.s.locks["qwen"] = threading.Lock()
         options = dict(model="fixture", effort="low")
         self.assertEqual(self.post("/shared", "codex", **options)[0], 400)
         self.assertEqual(self.post("/shared", "codex", consent="qwen", **options)[0], 400)
