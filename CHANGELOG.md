@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — Service hub source beta
+
+- Add a local service hub for Research Island accounts, device presence and revocation, community posts, skill downloads and live notices. Include outbound Python and PowerShell presence clients. Chat and execution permissions stay with each workstation.
+
 ## 2026-12-30 — Shared conversations preview
 
 - Add opt-in text handoffs, attributed replies and review drafts to paired workbenches. Keep mobile handoffs local to each open client and require confirmation before each model request.

@@ -11,6 +11,8 @@ Windows local mode uses a signed-in native Codex installation. Linked mode fetch
 
 The Linux chat adapter currently uses the Linux x64 Codex executable bundled with the VS Code extension, an authenticated profile and a user-configured local HTTP CONNECT proxy. It stops if the proxy check fails. The Android launcher has its own service and starts in echo mode. It does not grant access to desktop history. Review the [network and device boundaries](workbench/DEPLOYMENT.md) before pairing. Check SHA256SUMS after downloading. Windows and Android hardware verification is pending.
 
+[服务中心内测](../workspace/README.md#service-hub-preview)提供社区账号、技能和设备在线状态。用自己的工作站配对聊天。下载页的安装包对应早期版本，本分支的共享对话请从源码体验。
+
 ## Codex 与千问共享对话 · 开发版
 
 工作台选「共享」可在同一条文字对话中切换助手。选「协作」可请另一位复核或综合意见。历史范围由发送者预览确认。参阅[跨助手续聊](workbench/README.md#跨助手续聊)。手机预览客户端的共享历史仅在本次打开期间保留。

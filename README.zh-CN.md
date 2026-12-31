@@ -6,6 +6,8 @@
 
 当前提供14个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
 
+**[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。下面的安装包来自较早的预览版，体验本分支新增功能请使用源码。
+
 **[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.3.0、Linux 桌面源码包和 Android Open 0.4.1 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。移动端支持 Android 和移动浏览器。
 
 ## 最快接入 Codex

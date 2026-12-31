@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciTaste · 服务中心</title><link rel="icon" href="/brand.png">
+<link rel="stylesheet" href="/hub.css"><script src="/hub.js" defer></script></head>
+<body>
+<header><div class="bar"><strong>SciTaste</strong><span class="tag">服务中心</span>
+<button id="account">登录 / 注册</button></div></header>
+<main>
+<section class="intro"><div><small id="env">SCITASTE　 /　服务预览</small>
+<h1 id="welcome">从这里开始你的研究</h1>
+<p>用研究岛账号管理设备、获取技能与更新。<br>聊天记录、项目文件和 AI 密钥留在个人工作站。</p>
+</div><img src="/brand.png" alt=""></section>
+<nav><button data-tab="devices">我的设备</button><button data-tab="feed">研究岛</button><button data-tab="skills">技能库</button><button data-tab="news">服务通知 <b id="dot" hidden></b></button></nav>
+<p id="status" role="status"></p>
+<section id="devices" class="view">
+<div class="heading"><h2>设备列表</h2><button class="primary" id="add">＋ 登记设备</button></div>
+<div id="nodes"></div>
+<aside><strong>工作站能做什么？</strong><p>在个人电脑上运行 AI 工具、读写项目和执行实验。登记后，同一账号可以看到它是否在线。要查看历史或发起任务，仍需在工作站单独授权。</p></aside>
+</section>
+<section id="feed" class="view" hidden>
+<div class="heading"><h2>研究岛 · 近期分享</h2><button id="share">写分享</button></div><div id="cards" class="grid"></div></section>
+<section id="skills" class="view" hidden><div class="heading"><h2>公开技能</h2><input id="search" type="search" aria-label="搜索技能" placeholder="搜索技能"></div>
+<div id="catalog" class="grid"></div></section>
+<section id="news" class="view" hidden><div class="heading"><h2>公告与版本</h2><button id="read">全部已读</button></div>
+<div id="events"></div><p><a href="https://github.com/Dustzx/SciTaste/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布页 ↗</a></p></section>
+</main>
+<dialog id="modal"><form id="form">
+<div class="heading"><h2 id="title"></h2><button type="button" aria-label="关闭" id="close">×</button></div>
+<div id="inputs"></div><p id="error" role="alert"></p><div class="actions"><button id="alt" type="button"></button><button class="primary" id="submit">确认</button></div></form></dialog>
+</body></html>

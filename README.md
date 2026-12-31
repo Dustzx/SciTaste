@@ -6,6 +6,8 @@ You decide which questions matter and what counts as convincing evidence. SciTas
 
 Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
+**[Try the service hub from source](workspace/README.md#service-hub-preview)** · Explore the community, download skills and register devices. This beta keeps model credentials and conversations on each user's own workstation. The downloadable clients below come from an earlier release.
+
 **[Client setup](clients/README.md)** · Get Windows x64 0.3.0, Linux desktop sources and Android Open 0.4.1 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
 
 ## Quick start
