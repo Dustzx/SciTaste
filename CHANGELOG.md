@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Introduce the Android mobile feature tour in both READMEs and point Open downloads to the matching 0.4.3 app and station.
+
 - Share recent text across paired Android and iOS clients and the station browser. Add opt-in SQLite profiles, single-use QR renewal, and optional account presence for the paired station. Use matching 0.4.3 clients and station.
 
 - Synchronize recent browser conversations on a single personal station. Keep drafts local, check revisions before sending or resetting, and restore completed text on reconnect.
