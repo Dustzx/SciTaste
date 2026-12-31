@@ -4,6 +4,7 @@ window.SciDesk=(()=>{
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const defaults=['my-taste','progress','skills','inspiration','experiments','shortlist'];
  const paths={
+  workbench:'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2z M7 9h10 M7 13h6',
   community:'M2 7l6-3 6 3 6-3 2 1v14l-7 3-6-3-7 3zM9 6v13m6-12v15',
   desktop:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   overview:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
@@ -55,10 +56,15 @@ window.SciDesk=(()=>{
    const i=state.pins.indexOf(id),n=state.pins.length;
    return `<div class="sd-controls">${i? action('up','↑',id):''}${i<n-1?action('down','↓',id):''}${action('unpin','移出',id)}</div>`;
  }
+ function workbench(side){
+   if(!['http://127.0.0.1:8765','http://localhost:8765'].includes(location.origin))return '';
+   return `<a class="${side?'nav-link':''}" href="http://127.0.0.1:18768/" target="_blank" rel="noopener noreferrer">${side?icon('workbench',4):''}<span>工作台</span></a>`;
+ }
  function side(){
    const library=active==='desktop'&&location.hash.includes('all=1');
    const item=get(active);
    q('#navigation').innerHTML=`<div class="sd-nav-fixed">${navLink({title:'我的桌面',url:'#/desktop',icon:'desktop',color:2},active==='desktop'&&!library)}
+      ${workbench(true)}
       ${navLink({title:'全部应用',url:'#/desktop?all=1',icon:'methods',color:3},library)}</div>
      ${drawers()}<div class="sd-nav-list">${state.pins.map(id=>`<div class="sd-row" data-pin="${id}" draggable="true">${navLink(get(id),active===id)}${manage?controls(id):''}</div>`).join('')||'<a href="#/desktop?all=1" class="nav-link">＋ 添加常用应用</a>'}</div>
      ${item&&!state.pins.includes(active)?`<div class="sd-nav-hd">正在使用${action('pin','＋ 常用',active)}</div>${navLink(item,true)}`:''}
@@ -80,7 +86,7 @@ window.SciDesk=(()=>{
    const library=filter.get('all')==='1';
    return `<div class="sd-page"><header><div><div class="sd-eyebrow">SCITASTE　/　${library?'LIBRARY':'DESKTOP'}</div>
     <h1>${library?'全部应用':'我的桌面'}</h1><p>${library?'把常用工具放到桌面和侧栏。也可以把几个工具组合成自己的工作区。':'拖动图标或使用箭头排序，侧栏同步更新。移出桌面的应用仍在全部应用里。'}</p></div>
-    <div class="sd-btns"><a href="${library?'#/desktop':'#/desktop?all=1'}">${library?'← 我的桌面':'全部应用'}</a>${action('new','＋ 新建应用','','sd-primary')}</div></header>
+    <div class="sd-btns">${workbench(false)}<a href="${library?'#/desktop':'#/desktop?all=1'}">${library?'← 我的桌面':'全部应用'}</a>${action('new','＋ 新建应用','','sd-primary')}</div></header>
     ${library?`<label class="sd-search"><input type="search" placeholder="搜索应用名称" aria-label="搜索应用名称"></label>
       ${all.some(x=>x.personal)?`<h2>我创建的</h2><div class="sd-grid">${all.filter(x=>x.personal).map(x=>tile(x,false)).join('')}</div>`:''}
       <h2>研究工具</h2><div class="sd-grid">${base.map(x=>tile(x,false)).join('')}</div><p id="sd-none" hidden>没有匹配的应用。</p>`:

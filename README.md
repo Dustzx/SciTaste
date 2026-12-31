@@ -1,17 +1,30 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."> &nbsp; SciTaste</h1>
 <p align="center"><strong>Your research taste, throughout automated research.</strong></p>
-<p align="center">Idea iteration → Experiment iteration → Writing · Figures · Rebuttal</p>
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231">Desktop & mobile downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
 
-SciTaste brings **your own research taste** into automated research: which questions are worth pursuing, what evidence is convincing, and how the work should be presented. It supports **idea iteration → experiment iteration → paper creation**, including writing, figures and tables, and rebuttal.
+You decide which questions matter and what counts as convincing evidence. SciTaste uses those judgments to guide your AI assistant as your research evolves.
 
 Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
+## Try the client beta
+
+[Windows x64 installer](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Setup-0.3.4-x64.exe) · [Linux package](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Linux-20261231.tar.gz) · [Android APK](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Open-0.4.2.apk) + [station launcher](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Station.pyz)
+
+[iPhone and iPad project](ios/README.md) · [Safari via trusted HTTPS](clients/mobile/README.md#手机上使用). The native preview requires your own signing team.
+
+Windows builds are unsigned. Check the [release checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SHA256SUMS) before installing. Android requires a trusted computer running the station launcher.
+
+[Download the source ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) · [中文上手指南](README.zh-CN.md#快速体验客户端) · [Connect a workstation](workspace/README.md#service-hub-preview)
+
+Extract the ZIP and open a terminal in the folder containing `start.py`. With Python 3.12, run `py -3.12 start.py` on Windows or `python3 start.py` on Linux or macOS. A local echo chat opens in your browser. Send a line to check the interface. No account, model, GPU or package install is needed. Press Ctrl+C to stop.
+
+Add `--check` for a local tool inventory. With an existing signed-in Codex CLI, use `--codex` and paste the private code shown in the terminal into the local page. That starts a separate chat in a temporary folder. Sending a message can use your provider quota. Keep the code private.
+
+**[Try the service hub from source](workspace/README.md#service-hub-preview)** · Explore the community, download skills and register devices. This beta keeps model credentials and conversations on each user's own workstation.
+
+**[Client setup](clients/README.md)** · Get Windows x64 0.3.4, Linux desktop sources and Android Open 0.4.2 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
+
 ## Quick start
-
-**Try the client beta** · [Download the separate beta ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) · [Setup and supported platforms](https://github.com/Dustzx/SciTaste/tree/beta/clients-hub-20261231#try-the-client-beta)
-
-Extract the ZIP and open a terminal in the folder containing `start.py`. With Python 3.12, run `py -3.12 start.py` on Windows or `python3 start.py` on Linux or macOS. The local echo demo needs no model account. The launcher is on the beta branch only. For skills alone, continue below.
 
 ### 1. Use skills in your existing assistant
 
@@ -55,6 +68,10 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[workspace]'
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
+
+Open [My desktop](http://127.0.0.1:8765/#/desktop). Choose 工作台 for paired chat after installing the [local workbench service](clients/README.md).
+
+![SciTaste desktop](site/assets/platform-desktop.png)
 
 Open **<http://127.0.0.1:8765>**. Use Linux or WSL for the complete workspace. PDF figure extraction uses Poppler and `prlimit` (Debian/Ubuntu packages `poppler-utils` and `util-linux`). The server runs in the foreground; stop it with Ctrl+C. Refreshing pages and preparing skill tasks do not call a model or launch experiments.
 

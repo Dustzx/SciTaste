@@ -1,0 +1,61 @@
+<section id="gate">
+  <div class="panel">
+    <div class="identity">
+      <div class="brand"><img src="/brand.png" width="38" height="38" alt=""> SciTaste</div>
+      <div><div class="edition">SCITASTE　/　电脑端</div>
+      <h1>在电脑上<br>继续研究</h1>
+      <p>可以独立使用这台电脑，<br>也可以关联已有 Linux 工作站。</p></div>
+      <div class="bottom">SciTaste Desktop　·　0.3.4</div>
+    </div>
+    <div class="connection">
+      <div id="modes" role="group" aria-label="工作台来源">
+        <button type="button" id="linked" aria-pressed="true">关联 Linux</button>
+        <button type="button" id="local" aria-pressed="false">本机使用</button>
+      </div>
+      <div id="standalone" hidden>
+        <h2>使用这台电脑</h2>
+        <p>查看和继续本机对话。新对话在独立工作目录中开始，无需 SSH 或配对码。</p>
+        <p class="hint">需安装并登录本机 Codex。对话由本机工具处理，与其他电脑的历史分开。</p>
+        <button class="primary" id="openLocal">打开本机工作台　→</button>
+      </div>
+      <div id="remote">
+      <div class="steps"><span id="first">01　连接</span><span id="second">02　配对</span></div>
+      <div id="start">
+        <h2>同步 Linux 对话</h2>
+        <form id="connect">
+          <label for="transport">连接方式</label>
+          <select id="transport">
+            <option value="login">首次连接 · 系统 SSH 登录</option>
+            <option value="key">已配置密钥 · 后台连接</option>
+            <option value="forward">已有本地隧道</option>
+          </select>
+          <div id="hostBox">
+            <label>工作站地址或 SSH 别名<input id="host" required maxlength="318" spellcheck="false" placeholder="user@host 或 lab-server" autocomplete="off"></label>
+            <label>端口<input id="port" type="number" min="1" max="65535" placeholder="默认"></label>
+          </div>
+          <p id="help" class="hint"></p>
+          <div id="missing" hidden>未找到 OpenSSH 客户端。在 Windows 设置中搜索「可选功能」，添加「OpenSSH 客户端」后重新检测。无需安装服务端。<button type="button" id="detect">重新检测</button></div>
+          <button class="primary" id="connectNow">连接并检查　→</button>
+          <button type="button" id="cancel" hidden>取消连接</button>
+        </form>
+        <details><summary>在哪里查看地址和主机指纹？</summary>
+        <p>在 Linux 打开「SciTaste 设备与连接 → 连接设备 → Windows 桌面版」。选择 Windows 能访问的地址。仅在主机指纹一致时确认登录。</p>
+        <p>需要有权转发端口的 Linux SSH 账号。只能同步文件的专用密钥可能无法使用。</p></details>
+      </div>
+      <div id="finish" hidden>
+        <h2>配对工作站</h2>
+        <p id="verified"></p>
+        <p>在 Linux 的「SciTaste 设备与连接 → 连接设备」选择「Windows 桌面版」，启用私有配对，生成一次性配对码。</p>
+        <p class="hint">在线查看最近 200 个会话，默认只读。如需续聊，请在生成前勾选「允许发送消息」。</p>
+        <form id="pair">
+          <label for="code">工作台配对码 · 两分钟内有效</label>
+          <input id="code" type="password" required autocomplete="off" placeholder="请勿输入 SSH 密码或手机配对码">
+          <button class="primary" id="pairNow">进入工作台　→</button>
+          <button type="button" id="back">返回连接设置</button>
+        </form>
+      </div>
+      </div>
+      <div id="err" role="alert"></div>
+    </div>
+  </div>
+</section>

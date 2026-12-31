@@ -1,17 +1,43 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste：手持热咖啡与科研笔记本的研究者"> &nbsp; SciTaste</h1>
 <p align="center"><strong>让自动化科研始终带着你的科研品味。</strong></p>
-<p align="center">idea 迭代 → 实验迭代 → 论文创作（写作 · 图表 · rebuttal）</p>
-<p align="center"><a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231">下载电脑端和移动端</a> · <a href="#最快接入-codex">快速开始</a> · <a href="README.md">English</a> · <a href="docs/integrations/AI_ASSISTANTS.md">AI 助手接入</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">当前状态</a></p>
 
-AI 工具不断变强，研究者仍需要判断：什么问题值得做、什么证据足够有力、实验该往哪个方向迭代、论文应该怎样表达。**SciTaste 的核心，是让你自己的科研品味参与并引导自动化科研**，并将这些判断延续到 idea、实验、写作、图表绘制与 rebuttal 的全过程。
+哪些问题值得追，怎样的证据才有说服力，由你判断。SciTaste 让这些判断持续引导 AI 助手的工作。
 
 当前提供14个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
 
+## 快速体验客户端
+
+| 设备 | 下载 | 第一次使用 |
+| --- | --- | --- |
+| Windows x64 | [安装版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Setup-0.3.4-x64.exe) · [便携版](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Portable-0.3.4-x64.zip) | 已登录 Codex 时选择「本机使用」。也可关联 Linux 工作站。 |
+| Linux | [工作台源码包](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Linux-20261231.tar.gz) | 解压到长期保留的位置，在解压目录运行 `bash clients/install-linux.sh`。 |
+| Android 11+ | [手机 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Open-0.4.2.apk) · [电脑端配对程序](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SciTaste-Station.pyz) | 在可信电脑上运行 `python3 SciTaste-Station.pyz`，手机扫码。默认回显，真实对话需[配置助手](clients/mobile/ANDROID.md)。 |
+| iPhone / iPad | [Safari](clients/mobile/README.md#手机上使用) · [Xcode 工程](ios/README.md) | Safari 需要可信 HTTPS 转发。原生预览需自行签名，运行后扫描电脑端配对码。 |
+
+安装前核对 [SHA256SUMS](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231/SHA256SUMS)。Windows 包未进行代码签名。Android 使用独立预览证书。Linux 安装程序需要用户级 systemd。只体验浏览器版可使用下方源码入口。
+
+[下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) 并解压，在包含 `start.py` 的目录打开终端。推荐 Python 3.12。首次体验无需安装依赖、注册账号或提供模型密钥。
+
+| 目的 | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| 打开本机演示 | `py -3.12 start.py` | `python3 start.py` |
+| 检查可执行工具 | `py -3.12 start.py --check` | `python3 start.py --check` |
+| 使用已登录的 Codex CLI | `py -3.12 start.py --codex` | `python3 start.py --codex` |
+
+演示会自动打开浏览器，发送“你好”后能看到本机回显。没有自动打开时用终端显示的本机地址。按 Ctrl+C 结束。检查命令只探测 PATH，不验证登录或余额。真实 Codex 模式使用临时空目录，在本机网页输入终端显示的连接码。发送会使用已有模型账号及额度，请勿分享连接码。历史可能由模型工具保留。
+
+**已有 AI 编程助手时，可把下面这段话交给它。**
+
+> 请在独立目录下载 Dustzx/SciTaste 的 main 分支，先审阅 start.py，再用本机 Python 运行 start.py --check。根据当前系统启动默认回显演示并验证。不修改已有工作站，不读取或上传密钥，不调用付费模型。最后告诉我如何复用已登录的 AI 或接入个人工作站。
+
+**希望手机和电脑一起用？** 先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
+
+**[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。
+
+**[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.3.4、Linux 桌面源码包和 Android Open 0.4.2 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。iOS 提供开发工程和 Safari 入口。
+
 ## 最快接入 Codex
-
-**体验客户端内测版** · [下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) · [接入已有 AI 和工作站](https://github.com/Dustzx/SciTaste/blob/beta/clients-hub-20261231/README.zh-CN.md#快速体验客户端)
-
-解压后在含 `start.py` 的目录打开终端。推荐 Python 3.12。Windows 运行 `py -3.12 start.py`，Linux 或 macOS 运行 `python3 start.py`。浏览器会打开本机回显演示，无需模型账号。启动器仅在内测分支提供。只需安装技能可直接看下文。
 
 需要 Git 与 Python 3.9+。`--project` 指你自己的目标项目，不是技能库目录。
 
@@ -54,6 +80,10 @@ python3.12 -m venv .venv
 .venv/bin/python workspace/scripts/serve_web.py --host 127.0.0.1 --port 8765
 ```
 
+启动后打开 [我的桌面](http://127.0.0.1:8765/#/desktop)。选择「工作台」进入单独配对的聊天页面。请先按[工作台指南](clients/README.md)安装本机服务。
+
+![SciTaste desktop](site/assets/platform-desktop.png)
+
 完整平台建议用 Linux 或 Windows 的 WSL。链接提图还需 Poppler 和 `prlimit`（Debian/Ubuntu 对应 `poppler-utils` 和 `util-linux`）。访问 <http://127.0.0.1:8765>，Ctrl+C 停止前台服务。
 
 - `/#/desktop` 可以固定常用应用，也可以组合个人工作区。
@@ -69,6 +99,8 @@ python3.12 -m venv .venv
 技能可独立使用，平台特定操作须先配置自己的接入。可选浏览器、PDF工具和GPU依赖仅在相关工作需要时安装。公开版不带维护者实验、资源、登录或费用授权。
 
 ## 当前状态
+
+![本地平台的核心技能目录](site/assets/platform-skills.png)
 
 这仍是研究预览。独立技能安装和工作台有专项验收；完整历史研究测试集尚未全绿，已观察到的冻结合同/哈希失败在上游基线也存在。具体检查范围、已知缺口与验证命令见[公开状态](docs/operations/PUBLIC_RELEASE_STATUS.md)。仓库历史稿件与投稿目标不代表当前已投稿、录用或证明科研有效性。
 

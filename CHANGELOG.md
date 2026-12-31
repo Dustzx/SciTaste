@@ -1,8 +1,66 @@
 # Changelog
 
+## 2026-12-31 — Public client preview
+
+- Added a self-signed-by-developer iOS project for station QR pairing, same-chat provider switching and explicit text history review.
+
+- Package Windows x64 0.3.4, Android Open 0.4.2, the pairing launcher and the Linux user installer. Put downloads and the browser demo on both repository landing pages.
+
+## 2026-12-31 — First run and private browser approval
+
+- Add a standard-library starter for a local echo demo, tool detection, optional Codex CLI, hub and Linux station.
+- Let a signed-in browser discover and request a private workbench. Require confirmation on the station before granting access. Keep existing manual pairing and presence-only clients available.
+
+## 2026-12-31 — Service hub source beta
+
+- Add a local service hub for Research Island accounts, device presence and revocation, community posts, skill downloads and live notices. Include outbound Python and PowerShell presence clients. Chat and execution permissions stay with each workstation.
+
+## 2026-12-31 — Client platform switching (source preview)
+
+- Continue visible text turns across Codex and Qwen Code with a per-send preview. Android Open 0.4.2 adds a platform panel and Codex model controls. The Linux mobile pairing server can opt into the desktop Qwen configuration without sending credentials to the client.
+
+## 2026-12-30 — Shared conversations preview
+
+- Add opt-in text handoffs, attributed replies and review drafts to paired workbenches. Keep mobile handoffs local to each open client and require confirmation before each model request.
+
+## 2026-12-30 — Linux AI tool settings
+
+- Add local graphical installation, model discovery, sandboxed testing and activation of Qwen Code. Refresh paired workbenches without granting account administration to viewers or chat clients.
+
+## 2026-12-29 — Qwen Code preview
+
+- Add opt-in Qwen Code text conversations to the Linux web workbench, linked Windows client and mobile pairing server. Keep each assistant’s history, drafts and controls separate.
+
+## 2026-12-29 — Codex client controls
+
+- Add model and reasoning effort selection, multi-image input, editable text attachments and progress feedback to the desktop and browser development clients. Keep the existing read-only pairing restrictions.
+
+## 2026-12-29 — Client conversations
+
+- Add copy, quote, edit-as-draft and jump-to-latest controls to the desktop and browser clients. Preserve local drafts and read-only pairing limits.
+
+## 2026-12-29 — README introduction
+
+- Shorten both introductions to focus on how researchers guide their AI assistants.
+
 ## 2026-12-29 — Public history and native tests
 
 - Clean historical machine paths and personal commit metadata. Test redacted public inputs in isolated fixtures with pinned digests, keeping original research records and production validation unchanged.
+
+## 2026-12-29 — Continuous integration
+
+- Check desktop and mobile behavior, Windows cross-compilation and shared icons on CI. Separate the native research suite from site and client checks. Summarize native failures while preserving failing status and the full report.
+
+## 2026-12-29 — Desktop and mobile
+
+- Use the SciTaste researcher mascot for application icons, the installer and the workbench.
+- Run Windows 0.3.0 locally or sync recent conversations from Linux. Keep drafts intact when the other computer advances a conversation.
+- Refresh Android Open 0.4.1 and mobile browser icons.
+
+## 2026-12-29 — Client preview
+
+- Open the paired workbench from the local research desktop. Show the last verified count when current progress is unavailable.
+- Add Linux account and device management, Windows x64 SSH onboarding and the separate Android Open QR pairing service. See [client setup](clients/README.md).
 
 ## 2026-12-20 — Dependency maintenance
 

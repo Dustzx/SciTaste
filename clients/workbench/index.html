@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/brand.png" type="image/png">
+<title>工作台 · SciTaste</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<section id="gate">
+ <div class="panel">
+ <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div><h1>连接工作台</h1>
+ <div id="manualPair"><p>在 Linux 桌面版的「常用入口」选择「配对网页版」，或在工作站终端运行</p>
+ <code>scitaste-workbench pair</code></div>
+ <form id="pair"><label for="code">一次性配对码 · 两分钟内有效</label>
+ <input id="code" type="password" autocomplete="off" required placeholder="粘贴配对码"><button class="primary">连接工作台</button></form>
+ <div id="stationPrompt" hidden><p>在本人工作站终端输入下方确认码。授权后可读取历史并对话，最长 8 小时。</p><code id="stationCheck"></code><p>两分钟内有效。请勿转发此码。</p></div>
+ <p id="err" role="alert"></p>
+ </div>
+</section>
+<div id="app" hidden>
+ <aside id="rail">
+ <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div>
+ <button id="new" class="primary">＋　新对话</button>
+ <input type="search" placeholder="搜索最近的对话" aria-label="搜索对话" id="search">
+ <div class="railLine"><span class="caption">最近对话</span><button id="starsOnly" aria-pressed="false">收藏</button></div><nav id="list"></nav>
+ <button id="sync" type="button" hidden>同步对话</button>
+ <div id="access" class="caption"></div>
+ <div class="railLine"><button id="me">我的</button><button id="logout">断开配对</button></div>
+ </aside>
+ <main>
+ <header><button id="menu" aria-label="展开或收起对话">☰</button><strong>工作台</strong>
+ <select id="mode" hidden aria-label="对话模式"><option value="solo">独立</option><option value="shared">共享</option><option value="review">协作</option></select>
+ <select id="tool" aria-label="AI 工具"></select><span id="account"></span><button id="refresh">刷新</button></header>
+ <div id="feed"><div id="content">
+ <button id="older" hidden>查看更早的消息</button>
+ <div id="empty"><img src="/brand.png" width="42" height="42" alt=""><h1>从一个问题开始</h1><p>新对话使用独立工作目录，也可以选择左侧的原会话继续。</p></div>
+ <div id="messages"></div><article id="live" hidden></article>
+ </div></div>
+ <footer><div id="status" role="status"></div>
+ <div id="viewOnly" hidden>只读配对 · 可查看历史，发送和停止均未授权</div><div class="composer"><div id="extras">
+ <input id="files" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,.txt,.md,.csv,.json,.log,.py,.tex">
+ <button id="carry" hidden type="button">转到共享对话</button>
+ <button id="review" hidden type="button">交叉复核</button><button id="merge" hidden type="button">综合结论</button>
+ <small id="scopeHint" hidden></small>
+ <button id="attach" hidden type="button">＋ 附件</button>
+ <button id="modelLoad" hidden type="button">选择模型</button>
+ <select id="model" aria-label="模型" hidden></select><select id="effort" aria-label="思考深度" hidden></select>
+ <span id="tray"></span></div><textarea id="text" aria-label="消息" rows="3" maxlength="64000" placeholder="输入消息，Shift + Enter 换行"></textarea>
+ <div class="bar"><small>只读沙箱 · 网页不批准额外权限</small><button id="send" class="primary">发送 ↑</button></div></div></footer>
+ </main>
+</div>
+<dialog id="shareDialog" aria-labelledby="recipient">
+ <h2 id="recipient"></h2><p id="shareNote"></p>
+ <label>带入历史　<select id="shareCount"></select></label>
+ <div id="shareBody"><strong>本次消息</strong><div id="shareText"></div><div id="shareHistory"></div></div>
+ <div class="railLine"><button id="shareCancel">取消</button><button id="shareOK" class="primary">确认并发送</button></div>
+</dialog>
+<dialog id="settings" aria-label="我的">
+ <div class="railLine"><strong>我的</strong><button id="doneSettings">完成</button></div>
+ <h3>AI 工具</h3><p id="availableTools"></p><small id="toolHint"></small><p id="myAccount"></p>
+ <button id="setModel">模型与思考深度</button>
+ <p><label>发送快捷键　<select id="shortcut"><option value="enter">Enter</option><option value="ctrl">Ctrl / ⌘ + Enter</option></select></label></p>
+ <p><label><input type="checkbox" id="alerts"> 后台回复完成时提示</label></p>
+ <p id="alertState" role="status"></p>
+ <small>收藏和设置仅保留在当前窗口，断开时清除。图片只暂存到刷新前。</small>
+ <p id="myGrant"></p>
+</dialog>
+</body></html>

@@ -1,5 +1,11 @@
 # Public release status
 
+## Client preview · 2026-12-29
+
+[Installation and downloads](../../clients/README.md) cover Linux, the local browser workbench, Windows x64 0.3.0 and Android Open 0.4.1. Windows supports independent local conversations and synchronized Linux history. The public workspace includes the desktop entry and a local-only chat service. Browser and GTK tests use temporary profiles and simulated replies. Windows binaries are unsigned. A cross-build and an isolated SSH transport test do not verify Windows console prompts or installation. Android uses a preview signature and a separate QR pairing protocol. Device and external-network tests remain open.
+
+## Earlier workspace checks
+
 Distribution checked 2026-12-20. This page describes the public distribution, not private project progress or a new scientific result. Historical contracts/manuscripts remain separately version-bound.
 
 | Surface | Available | Boundary |
@@ -32,6 +38,8 @@ Before the history cleanup, 57 native tests failed on both main and the client b
 The public tests now use temporary copies of metadata. `tests/fixtures/public_bindings_v1.json` pins both the input and output of each substitution. The standalone acquisition fixture has its own candidate and resource corpus. Review tests retain the archived corpus. The preflight fixture locates six corresponding commits in the cleaned history and still verifies ancestry and individual file digests. Fetch the full Git history and initialize submodules before running these tests.
 
 These fixtures carry no authority to execute an experiment or validate a historical result. No production loader accepts a mismatched hash. An intentional fixture revision requires review of the public inputs, their transitive references and the expected digests. Never regenerate expected values inside a test or restore private inputs. Re-clone after the history cleanup and transfer local edits separately to avoid reconnecting old history.
+
+CI checks the site, publication boundaries and clients separately. Main pushes, manual runs and changes outside the client and presentation allowlist still run the full native suite.
 
 ## Public hosting and repository metadata
 

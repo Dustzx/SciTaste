@@ -1,0 +1,279 @@
+import SwiftUI
+import VisionKit
+import AVFoundation
+import PhotosUI
+
+@main
+struct SciTasteApp: App {
+    var body: some Scene { WindowGroup { Home() } }
+}
+
+struct Scanner: UIViewControllerRepresentable {
+    let receive: (String?) -> Void
+    @MainActor final class Handler: NSObject, DataScannerViewControllerDelegate {
+        let receive: (String?) -> Void
+        var done = false
+        init(_ receive: @escaping (String?) -> Void) { self.receive = receive }
+        func dataScanner(_ scanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            for item in addedItems {
+                if !done, case .barcode(let code) = item, let text = code.payloadStringValue {
+                    done = true
+                    scanner.stopScanning()
+                    receive(text)
+                }
+            }
+        }
+    }
+    func makeCoordinator() -> Handler { Handler(receive) }
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])])
+        scanner.delegate = context.coordinator
+        DispatchQueue.main.async {
+            do { try scanner.startScanning() } catch { receive(nil) }
+        }
+        return scanner
+    }
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {}
+}
+
+struct Home: View {
+    @State private var scanner = false
+    @State private var busy = false
+    @State private var message = ""
+    @State private var code = ""
+    @State private var connection: (Client, [String])?
+    var body: some View {
+        NavigationStack {
+            if let (client, agents) = connection {
+                Chat(client: client, agents: agents) { connection = nil }
+            } else {
+                VStack(spacing: 24) {
+                    Image(systemName: "desktopcomputer").font(.largeTitle)
+                    Text("连接个人工作站").font(.title2.bold())
+                    Text("在可信电脑上运行 SciTaste-Station.pyz，扫描三分钟内有效的二维码。")
+                    Button("扫码连接电脑") {
+                        Task {
+                            guard DataScannerViewController.isSupported,
+                                  await AVCaptureDevice.requestAccess(for: .video),
+                                  DataScannerViewController.isAvailable else {
+                                message = "请允许相机访问，或粘贴二维码原文"
+                                return
+                            }
+                            scanner = true
+                        }
+                    }.buttonStyle(.borderedProminent)
+                    DisclosureGroup("其他连接方式") {
+                        SecureField("ST2 二维码原文", text: $code).textFieldStyle(.roundedBorder)
+                        Button("连接") { connect(code) }.disabled(code.isEmpty)
+                    }
+                    if busy { ProgressView() }
+                    Text(message).foregroundColor(.secondary)
+                }.disabled(busy).padding(28).navigationTitle("SciTaste")
+                .sheet(isPresented: $scanner) {
+                    Scanner { value in
+                        scanner = false
+                        if let value { connect(value) } else { message = "相机不可用" }
+                    }
+                }
+            }
+        }.tint(.indigo)
+    }
+    func connect(_ text: String) {
+        guard !busy else { return }
+        busy = true
+        code = ""
+        message = ""
+        Task {
+            defer { busy = false }
+            do { connection = try await Client.connect(Ticket(text)) }
+            catch { message = error.localizedDescription }
+        }
+    }
+}
+
+struct Chat: View {
+    let client: Client
+    let agents: [String]
+    let leave: () -> Void
+    let labels = ["demo":"本地演示", "codex":"Codex", "qwen":"Qwen Code", "acp":"ACP"]
+    @State private var origin = ""
+    @State private var thread = ThreadState()
+    @State private var slots: [String:ThreadState] = [:]
+    @State private var models: [Model] = []
+    @State private var busy = false
+    @State private var status = ""
+    @State private var preview = false
+    @State private var reset = false
+    @State private var disconnect = false
+    @State private var rounds = 0
+    @State private var photo: PhotosPickerItem?
+    @State private var picture = ""
+    var target: String { thread.receiver.isEmpty ? origin : thread.receiver }
+    var title: String { labels[target] ?? target }
+    var shared: Bool { !thread.receiver.isEmpty }
+    var body: some View {
+        VStack {
+            controls.disabled(busy)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 16) {
+                        if thread.turns.isEmpty { Text("今天想让\(title)做什么？").font(.headline) }
+                        ForEach(thread.turns) { item in
+                            Text(item.prompt).padding().background(Color.indigo.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+                                .contextMenu {
+                                    Button("编辑") { if thread.draft.isEmpty { thread.draft = item.prompt } }
+                                    Button("复制") { UIPasteboard.general.string = item.prompt }
+                                }
+                            Text(labels[item.agent] ?? item.agent).font(.caption.bold()).foregroundColor(.secondary)
+                            Text(item.reply).textSelection(.enabled).contextMenu {
+                                Button("复制") { UIPasteboard.general.string = item.reply }
+                                Button("引用") { thread.draft = "【引用 · AI 回复，仅作上下文】\n" + item.reply + "\n\n【本次消息】\n" + thread.draft }
+                            }.id(item.id)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding().disabled(busy)
+                }.onChange(of: thread.turns.last?.id) { if let id = $0 { proxy.scrollTo(id, anchor: .bottom) } }
+            }
+            if busy { ProgressView("正在处理…") }
+            Text(status).font(.footnote).foregroundColor(.secondary)
+            composer.disabled(busy)
+        }.padding(.horizontal).navigationBarTitleDisplayMode(.inline)
+        .onAppear { if origin.isEmpty { origin = agents.first ?? "" } }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button("断开") { disconnect = true }.disabled(busy)
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("新对话") { reset = true }.disabled(busy)
+            }
+        }
+        .alert("清空当前记录并结束原会话？", isPresented: $reset) {
+            Button("取消", role: .cancel) {}
+            Button("确认", role: .destructive) {
+                perform {
+                    _ = try await client.post("reset", ["agent":origin])
+                    thread = ThreadState()
+                    picture = ""
+                }
+            }
+        }
+        .alert("断开后本机记录将清空，需重新启动配对程序。", isPresented: $disconnect) {
+            Button("取消", role: .cancel) {}
+            Button("断开", role: .destructive, action: leave)
+        }
+        .sheet(isPresented: $preview) {
+            VStack {
+                Text("发送给 " + title).font(.headline)
+                Stepper("带入最近 \(rounds) 轮", value: $rounds, in: 0...min(12,thread.turns.count))
+                ScrollView { Text(thread.preview(rounds)).textSelection(.enabled) }
+                HStack {
+                    Button("取消") { preview = false }
+                    Button("确认并发送") { preview = false; send(thread.preview(rounds)) }
+                        .disabled(thread.preview(rounds).count > 64000)
+                }
+            }.padding()
+        }
+    }
+    var controls: some View {
+        VStack {
+            Menu {
+                ForEach(agents, id: \.self) { name in
+                    Button(labels[name] ?? name) {
+                        let providers = ["codex","qwen"]
+                        if !thread.turns.isEmpty && providers.contains(origin) && providers.contains(name) && target != name {
+                            thread.receiver = name
+                            status = "发送前请确认带入的文字历史"
+                        } else if target != name { select(name) }
+                    }
+                }
+                Section("返回原会话") {
+                    ForEach(agents, id: \.self) { name in
+                        Button(labels[name] ?? name) { select(name) }
+                    }
+                }
+            } label: { Label(title, systemImage: "chevron.down.circle") }.disabled(!picture.isEmpty)
+            if target == "codex" {
+                Button("读取模型") {
+                    perform {
+                        models = try await client.post("models", ["agent":target]).models ?? []
+                        thread.model = ""
+                        thread.effort = ""
+                        if models.isEmpty { status = "没有可选模型" }
+                    }
+                }
+                if !models.isEmpty {
+                    Menu(thread.model.isEmpty ? "默认模型" : thread.model) {
+                        Button("默认模型") { thread.model = ""; thread.effort = "" }
+                        ForEach(models, id: \.model) { row in
+                            Button(row.model) { thread.model = row.model; thread.effort = "" }
+                        }
+                    }
+                    if let row = models.first(where: { $0.model == thread.model }), !row.efforts.isEmpty {
+                        Menu(thread.effort.isEmpty ? "默认深度" : thread.effort) {
+                            Button("默认深度") { thread.effort = "" }
+                            ForEach(row.efforts, id: \.self) { value in Button(value) { thread.effort = value } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    var composer: some View {
+        HStack {
+            if target == "codex" && !shared {
+                if picture.isEmpty {
+                    PhotosPicker(selection: $photo, matching: .images) { Image(systemName: "photo") }
+                        .onChange(of: photo) { item in
+                            guard let item else { return }
+                            perform {
+                                defer { photo = nil }
+                                guard let data = try await item.loadTransferable(type: Data.self), data.count <= 16000000,
+                                      let image = UIImage(data: data), let jpg = image.jpegData(compressionQuality: 0.7),
+                                      jpg.count < 1750000 else { throw Failure("无法读取图片或图片过大，请缩小后重试") }
+                                picture = "data:image/jpeg;base64," + jpg.base64EncodedString()
+                                status = "已选择一张图片，发送时将交给 Codex"
+                            }
+                        }
+                } else { Button("移除图片") { picture = ""; status = "" } }
+            }
+            TextField("输入消息", text: $thread.draft, axis: .vertical).lineLimit(1...6).textFieldStyle(.roundedBorder)
+            Button("发送") {
+                if shared { rounds = min(6,thread.turns.count); preview = true }
+                else { send(thread.draft) }
+            }.disabled(thread.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thread.draft.count > 8000)
+        }.padding(.bottom)
+    }
+    func select(_ name: String) {
+        thread.receiver = ""
+        slots[origin] = thread
+        origin = name
+        thread = slots[name] ?? ThreadState()
+        status = ""
+    }
+    func perform(_ work: @escaping @MainActor () async throws -> Void) {
+        guard !busy else { return }
+        busy = true
+        status = "正在处理…"
+        Task { @MainActor in
+            defer { busy = false }
+            status = ""
+            do { try await work() } catch { status = error.localizedDescription + " 操作不会自动重试。" }
+        }
+    }
+    func send(_ body: String) {
+        let original = thread.draft
+        perform {
+            var data = ["agent":target, "text":body]
+            if shared { data["consent"] = target }
+            if target == "codex" {
+                data["model"] = thread.model
+                data["effort"] = thread.effort
+                if !shared { data["pictures"] = picture }
+            }
+            let result = try await client.post(shared ? "shared" : "ask", data)
+            guard let reply = result.text else { throw Failure("未收到完整回复") }
+            thread.turns.append(Turn(prompt: original, reply: reply, agent: target))
+            thread.draft = ""
+            picture = ""
+        }
+    }
+}

@@ -1,0 +1,31 @@
+name: SciTaste iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'release/clients-20261231']
+    paths:
+      - 'ios/**'
+      - '.github/workflows/scitaste-ios.yml'
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test core and run iPhone simulator smoke test
+        run: bash ios/test-simulator.sh
+      - name: Compile device build without credentials
+        run: |
+          xcodebuild -project ios/SciTaste.xcodeproj -scheme SciTaste -sdk iphoneos -configuration Release -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R "$RUNNER_TEMP/build/Build/Products/Release-iphoneos/SciTaste.app" Payload/
+          zip -qr SciTaste-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SciTaste-iOS-unsigned
+          path: SciTaste-iOS-unsigned.ipa
+          if-no-files-found: error
