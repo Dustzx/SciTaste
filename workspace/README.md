@@ -98,9 +98,9 @@ The optional hub runs separately from the personal workspace. From the repositor
 
 本阶段支持 Linux 作为授权端，客户端使用浏览器。Windows 原生独立版可直接使用本机 Codex，Android 原生版仍走扫码。首次测试建议在同一台 Linux 上使用两个独立浏览器窗口。
 
-1. 从完整源码根目录运行 `python3 start.py --hub`，在打开的服务中心注册或登录。若已有可信的 HTTPS 服务中心，直接打开它。不同实例间账号互不相通。
+1. 从 Linux 包解压目录或完整源码根目录运行 `python3 start.py --hub`，在打开的服务中心注册或登录。若已有可信的 HTTPS 服务中心，直接打开它。不同实例间账号互不相通。
 2. 在「我的设备 → 登记设备 → 登记工作站」填写别名，生成两分钟有效的登记码。保持弹窗打开。
-3. 在 Linux 工作站另开终端，同一份源码运行 `python3 start.py --station`。使用远端服务中心时加 `--origin https://你的服务域名`。首次启用私有模式时输入 `y`。粘贴登记码，看到登记成功后关闭弹窗。保持终端运行。私有模式会保留在此工作站。已有本版本工作台服务时不要重复启动，在私有模式下改用 `python3 workspace/scripts/station_link.py --approve`，可在命令末尾追加服务中心地址。
+3. 在 Linux 工作站另开终端，同一份源码运行 `python3 start.py --station`。使用远端服务中心时加 `--origin https://你的服务域名`。首次启用私有模式时输入 `y`。粘贴登记码，看到登记成功后关闭弹窗。保持终端运行。私有模式会保留在此工作站。同目录安装且正在运行的工作台会自动复用。也可在私有模式下改用 `python3 workspace/scripts/station_link.py --approve`，可在命令末尾追加服务中心地址。
 4. 在另一浏览器登录同一服务中心账号。点击在线工作站的「连接工作台」，在本人工作站终端输入浏览器显示的 8 位确认码。直接回车拒绝。请求两分钟有效，确认后浏览器自动进入工作台。需在工作站完成模型配置才能发送真实请求。
 5. 新授权支持查看历史和对话，最长 8 小时。浏览器点「断开配对」或在工作站「设备与连接」中撤销。服务中心移除登记可阻止后续请求，已有工作台授权需单独撤销。工作站运行 `python3 clients/workbench_server.py mode local` 可关闭私有模式并撤销全部私有授权。
 

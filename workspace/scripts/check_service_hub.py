@@ -94,8 +94,10 @@ def run(srv, browser):
     a.click("#alt")
     a.fill("#inputs input", "工作站乙")
     a.click("#submit")
-    ticket = a.locator("#inputs input").last
     a.get_by_text("一次性连接码", exact=True).wait_for()
+    command = a.locator("#inputs input").first.input_value()
+    assert command == f"python3 start.py --station --origin {srv.origin}"
+    ticket = a.locator("#inputs input").last
     a.locator("#title").filter(has_text="剩余").wait_for()
     device = station_link.call(srv.origin, "redeem", dict(invite=ticket.input_value()))
     a.click("#submit")

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Include the service hub, skills and station clients in the Linux bundle and probe the extracted package.
+- Reuse an installed Linux workbench from the same directory. Show the chat connection command first and keep loopback registration off HTTP proxies.
+
 - Refresh visible device lists every five seconds and show a countdown for station registration codes.
 - Add a local health check for the running account and community service.
 

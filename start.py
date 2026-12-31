@@ -5,6 +5,7 @@ import asyncio
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import tempfile
 import webbrowser
@@ -108,16 +109,39 @@ def main():
     import workbench_server
 
     workbench_server.HOME.parent.mkdir(mode=0o700, exist_ok=True)
-    with workbench_server.server() as srv:
-        access = srv.app.access
+    link = Path.home() / ".local/bin/scitaste-workbench"
+    installed = link.resolve() == Path(workbench_server.__file__).resolve()
+    running = (
+        installed
+        and shutil.which("systemctl")
+        and subprocess.run(
+            ["systemctl", "--user", "is-active", "--quiet", "scitaste-workbench.service"]
+        ).returncode
+        == 0
+    )
+
+    def register(access):
         if access.mode() != "private":
             print("Private mode lets you approve each browser for history and chat.")
             if input("Enable private mode for this checkout? [y/N] ").strip().lower() != "y":
                 return
             access.configure("private")
+        station_link.run(args.origin, access)
+
+    if running:
+        from station_access import Access
+        from station_cli import doctor
+
+        access = Access(workbench_server.HOME)
+        if not doctor(access)["webReachable"]:
+            parser.error("Installed workbench unavailable. Run scitaste-workbench doctor.")
+        print("Using the installed workbench from this folder.")
+        register(access)
+        return
+    with workbench_server.server() as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            station_link.run(args.origin, access)
+            register(srv.app.access)
         finally:
             srv.shutdown()
 

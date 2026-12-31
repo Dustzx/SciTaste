@@ -21,7 +21,10 @@ def call(origin, op, data, key=None):
     if key:
         headers["Authorization"] = "Bearer " + key
     req = urllib.request.Request(origin + "/v1/" + op, json.dumps(data).encode(), headers)
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=10) as res:
+    handlers = [NoRedirect()]
+    if origin.startswith("http://127.0.0.1"):
+        handlers.append(urllib.request.ProxyHandler({}))
+    with urllib.request.build_opener(*handlers).open(req, timeout=10) as res:
         return json.loads(res.read(2048))
 
 
