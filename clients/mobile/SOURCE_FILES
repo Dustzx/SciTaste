@@ -21,12 +21,14 @@ android/settings.gradle
 android_pair.py
 build_station.py
 check_browser.py
+desk.py
 examples/review_queue.py
 features.py
 pairing.py
 qwen.py
 requirements.txt
 server.py
+test_desk.py
 test_features.py
 test_mobile.py
 test_pairing.py

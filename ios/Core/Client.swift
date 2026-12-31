@@ -31,6 +31,7 @@ struct Response: Decodable {
     var agents: [String]?
     var models: [Model]?
     var items: [Proposal]?
+    var cards: [DeskCard]?
     var more: Bool?
     var image: String?
 }

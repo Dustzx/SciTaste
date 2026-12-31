@@ -125,6 +125,7 @@ struct Chat: View {
     @State private var busy = false
     @State private var status = ""
     @State private var board = false
+    @State private var desk = false
     @State private var preview = false
     @State private var reset = false
     @State private var disconnect = false
@@ -137,6 +138,8 @@ struct Chat: View {
     var body: some View {
         VStack {
             controls.disabled(busy)
+            Button("科研工作台") { desk = true }.disabled(busy)
+                .sheet(isPresented: $desk) { ResearchDesk(client: client) }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
@@ -448,6 +451,101 @@ struct Board: View {
                 }
                 if request.action == "link", let id = request.id { links[id] = nil }
             } catch { notice = error.localizedDescription }
+        }
+    }
+}
+
+struct ResearchDesk: View {
+    let client: Client
+    @Environment(\.dismiss) private var dismiss
+    @State private var page = "home"
+    @State private var version = -1
+    @State private var cards: [DeskCard] = []
+    @State private var selection: DeskAction?
+    @State private var draft = ""
+    @State private var status = ""
+    @State private var pending = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if pending { ProgressView("正在连接工作站…") }
+                if !status.isEmpty { Text(status).foregroundColor(.secondary) }
+                ForEach(cards.indices, id: \.self) { index in
+                    let card = cards[index]
+                    Section {
+                        if !card.body.isEmpty { Text(card.body).textSelection(.enabled) }
+                        ForEach(card.actions) { action in
+                            Button(action.label) {
+                                if action.op.hasPrefix("go/") {
+                                    load(String(action.op.dropFirst(3)))
+                                } else if action.confirm.isEmpty && action.hint.isEmpty {
+                                    load(page, action.op)
+                                } else {
+                                    draft = ""
+                                    selection = action
+                                }
+                            }
+                        }
+                    } header: { Text(card.title).textCase(nil) }
+                }
+            }
+            .id(page)
+            .navigationTitle("科研工作台").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("工作台") { load("home") }
+                }
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button("刷新") { load(page) }
+                    Button("关闭") { dismiss() }
+                }
+            }
+            .disabled(pending)
+            .onAppear { if version < 0 { load("home") } }
+            .sheet(item: $selection) { action in
+                NavigationStack {
+                    Form {
+                        if !action.hint.isEmpty {
+                            TextField(action.hint, text: $draft, axis: .vertical)
+                        }
+                        if !action.confirm.isEmpty { Text(action.confirm) }
+                    }
+                    .navigationTitle(action.label).navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("取消") { selection = nil }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("确认") {
+                                let value = draft
+                                selection = nil
+                                load(page, action.op, value)
+                            }.disabled(!action.hint.isEmpty && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    func load(_ next: String, _ op: String = "", _ text: String = "") {
+        guard !pending else { return }
+        pending = true
+        status = ""
+        Task { @MainActor in
+            defer { pending = false }
+            do {
+                let result = try await client.post("desk", [
+                    "page":next, "op":op, "version":String(version), "text":text
+                ])
+                guard let items = result.cards, let revision = result.version else {
+                    throw Failure("请使用 0.5.0 工作站")
+                }
+                cards = items
+                version = revision
+                page = next
+            } catch { status = error.localizedDescription + " · 请刷新核对" }
         }
     }
 }

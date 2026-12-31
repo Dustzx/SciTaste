@@ -13,6 +13,7 @@ import sys
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from desk import Desk, Invalid, Island
 from agents import Agent, ProtocolError
 
 
@@ -235,6 +236,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {})
         if not secrets.compare_digest(auth, s.auth):
             return self.reply(401, {"error": "连接码不正确或已过期"})
+        if self.path == "/desk":
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 48000:
+                    raise ValueError
+                data = json.loads(self.rfile.read(size))
+                return self.reply(200, s.desk.request(s, data))
+            except Invalid as exc:
+                return self.reply(409, {"error": str(exc)})
+            except (ValueError, RecursionError):
+                return self.reply(400, {"error": "工作台请求无效"})
         if self.path == "/features":
             import features
 
@@ -397,6 +409,7 @@ def create(port, agents, bind="127.0.0.1", archive=None):
     server.auth = ("Bearer " + secrets.token_urlsafe(24)).encode()
     server.locks = {name: threading.Lock() for name in agents}
     server.transcripts = logs
+    server.desk = Desk(archive)
     server.loop = asyncio.new_event_loop()
     server.worker = threading.Thread(target=server.loop.run_forever, daemon=True)
     server.worker.start()
@@ -433,7 +446,26 @@ if __name__ == "__main__":
         "--history", metavar="PROFILE", help="Save recent text locally under a private profile"
     )
     parser.add_argument("--hub-origin", help="Register this paired station in your hub account")
+    parser.add_argument(
+        "--codex-profile",
+        action="append",
+        default=[],
+        metavar="NAME=DIR",
+        help="Offer a trusted Codex home to all paired research desk clients",
+    )
+    parser.add_argument(
+        "--community-origin", help="Enable Research Island at this service hub origin"
+    )
+    parser.add_argument(
+        "--community-user", help="Enable public posting as this member for all paired devices"
+    )
     args = parser.parse_args()
+    if args.community_user and not args.community_origin:
+        parser.error("--community-user requires --community-origin")
+    if args.community_origin and not args.pair:
+        parser.error("--community-origin requires --pair")
+    if args.codex_profile and not args.codex:
+        parser.error("--codex-profile requires --codex")
     if args.hub_origin and not (args.history and args.pair):
         parser.error("--hub-origin requires --pair and --history")
     if args.pair and (args.android or args.bind != "127.0.0.1"):
@@ -457,6 +489,20 @@ if __name__ == "__main__":
         parser.error("Select a dedicated directory with --workspace")
     if args.codex:
         agents["codex"] = Agent("codex", ["codex", "app-server"], args.workspace)
+        profiles = {}
+        for spec in args.codex_profile:
+            label, sep, path = spec.partition("=")
+            if (
+                not sep
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", label)
+                or label in profiles
+                or not Path(path).is_absolute()
+                or not Path(path).is_dir()
+                or len(profiles) >= 12
+            ):
+                parser.error("Use a unique profile name and an absolute directory (max 12)")
+            profiles[label] = str(Path(path).resolve())
+        agents["codex"].profiles = profiles
     if args.workbench_qwen:
         from qwen import StationQwen
 
@@ -512,7 +558,29 @@ if __name__ == "__main__":
             except (OSError, ValueError, KeyError, sqlite3.Error):
                 parser.error("登记失败。请检查服务中心地址及两分钟登记码。")
 
-        serve(agents, args.port, Handler, transcripts=conversations(agents, archive))
+        island = None
+        if args.community_origin:
+            import atexit
+            import getpass
+
+            if Path(__file__).is_file():
+                sys.path.insert(
+                    0, str(Path(__file__).resolve().parents[2] / "workspace" / "scripts")
+                )
+            from station_link import call
+
+            try:
+                password = (
+                    getpass.getpass("启用配对设备公开发帖，输入研究岛密码 ")
+                    if args.community_user
+                    else ""
+                )
+                island = Island(call, args.community_origin, args.community_user or "", password)
+                del password
+                atexit.register(island.logout)
+            except (KeyError, ValueError, OSError):
+                parser.error("请检查研究岛地址与登录信息")
+        serve(agents, args.port, Handler, transcripts=conversations(agents, archive), island=island)
         raise SystemExit
     with create(args.port, agents, args.bind, archive) as server:
         if args.android:

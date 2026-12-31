@@ -72,7 +72,7 @@ final class Link {
         HttpsURLConnection h=(HttpsURLConnection)new URL(endpoint+path).openConnection();
         h.setSSLSocketFactory(tls.getSocketFactory());
         h.setInstanceFollowRedirects(false);
-        h.setConnectTimeout(probe?3000:7000);h.setReadTimeout(probe?1800:(path.equals("/ask")||path.equals("/shared"))?190000:10000);
+        h.setConnectTimeout(probe?3000:7000);h.setReadTimeout(probe?1800:(path.equals("/ask")||path.equals("/shared")||path.equals("/desk"))?190000:10000);
         h.setRequestMethod("POST");
         if(!probe)h.setRequestProperty("Authorization","Bearer "+key);
         h.setRequestProperty("Content-Type","application/json");
@@ -82,6 +82,7 @@ final class Link {
             try(OutputStream out=h.getOutputStream()){out.write(b);}
             int status=h.getResponseCode();
             if(status==401)throw new SecurityException();
+            if(status==409&&path.equals("/desk")){try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(h.getErrorStream(),"UTF-8"))){return reader.readLine();}}
             if(status!=200)throw new IOException();
             try(InputStream in=h.getInputStream();ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
                 byte[] buf=new byte[4096];int n;
