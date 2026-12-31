@@ -2,6 +2,7 @@
 AI_PROPOSALS.md
 ANDROID.md
 CONTRIBUTING.md
+ConversationTest.java
 README.md
 SOURCE_FILES
 agents.py
@@ -10,6 +11,7 @@ android/app/src/main/AndroidManifest.xml
 android/app/src/main/assets/proposal-after.png
 android/app/src/main/assets/proposal-before.png
 android/app/src/main/java/local/scitaste/openpreview/Connect.java
+android/app/src/main/java/local/scitaste/openpreview/Conversation.java
 android/app/src/main/java/local/scitaste/openpreview/Guide.java
 android/app/src/main/java/local/scitaste/openpreview/Link.java
 android/app/src/main/java/local/scitaste/openpreview/Scan.java

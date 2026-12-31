@@ -11,7 +11,21 @@ Windows local mode uses a signed-in native Codex installation. Linked mode fetch
 
 The Linux chat adapter currently uses the Linux x64 Codex executable bundled with the VS Code extension, an authenticated profile and a user-configured local HTTP CONNECT proxy. It stops if the proxy check fails. The Android launcher has its own service and starts in echo mode. It does not grant access to desktop history. Review the [network and device boundaries](workbench/DEPLOYMENT.md) before pairing. Check SHA256SUMS after downloading. Windows and Android hardware verification is pending.
 
+## 官方服务、个人工作站与客户端
+
+目标是由官方维护公共服务，用户掌握自己的科研工作站。下表区分产品设计与这次源码预览可验证的功能。
+
+| 层 | 职责 | 目前的边界 |
+| --- | --- | --- |
+| SciTaste Cloud | 统一身份、设备发现与连接协调、通知、社区和知识服务、版本与技能分发 | 服务中心另有预览分支。登记设备只能看到在线状态。自动关联、跨网中继、可选加密同步仍在规划中。 |
+| SciTaste Station | 在个人电脑或服务器上管理模型登录、API Key、科研资料、对话、计算资源和任务 | 工作站角色不限定操作系统。当前 Linux 可配置两种助手，Windows 独立模式支持本机 Codex。选择外部模型时，提交的内容会发给对应服务商。 |
+| SciTaste Client | 查看已授权工作站，切换平台、模型和思考深度，继续对话 | 目前仍需配对。Android 和移动网页使用移动配对服务。工作台网页和关联模式的 Windows 共用工作台服务。 |
+
+后续同账号登录只负责发现候选工作站。首次连接由可信设备确认，工作站签发并可撤销权限。社区登录、设备登记与模型授权相互独立。公共服务不需要接收个人密钥、项目或聊天正文。用户可只使用社区和公开技能，也可离线管理本地工作站。
+
 ## Codex 与千问共享对话 · 开发版
+
+本分支的 Android Open 0.4.2 为源码预览。上方下载链接仍为旧版。已有文字问答可从顶部切换平台，发送前核对接收方和历史范围。Linux 版可在[手机配对服务中复用工作站的千问配置](mobile/README.md#复用工作站配置)。
 
 工作台选「共享」可在同一条文字对话中切换助手。选「协作」可请另一位复核或综合意见。历史范围由发送者预览确认。参阅[跨助手续聊](workbench/README.md#跨助手续聊)。手机预览客户端的共享历史仅在本次打开期间保留。
 

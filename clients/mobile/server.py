@@ -110,7 +110,6 @@ class Handler(BaseHTTPRequestHandler):
                     name not in ("codex", "qwen")
                     or not {"codex", "qwen"}.issubset(s.agents)
                     or data.get("consent") != name
-                    or model
                     or raw
                 ):
                     raise ValueError
@@ -175,7 +174,13 @@ def create(port, agents, bind="127.0.0.1"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument(
+    providers = parser.add_mutually_exclusive_group()
+    providers.add_argument(
+        "--workbench-qwen",
+        action="store_true",
+        help="Use this checkout's enabled desktop Qwen configuration",
+    )
+    providers.add_argument(
         "--qwen", type=Path, metavar="ROOT", help="Dedicated Qwen Code installation and profile"
     )
     parser.add_argument("--codex", action="store_true")
@@ -208,12 +213,26 @@ if __name__ == "__main__":
         ):
             parser.error("Android mode requires a specific private interface")
     agents = {"demo": Agent("demo", [], ".")}
-    if (args.codex or args.qwen or args.acp is not None) and not (
+    if (args.codex or args.qwen or args.workbench_qwen or args.acp is not None) and not (
         args.workspace and args.workspace.is_dir()
     ):
         parser.error("Select a dedicated directory with --workspace")
     if args.codex:
         agents["codex"] = Agent("codex", ["codex", "app-server"], args.workspace)
+    if args.workbench_qwen:
+        import sys
+        from qwen import StationQwen
+
+        clients = Path(__file__).resolve().parent.parent
+        if not Path(__file__).is_file() or not (clients / "station_tools.py").is_file():
+            parser.error("请从完整源码目录启动 clients/mobile/server.py")
+        sys.path.insert(0, str(clients))
+        from station_tools import Tools
+
+        try:
+            agents["qwen"] = StationQwen(Tools(clients / ".local" / "workbench"), args.workspace)
+        except Exception:
+            parser.error("无法启用工作站的 Qwen Code，请检查 AI 工具配置、安装和独立工作目录")
     if args.qwen:
         from qwen import QwenAgent
 

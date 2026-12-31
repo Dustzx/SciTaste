@@ -98,3 +98,44 @@ class QwenAgent(Agent):
             raise ProtocolError("Qwen Code 仅支持文字对话，未开放斜杠命令")
         self.size = 0
         return await super().ask(text)
+
+
+class StationQwen(QwenAgent):
+    """Reuse owner settings with an isolated phone profile, pinned to this pairing."""
+
+    def __init__(self, tools, workspace):
+        self.tools = tools
+        self.config = tools.read()
+        if not self.config.get("enabled"):
+            raise ValueError("请先在工作站的 AI 工具中启用 Qwen Code")
+        root = tools.root / self.config["id"] / "mobile"
+        work = Path(workspace).resolve(strict=True)
+        home = tools.root.resolve()
+        if work.is_relative_to(home) or home.is_relative_to(work):
+            raise ValueError("请使用与工作站配置分开的工作目录")
+        if not root.exists():
+            root.mkdir(mode=0o700)
+            tools.prepare(root, self.config["model"])
+        if root.is_symlink():
+            raise ValueError("移动端配置目录不能是符号链接")
+        super().__init__(root, work)
+
+    def environment(self):
+        return dict(
+            super().environment(),
+            OPENAI_BASE_URL=self.config["url"],
+            OPENAI_API_KEY=self.config["key"],
+            OPENAI_MODEL=self.config["model"],
+        )
+
+    async def ask(self, text, model="", effort="", pictures=()):
+        try:
+            live = self.tools.read()
+        except Exception:
+            live = {}
+        if not live.get("enabled") or any(
+            live.get(k) != self.config[k] for k in ("id", "url", "model", "key")
+        ):
+            await self.close()
+            raise ProtocolError("工作站配置已停用或更改，请重新启动配对服务")
+        return await super().ask(text, model, effort, pictures)

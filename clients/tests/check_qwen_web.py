@@ -83,7 +83,9 @@ def check(root, port):
         page.fill("#text", "Codex 草稿")
 
         def switch(name):
-            page.select_option("#tool", name)
+            page.select_option(
+                "#tool", "solo-" + name if page.evaluate("sessionStorage.current") else name
+            )
             page.wait_for_selector("#tool:enabled")
             assert page.evaluate("sessionStorage.tool") == name, page.inner_text("#status")
 

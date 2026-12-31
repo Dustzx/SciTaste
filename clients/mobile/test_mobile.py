@@ -25,7 +25,10 @@ for line in sys.stdin:
     elif method=='turn/start':
         if params.get('model'):
             assert params['model']=='fixture' and params['effort']=='low'
-            assert len(params['input'])==3 and params['input'][1]['type']=='image'
+            if params['input'][0]['text']=='ask':
+                assert len(params['input'])==3 and params['input'][1]['type']=='image'
+            else:
+                assert len(params['input'])==1
         assert params['sandboxPolicy']['type']=='readOnly'
         emit(id=msg['id'],result={'turn':{'id':'a'}})
         for tid in ['other','t']:
@@ -67,12 +70,12 @@ class Mobile(unittest.TestCase):
         self.s.worker.join()
         self.s.loop.close()
 
-    def post(self, path, name="demo", token=None):
+    def post(self, path, name="demo", token=None, **extra):
         client = HTTPConnection("127.0.0.1", self.s.server_port, timeout=5)
         client.request(
             "POST",
             path,
-            json.dumps(dict(agent=name, text="test")),
+            json.dumps(dict(agent=name, text="test", **extra)),
             {"Authorization": token or self.s.auth},
         )
         res = client.getresponse()
@@ -87,6 +90,19 @@ class Mobile(unittest.TestCase):
             self.assertEqual(self.post("/ask")[0], 409)
             self.assertEqual(self.post("/reset")[0], 409)
         self.assertIn("test", self.post("/ask")[1]["text"])
+
+    def test_scoped_model_and_consent(self):
+        self.s.agents["qwen"] = self.s.agents["acp"].fresh()
+        self.s.locks["qwen"] = threading.Lock()
+        options = dict(model="fixture", effort="low")
+        self.assertEqual(self.post("/shared", "codex", **options)[0], 400)
+        self.assertEqual(self.post("/shared", "codex", consent="qwen", **options)[0], 400)
+        self.assertEqual(self.post("/shared", "qwen", consent="qwen", **options)[0], 400)
+        self.assertEqual(self.post("/shared", "codex", consent="codex", pictures="x")[0], 400)
+        self.assertEqual(
+            self.post("/shared", "codex", consent="codex", **options), (200, {"text": "t"})
+        )
+        self.assertIsNone(self.s.agents["codex"].session)
 
     def test_adapters(self):
         self.assertEqual(self.post("/ask", "codex"), (200, {"text": "t"}))

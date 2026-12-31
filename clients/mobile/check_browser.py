@@ -40,6 +40,34 @@ try:
             p.tap("#compose button")
             p.wait_for_selector("article:not(.mine)")
             assert p.inner_text("article:not(.mine)") == "t"
+            p.set_input_files("#files", ["web/icon.png"])
+            p.wait_for_selector("#tray button")
+            p.select_option("#platform", "qwen")
+            assert p.input_value("#platform") == "codex"
+            p.tap("#tray button")
+            p.fill("textarea", "接续草稿")
+            p.select_option("#platform", "qwen")
+            assert p.input_value("textarea") == "接续草稿"
+            assert p.inner_text("article.mine") == "ask"
+            p.tap("#compose button")
+            assert "ask" in p.inner_text("#preview")
+            p.tap("#dismiss")
+            assert p.input_value("textarea") == "接续草稿"
+            p.tap("#compose button")
+            p.tap("#approve")
+            p.wait_for_selector("article:text('操作未授权a')")
+            p.select_option("#platform", "codex")
+            assert p.locator("#messages small").all_text_contents() == ["Codex", "Qwen Code"]
+            p.fill("textarea", "切回")
+            p.tap("#compose button")
+            assert "接续草稿" in p.inner_text("#preview")
+            p.tap("#approve")
+            p.locator("#messages small").nth(2).wait_for()
+            assert p.locator("#messages small").all_text_contents() == [
+                "Codex",
+                "Qwen Code",
+                "Codex",
+            ]
             p.select_option("#platform", "shared-codex")
             p.fill("textarea", "共享测试")
             p.tap("#compose button")
