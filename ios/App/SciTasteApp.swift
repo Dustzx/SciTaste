@@ -37,6 +37,7 @@ struct Scanner: UIViewControllerRepresentable {
 }
 
 struct Home: View {
+    @State private var saved = Client.saved
     @State private var scanner = false
     @State private var busy = false
     @State private var message = ""
@@ -45,11 +46,31 @@ struct Home: View {
     var body: some View {
         NavigationStack {
             if let (client, agents) = connection {
-                Chat(client: client, agents: agents) { connection = nil }
+                Chat(client: client, agents: agents) {
+                    saved = Client.saved
+                    connection = nil
+                }
             } else {
                 VStack(spacing: 24) {
                     Image(systemName: "desktopcomputer").font(.largeTitle)
                     Text("连接个人工作站").font(.title2.bold())
+                    if saved {
+                        Button("连接上次的工作站") {
+                            busy = true
+                            message = ""
+                            Task {
+                                defer { busy = false }
+                                do { connection = try await Client.resume() }
+                                catch { message = error.localizedDescription }
+                            }
+                        }.buttonStyle(.borderedProminent)
+                        Button("解除本机配对", role: .destructive) {
+                            if Client.forget() {
+                                saved = false
+                                message = "请重启电脑配对程序，生成新的二维码"
+                            } else { message = "未能清除钥匙串中的配对" }
+                        }
+                    } else {
                     Text("在可信电脑上运行 SciTaste-Station.pyz，扫描三分钟内有效的二维码。")
                     Button("扫码连接电脑") {
                         Task {
@@ -65,6 +86,7 @@ struct Home: View {
                     DisclosureGroup("其他连接方式") {
                         SecureField("ST2 二维码原文", text: $code).textFieldStyle(.roundedBorder)
                         Button("连接") { connect(code) }.disabled(code.isEmpty)
+                    }
                     }
                     if busy { ProgressView() }
                     Text(message).foregroundColor(.secondary)
@@ -137,7 +159,10 @@ struct Chat: View {
             Text(status).font(.footnote).foregroundColor(.secondary)
             composer.disabled(busy)
         }.padding(.horizontal).navigationBarTitleDisplayMode(.inline)
-        .onAppear { if origin.isEmpty { origin = agents.first ?? "" } }
+        .onAppear { if origin.isEmpty {
+            origin = agents.first ?? ""
+            if !Client.saved { status = "未能保存配对，退出后需要重新扫码" }
+        } }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button("断开") { disconnect = true }.disabled(busy)
@@ -156,7 +181,7 @@ struct Chat: View {
                 }
             }
         }
-        .alert("断开后本机记录将清空，需重新启动配对程序。", isPresented: $disconnect) {
+        .alert("断开后清空本页记录。已保存的配对可在首页解除。", isPresented: $disconnect) {
             Button("取消", role: .cancel) {}
             Button("断开", role: .destructive, action: leave)
         }
@@ -269,6 +294,15 @@ struct Chat: View {
                 data["effort"] = thread.effort
                 if !shared { data["pictures"] = picture }
             }
+            let progress = Task { @MainActor in
+                guard !shared && ["codex","qwen"].contains(target) else { return }
+                while !Task.isCancelled {
+                    do { try await Task.sleep(nanoseconds: 1_500_000_000) } catch { return }
+                    if let value = try? await client.post("progress", ["agent":target], timeout: 5),
+                       let text = value.progress, !text.isEmpty, !Task.isCancelled { status = text }
+                }
+            }
+            defer { progress.cancel(); status = "" }
             let result = try await client.post(shared ? "shared" : "ask", data)
             guard let reply = result.text else { throw Failure("未收到完整回复") }
             thread.turns.append(Turn(prompt: original, reply: reply, agent: target))
