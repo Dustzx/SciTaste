@@ -1,18 +1,80 @@
 <h1 align="center"><img src="site/assets/scitaste-mascot-cropped.png" width="84" align="absmiddle" alt="SciTaste researcher holding hot coffee and a SciTaste notebook."> &nbsp; SciTaste</h1>
 <p align="center"><strong>Your research taste, throughout automated research.</strong></p>
-<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2">Desktop & mobile downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
+<p align="center"><a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2">Desktop downloads</a> · <a href="#scitaste-mobile-in-action">Mobile tour</a> · <a href="https://github.com/Dustzx/SciTaste/releases/tag/clients-0.4.3">Open downloads</a> · <a href="#quick-start">Quick start</a> · <a href="docs/integrations/AI_ASSISTANTS.md">Codex & other assistants</a> · <a href="README.zh-CN.md">中文说明</a> · <a href="docs/operations/PUBLIC_RELEASE_STATUS.md">Current status</a> · <a href="docs/README.md">Documentation</a></p>
 
 You decide which questions matter and what counts as convincing evidence. SciTaste uses those judgments to guide your AI assistant as your research evolves.
 
 Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
+## SciTaste Mobile in action
+
+Before a lab meeting, ask Tavi which results still need checking, review a figure in a group chat and save reusable review steps as a skill.
+
+These **SciTaste Mobile** Android emulator screenshots use sample conversations, posts, accounts and quotas. AI platform settings come from a preview build. The separate [Open 0.4.3](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.4.3) client has a different feature set. Select any image to enlarge it.
+
+<table>
+<tr>
+<th width="33%">Tavi assistant</th>
+<th width="33%">Group chat</th>
+<th width="33%">Skill management</th>
+</tr>
+<tr>
+<td><a href="site/assets/platform-native-tavi.png"><img src="site/assets/platform-native-tavi.png" alt="Tavi assistant · Ask what changed and turn open tasks into meeting notes." width="280"></a></td>
+<td><a href="site/assets/platform-native-team.png"><img src="site/assets/platform-native-team.png" alt="Group chat · Bring lab, writing and figure assistants together to review one plot." width="280"></a></td>
+<td><a href="site/assets/platform-native-skill.png"><img src="site/assets/platform-native-skill.png" alt="Skill management · Enable skills, build plans or set group rules." width="280"></a></td>
+</tr>
+<tr>
+<td valign="top">Ask what changed and turn open tasks into meeting notes.</td>
+<td valign="top">Bring lab, writing and figure assistants together to review one plot.</td>
+<td valign="top">Enable skills, build plans or set group rules.</td>
+</tr>
+<tr>
+<th width="33%">Community</th>
+<th width="33%">AI platforms · Preview</th>
+<th width="33%">Codex accounts</th>
+</tr>
+<tr>
+<td><a href="site/assets/platform-native-community.png"><img src="site/assets/platform-native-community.png" alt="Community · Browse topics and save study notes." width="280"></a></td>
+<td><a href="site/assets/platform-native-ai.png"><img src="site/assets/platform-native-ai.png" alt="AI platforms · Preview · Check Codex and Qwen Code and set model defaults." width="280"></a></td>
+<td><a href="site/assets/platform-native-account.png"><img src="site/assets/platform-native-account.png" alt="Codex accounts · Pick an account and set when to switch." width="280"></a></td>
+</tr>
+<tr>
+<td valign="top">Browse topics and save study notes.</td>
+<td valign="top">Check Codex and Qwen Code and set model defaults.</td>
+<td valign="top">Pick an account and set when to switch.</td>
+</tr>
+</table>
+
+<details>
+<summary>More screenshots · Tavi preferences, quota overview and Research Island</summary>
+
+<table>
+<tr>
+<th width="33%">Tavi preferences</th>
+<th width="33%">Quota overview</th>
+<th width="33%">Research Island</th>
+</tr>
+<tr>
+<td><a href="site/assets/platform-native-assistant.png"><img src="site/assets/platform-native-assistant.png" alt="Tavi preferences · Choose what Tavi can monitor and manage research preferences." width="280"></a></td>
+<td><a href="site/assets/platform-native-balance.png"><img src="site/assets/platform-native-balance.png" alt="Quota overview · Swipe the home card to compare five-hour and weekly allowances." width="280"></a></td>
+<td><a href="site/assets/platform-native-island.png"><img src="site/assets/platform-native-island.png" alt="Research Island · Visit landmarks, talk to characters and pick up quests." width="280"></a></td>
+</tr>
+<tr>
+<td valign="top">Choose what Tavi can monitor and manage research preferences.</td>
+<td valign="top">Swipe the home card to compare five-hour and weekly allowances.</td>
+<td valign="top">Visit landmarks, talk to characters and pick up quests.</td>
+</tr>
+</table>
+
+</details>
+
 ## Try the client beta
 
-[Windows x64 installer](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Setup-0.3.4-x64.exe) · [Linux package](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Linux-20261231-2.tar.gz) · [Android APK](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Open-0.4.2.apk) + [station launcher](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Station.pyz)
+[Windows x64 installer](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Setup-0.3.4-x64.exe) · [Linux package](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SciTaste-Linux-20261231-2.tar.gz) · [Android Open 0.4.3 APK](https://github.com/Dustzx/SciTaste/releases/download/clients-0.4.3/SciTaste-Open-0.4.3.apk) + [station launcher](https://github.com/Dustzx/SciTaste/releases/download/clients-0.4.3/SciTaste-Station.pyz)
 
 [iPhone and iPad project](ios/README.md) · [Safari via trusted HTTPS](clients/mobile/README.md#手机上使用). The native preview requires your own signing team.
 
-Windows builds are unsigned. Check the [release checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SHA256SUMS) before installing. Android requires a trusted computer running the station launcher.
+Windows builds are unsigned. Check the [Open 0.4.3 checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-0.4.3/SHA256SUMS) or [desktop checksums](https://github.com/Dustzx/SciTaste/releases/download/clients-20261231-2/SHA256SUMS) before installing. Android requires a trusted computer running the station launcher.
 
 [Download the source ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/main.zip) · [中文上手指南](README.zh-CN.md#快速体验客户端) · [Connect a workstation](workspace/README.md#service-hub-preview)
 
@@ -26,7 +88,7 @@ Linux bundles also include the hub and station. For a private beta, sign in at t
 
 Use matching 0.4.3 Android, iOS and station builds to [sync recent text](clients/mobile/README.md#浏览器跨端续聊) with a desktop browser. Run `python3 clients/mobile/server.py --pair --history personal` after installing the mobile requirements. Omit `--history personal` for memory-only storage. The separate desktop workbench keeps its own history.
 
-**[Client setup](clients/README.md)** · Get Windows x64 0.3.4, Linux desktop sources and Android Open 0.4.2 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
+**[Client setup](clients/README.md)** · Get Windows x64 0.3.4 and Linux desktop sources from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261231-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.
 
 ## Quick start
 
