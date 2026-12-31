@@ -6,6 +6,24 @@
 
 当前提供14个独立技能、可选本地科研工作台和原生研究运行时。可以先把所需技能接入自己的 AI 编程助手；**只使用技能无需启动平台、安装模型或配置API。** [完整接入说明](docs/integrations/AI_ASSISTANTS.md)
 
+## 快速体验客户端
+
+[下载内测源码 ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) 并解压，在包含 `start.py` 的目录打开终端。推荐 Python 3.12。首次体验无需安装依赖、注册账号或提供模型密钥。
+
+| 目的 | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| 打开本机演示 | `py -3.12 start.py` | `python3 start.py` |
+| 检查可执行工具 | `py -3.12 start.py --check` | `python3 start.py --check` |
+| 使用已登录的 Codex CLI | `py -3.12 start.py --codex` | `python3 start.py --codex` |
+
+演示会自动打开浏览器，发送“你好”后能看到本机回显。没有自动打开时用终端显示的本机地址。按 Ctrl+C 结束。检查命令只探测 PATH，不验证登录或余额。真实 Codex 模式使用临时空目录，在本机网页输入终端显示的连接码。发送会使用已有模型账号及额度，请勿分享连接码。历史可能由模型工具保留。
+
+**已有 AI 编程助手时，可把下面这段话交给它。**
+
+> 请在独立目录下载 Dustzx/SciTaste 的 beta/clients-hub-20261231 分支，先审阅 start.py，再用本机 Python 运行 start.py --check。根据当前系统启动默认回显演示并验证。不修改已有工作站，不读取或上传密钥，不调用付费模型。最后告诉我如何复用已登录的 AI 或接入个人工作站。
+
+**希望手机和电脑一起用？** 先看[同账号工作站连接](workspace/README.md#同账号工作站连接)。移动浏览器可以接入已有的可信转发。Android 原生应用仍走[扫码配对](clients/mobile/ANDROID.md)。
+
 **[从源码体验服务中心](workspace/README.md#service-hub-preview)** · 先浏览研究岛和技能库，再用自己的账号登记设备。对话和模型凭据保存在个人工作站。下面的安装包来自较早的预览版，体验本分支新增功能请使用源码。
 
 **[电脑端与移动端使用说明](clients/README.md)** · Windows x64 0.3.0、Linux 桌面源码包和 Android Open 0.4.1 可从[预览版下载页](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2)获取。电脑端支持 Linux 和 Windows。Windows 可以独立运行，也可以关联 Linux 在线同步对话。移动端支持 Android 和移动浏览器。

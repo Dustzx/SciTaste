@@ -72,6 +72,46 @@ class Hub(unittest.TestCase):
         with self.assertRaises(h.TasteError):
             h.dispatch("heartbeat", pulse, node["key"])
 
+    def test_request_needs_same_account_live_station_and_single_use(self):
+        other = h.dispatch("register", dict(self.creds, name="测试用户乙"), "")["session"]
+        second = h.dispatch("login", self.creds, "")["session"]
+        code = h.dispatch("invite", dict(label="工作站"), self.user)["invite"]
+        station = h.dispatch("redeem", dict(invite=code), "")
+        browser = h.dispatch("browser", dict(label="测试浏览器"), self.user)
+        node = dict(node=station["node"])
+
+        def pulse():
+            return h.dispatch("heartbeat", dict(node, protocol="2"), station["key"])["request"]
+
+        with self.assertRaises(h.TasteError):
+            h.dispatch("connect", node, second)
+        with self.assertRaises(h.TasteError):
+            h.dispatch("heartbeat", dict(node=browser["node"], protocol="2"), browser["key"])
+        self.assertEqual(pulse(), "")
+        with self.assertRaises(h.TasteError):
+            h.dispatch("connect", node, other)
+        request = h.dispatch("connect", node, second)
+        self.assertEqual(pulse(), request["request"])
+        self.assertNotIn(request["request"], str(h.dispatch("home", {}, second)))
+        claim = dict(node, **request)
+        for unauthorized in (browser["key"], self.user, other):
+            with self.assertRaises(h.TasteError):
+                h.dispatch("consume", claim, unauthorized)
+        with self.assertRaises(h.TasteError):
+            h.dispatch("connect", node, second)
+        self.assertTrue(h.dispatch("consume", claim, station["key"])["confirmed"])
+        with self.assertRaises(h.TasteError):
+            h.dispatch("consume", claim, station["key"])
+        h.dispatch("connect", node, second)
+        h.dispatch("logout", {}, second)
+        self.assertEqual(pulse(), "")
+        request = h.dispatch("connect", node, self.user)
+        with patch.object(h.time, "time", return_value=int(h.time.time()) + 121):
+            self.assertEqual(pulse(), "")
+        h.dispatch("revoke", node, self.user)
+        with self.assertRaises(h.TasteError):
+            h.dispatch("consume", dict(node, **request), station["key"])
+
     def test_expired(self):
         item = h.dispatch("invite", dict(label="设备乙"), self.user)
         with patch.object(h.time, "time", return_value=item["expires"]):

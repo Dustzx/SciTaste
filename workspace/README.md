@@ -86,11 +86,31 @@ python3.12 workspace/scripts/service_hub.py
 
 在同一台电脑打开 [服务中心](http://127.0.0.1:18769/)，先以游客身份查看技能库。注册测试账号后，在「我的设备」登记浏览器，确认出现在线状态，再移除设备。使用 Ctrl+C 停止服务。重新启动同一目录的服务会保留账号和登记记录。
 
-若内测组织者已提供 HTTPS 地址，直接用浏览器访问该地址即可。自行启动的实例有各自独立的账号和内容。体验对话请按[客户端说明](../clients/README.md)连接自己的工作站。工作站登记码仅用于报告在线状态，聊天配对码由个人工作站签发。
+若内测组织者已提供 HTTPS 地址，直接用浏览器访问该地址即可。自行启动的实例有各自独立的账号和内容。体验对话请按[客户端说明](../clients/README.md)连接自己的工作站。工作站登记码用于关联账号和设备。读取历史和对话需要工作站另行授权。
 
-To try the hub on Linux or macOS, run the commands above with Python 3.12 and open the [local hub](http://127.0.0.1:18769/). Browse skills as a guest or register a test account to add and revoke devices. If your group runs a hosted instance, use its HTTPS address instead. Device registration tracks presence only. Follow the [client guide](../clients/README.md) to pair your own chat workstation.
+To try the hub on Linux or macOS, run the commands above with Python 3.12 and open the [local hub](http://127.0.0.1:18769/). Browse skills as a guest or register a test account to add and revoke devices. If your group runs a hosted instance, use its HTTPS address instead. Station registration alone grants no chat access. Follow the [client guide](../clients/README.md) to pair your own chat workstation.
 
-The optional hub runs separately from the personal workspace. From the repository root on Linux, run `python3 workspace/scripts/service_hub.py` and open [the hub](http://127.0.0.1:18769/). This checkout uses its own Research Island database. It does not import an existing workstation, start an AI tool or create any account automatically. The public deployment and native app integrations are pending.
+The optional hub runs separately from the personal workspace. From the repository root on Linux, run `python3 workspace/scripts/service_hub.py` and open [the hub](http://127.0.0.1:18769/). This checkout uses its own Research Island database. It does not import an existing workstation, start an AI tool or create any account automatically. Public hosting and native app integration are pending.
+
+### 同账号工作站连接
+
+本阶段支持 Linux 作为授权端，客户端使用浏览器。Windows 原生独立版可直接使用本机 Codex，Android 原生版仍走扫码。首次测试建议在同一台 Linux 上使用两个独立浏览器窗口。
+
+1. 从完整源码根目录运行 `python3 start.py --hub`，在打开的服务中心注册或登录。若已有可信的 HTTPS 服务中心，直接打开它。不同实例间账号互不相通。
+2. 在「我的设备 → 登记设备 → 登记工作站」填写别名，生成两分钟有效的登记码。保持弹窗打开。
+3. 在 Linux 工作站另开终端，同一份源码运行 `python3 start.py --station`。使用远端服务中心时加 `--origin https://你的服务域名`。首次启用私有模式时输入 `y`。粘贴登记码，看到登记成功后关闭弹窗。保持终端运行。私有模式会保留在此工作站。已有本版本工作台服务时不要重复启动，在私有模式下改用 `python3 workspace/scripts/station_link.py --approve`，可在命令末尾追加服务中心地址。
+4. 在另一浏览器登录同一服务中心账号。点击在线工作站的「连接工作台」，在本人工作站终端输入浏览器显示的 8 位确认码。直接回车拒绝。请求两分钟有效，确认后浏览器自动进入工作台。需在工作站完成模型配置才能发送真实请求。
+5. 新授权支持查看历史和对话，最长 8 小时。浏览器点「断开配对」或在工作站「设备与连接」中撤销。服务中心移除登记可阻止后续请求，已有工作台授权需单独撤销。工作站运行 `python3 clients/workbench_server.py mode local` 可关闭私有模式并撤销全部私有授权。
+
+**跨设备访问**需要已有的可信连接。工作台固定打开客户端回环端口 18768。远程浏览器使用前，确认这个端口转发到所选工作站。若服务中心也在该机，且已有经过核验的 SSH 主机别名，可在客户端运行以下命令。占用端口时请先确认归属，避免连接错误的工作站。
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18768:127.0.0.1:18768 -L 127.0.0.1:18769:127.0.0.1:18769 YOUR_STATION_ALIAS
+```
+
+启用确认后工作站每 5 秒检查请求。服务中心只协调一次性请求编号和在线状态，浏览器授权凭据直接在工作台连接中传递。确认码只在本人工作台页面查看，勿接受他人转发的码。此版本没有自动建隧道或云端聊天中继。
+
+On Linux, run `python3 start.py --hub`, sign in and create a station invite. In another terminal run `python3 start.py --station`, enable private mode if prompted and enter the invite. A browser signed into the same hub can request access. Enter its eight-character check code at the station to authorize history and chat for up to eight hours. The browser needs local access or a trusted loopback forward to port 18768. Revoke the grant on the workstation.
 
 ### 服务中心与个人工作站
 

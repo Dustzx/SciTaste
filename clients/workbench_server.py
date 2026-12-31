@@ -144,9 +144,9 @@ class Workbench:
         self.sessions = {}
         self.jobs = {}
 
-    def pair(self, code):
+    def pair(self, code, request=None):
         with self.lock:
-            token = self.access.redeem(code)
+            token = self.access.redeem(code, request)
             if token:
                 grant = self.access.authorize(token, "access")
                 self.sessions[grant["id"]] = time.monotonic() + LIFETIME
@@ -356,7 +356,11 @@ class Handler(BaseHTTPRequestHandler):
             q = json.loads(self.rfile.read(size))
             if type(q) is not dict or any(type(v) is not str for v in q.values()):
                 raise ValueError()
-            if q["op"] == "pair":
+            if q["op"] == "station-begin":
+                data = self.server.app.access.begin(q["request"])
+            elif q["op"] == "station-finish":
+                data = dict(token=self.server.app.pair(q["code"], q["request"]))
+            elif q["op"] == "pair":
                 token = self.server.app.pair(q["code"])
                 if not token:
                     raise PermissionError()

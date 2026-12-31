@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 — First run and private browser approval
+
+- Add a standard-library starter for a local echo demo, tool detection, optional Codex CLI, hub and Linux station.
+- Let a signed-in browser discover and request a private workbench. Require confirmation on the station before granting access. Keep existing manual pairing and presence-only clients available.
+
 ## 2026-12-31 — Service hub source beta
 
 - Add a local service hub for Research Island accounts, device presence and revocation, community posts, skill downloads and live notices. Include outbound Python and PowerShell presence clients. Chat and execution permissions stay with each workstation.

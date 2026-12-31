@@ -64,6 +64,40 @@ class Pairing(TestCase):
                 self.assertNotIn("native", json.dumps(call(reader, "history", id="q")))
                 self.assertEqual(agent.call_count, 1)
 
+    def test_browser_confirmation(self):
+        a = self.store
+        req = uuid4().hex
+        with self.assertRaises(ValueError):
+            a.begin(req)
+        a.configure("private")
+        manual = a.issue()
+        item = a.begin(req)
+        self.assertIsNone(a.redeem(item["code"], req))
+        self.assertEqual(a.challenge(req), item["check"])
+        self.assertFalse(a.decide(req, "invalid", True))
+        self.assertTrue(a.decide(req, item["check"], True))
+        with self.assertRaises(PermissionError):
+            a.redeem("wrong", req)
+        token = a.redeem(item["code"], req)
+        grant = a.authorize(token, "send")
+        self.assertEqual(grant["kind"], "private")
+        self.assertTrue(a.pending(manual))
+        with self.assertRaises(PermissionError):
+            a.redeem(item["code"], req)
+        a.revoke(grant["id"])
+        with self.assertRaises(PermissionError):
+            a.authorize(token, "history")
+        rejected = a.begin(req)
+        a.decide(req, rejected["check"], False)
+        with self.assertRaises(PermissionError):
+            a.redeem(rejected["code"], req)
+        expired = a.begin(req)
+        with patch.object(auth.time, "time", return_value=auth.time.time() + 121):
+            self.assertIsNone(a.challenge(req))
+            self.assertFalse(a.decide(req, expired["check"], True))
+        a.configure("local")
+        self.assertIsNone(a.challenge(req))
+
     def test_modes(self):
         s = self.store
         self.assertEqual(s.mode(), "local")

@@ -28,6 +28,9 @@ CREATE INDEX IF NOT EXISTS hub_owner ON hub_nodes(owner);
 CREATE TABLE IF NOT EXISTS hub_invites(
  owner INTEGER PRIMARY KEY REFERENCES member, label TEXT NOT NULL,
  proof TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS hub_links(
+ node TEXT PRIMARY KEY REFERENCES hub_nodes(id) ON DELETE CASCADE,
+ ready INTEGER NOT NULL, request TEXT, requester TEXT, expires INTEGER);
 CREATE TABLE IF NOT EXISTS hub_news(
  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, title TEXT NOT NULL,
  at INTEGER NOT NULL);
@@ -112,6 +115,15 @@ def create_node(db, owner, name, kind, now):
     return dict(node=node, key=key, interval=30)
 
 
+def pending(db, node, now):
+    row = db.execute(
+        """SELECT request FROM hub_links l JOIN session s ON s.digest=l.requester
+        WHERE l.node=? AND s.expires>? AND l.expires>?""",
+        (node, now, now),
+    ).fetchone()
+    return row[0] if row else ""
+
+
 def dispatch(op, q, token):
     now = int(time.time())
     if op in ("register", "login"):
@@ -160,23 +172,75 @@ def dispatch(op, q, token):
             return result
         if op == "heartbeat":
             fields(q, "node", "protocol")
-            if q["protocol"] != "1":
+            if q["protocol"] not in ("1", "2"):
                 raise TasteError(400, "协议不匹配")
             if not db.execute(
                 "UPDATE hub_nodes SET seen=? WHERE id=? AND proof=?",
                 (now, q["node"], digest(token)),
             ).rowcount:
                 raise TasteError(403, "设备已移除")
-            return dict(interval=30)
+            node = q["node"]
+            if q["protocol"] == "1":
+                db.execute("DELETE FROM hub_links WHERE node=?", (node,))
+                return dict(interval=30)
+            if not db.execute(
+                "SELECT 1 FROM hub_nodes WHERE id=? AND kind='station'", (node,)
+            ).fetchone():
+                raise TasteError(403, "仅工作站可接收连接请求")
+            db.execute(
+                """INSERT INTO hub_links(node,ready) VALUES(?,?)
+                ON CONFLICT(node) DO UPDATE SET ready=excluded.ready""",
+                (node, now),
+            )
+            return dict(interval=5, request=pending(db, node, now))
+        if op == "consume":
+            fields(q, "node", "request")
+            node = q["node"]
+            valid = db.execute(
+                "SELECT 1 FROM hub_nodes WHERE id=? AND kind='station' AND proof=?",
+                (node, digest(token)),
+            ).fetchone()
+            if not valid or not q["request"] or pending(db, node, now) != q["request"]:
+                raise TasteError(409, "请求已失效")
+            db.execute(
+                "UPDATE hub_links SET request=NULL, requester=NULL, expires=NULL WHERE node=?",
+                (node,),
+            )
+            return dict(confirmed=True)
         news = [dict(r) for r in db.execute("SELECT * FROM hub_news ORDER BY id DESC LIMIT 30")]
         if op == "news":
             fields(q)
             return dict(news=news)
         owner, name = identity(db, token, now)
+        if op == "connect":
+            fields(q, "node")
+            node = q["node"]
+            if not db.execute(
+                """SELECT 1 FROM hub_nodes n JOIN hub_links l ON n.id=l.node
+                WHERE n.owner=? AND n.kind='station' AND n.id=? AND l.ready BETWEEN ? AND ?""",
+                (owner, node, now - TTL + 1, now),
+            ).fetchone():
+                raise TasteError(409, "工作站离线或未启用连接确认")
+            if pending(db, node, now):
+                raise TasteError(409, "已有连接请求。请在两分钟后重试")
+            request = secrets.token_hex(16)
+            db.execute(
+                "UPDATE hub_links SET request=?, requester=?, expires=? WHERE node=?",
+                (request, digest(token), now + 120, node),
+            )
+            return dict(request=request)
         if op == "home":
             fields(q)
+            ready = {
+                r[0]
+                for r in db.execute(
+                    """SELECT node FROM hub_links JOIN hub_nodes ON node=id
+                WHERE owner=? AND ready BETWEEN ? AND ?""",
+                    (owner, now - TTL + 1, now),
+                )
+            }
             nodes = [
-                dict(r, online=0 <= now - r["seen"] < TTL)
+                dict(r, online=0 <= now - r["seen"] < TTL, connectable=r["id"] in ready)
                 for r in db.execute(
                     "SELECT id,label,kind,seen FROM hub_nodes WHERE owner=? ORDER BY rowid DESC",
                     (owner,),
@@ -311,7 +375,9 @@ class Handler(BaseHTTPRequestHandler):
             or self.headers.get("Content-Type") != "application/json"
         ):
             return self.reply(403, {})
-        if origin != self.server.origin and not (origin is None and op in ("heartbeat", "redeem")):
+        if origin != self.server.origin and not (
+            origin is None and op in ("heartbeat", "redeem", "consume")
+        ):
             return self.reply(403, {})
         try:
             size = int(self.headers.get("Content-Length", "0"))

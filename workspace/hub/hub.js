@@ -91,8 +91,23 @@ function showNodes(nodes){
     main.append(el('h3',n.label),el('small',(n.kind==='browser'?'浏览器':'工作站')+' · 最近在线 '+new Date(n.seen*1000).toLocaleString()));
     row.append(main,el('span',n.online?'在线':'离线',n.online?'tag online':'tag'),action('移除',()=>{
       form('移除「'+n.label+'」？','移除登记',()=>revoke(n.id));hint('停止该设备的状态上报。已有的工作台访问权限请在工作站撤销。');
-    }));box.append(row);
+    }));
+    if(n.online&&n.connectable){
+      const link=action('连接工作台',()=>connect(n));
+      link.className='primary';row.append(link);
+    }
+    box.append(row);
   }
+}
+function connect(n){
+  form('连接「'+n.label+'」','打开工作台',async()=>{
+    const result=await api('connect',{node:n.id});
+    if(!/^[0-9a-f]{32}$/.test(result.request))throw Error('工作站请求无效');
+    location.assign('http://127.0.0.1:18768/#connect='+result.request);
+    return false;
+  });
+  hint('请在工作站本机操作，或先建立到该工作站 18768 端口的可信转发。');
+  hint('下一页显示 8 位确认码。两分钟内在本人工作站终端输入，即可查看历史并对话，最长 8 小时。');
 }
 function add(station=false){
   if(!me)return login();
@@ -104,6 +119,9 @@ function add(station=false){
       for(const [os,script] of [['Windows · PowerShell','.\\workspace\\scripts\\station_link.ps1'],['Linux / macOS','python3 workspace/scripts/station_link.py']]){
         const cmd=input(os);cmd.value=script+' '+location.origin;cmd.readOnly=true;
       }
+      const launch=input('Linux · 启动工作台并逐次确认连接', 'text', 256);
+      launch.value='python3 start.py --station --origin '+location.origin;launch.readOnly=true;
+      hint('以上命令任选一条。前两条只登记在线状态。已有同版本 Linux 私有工作台时，在第二条命令末尾加 --approve。');
       const code=input('一次性连接码');code.value=ticket;code.readOnly=true;code.select();
       if(location.hostname==='127.0.0.1')hint('本机预览地址只适用于同一台电脑或已建立对应转发的设备。');
       return false;
@@ -112,7 +130,7 @@ function add(station=false){
     device=await api('browser',{label:name.value});storage.node=JSON.stringify(device);
   },station?'登记浏览器':'登记工作站',()=>add(!station));
   const name=input('设备别名');name.placeholder=station?'例如 研究工作站':'例如 个人笔记本';
-  hint(station?'仅上报随机设备编号和协议版本，不上传本机对话或目录。':'此标签页每 30 秒上报在线状态，关闭后 90 秒内显示离线。');
+  hint(station?'以工作站终端确认为准。服务中心不接收聊天内容或模型密钥。':'此标签页每 30 秒上报在线状态，关闭后 90 秒内显示离线。');
 }
 $('add').onclick=()=>add();
 async function feed(){

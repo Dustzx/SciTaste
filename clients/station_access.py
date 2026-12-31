@@ -3,6 +3,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import secrets
 import sqlite3
 import stat
@@ -39,6 +40,9 @@ class Access:
             CREATE TABLE IF NOT EXISTS ticket (
                 id INTEGER PRIMARY KEY CHECK(id=1), proof TEXT NOT NULL, scope TEXT NOT NULL,
                 kind TEXT NOT NULL, issued INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS handoffs (
+                request TEXT PRIMARY KEY, proof TEXT UNIQUE NOT NULL, issued INTEGER NOT NULL,
+                approved INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS grants (
                 id TEXT PRIMARY KEY, proof TEXT UNIQUE NOT NULL, scope TEXT NOT NULL,
                 kind TEXT NOT NULL, issued INTEGER NOT NULL, expires INTEGER NOT NULL);
@@ -60,6 +64,7 @@ class Access:
         with self.connect() as db:
             db.execute("UPDATE settings SET mode=?", (mode,))
             if mode == "local":
+                db.execute("DELETE FROM handoffs")
                 db.execute("DELETE FROM ticket WHERE kind='private'")
                 db.execute("DELETE FROM grants WHERE kind='private'")
 
@@ -91,18 +96,70 @@ class Access:
                 and secrets.compare_digest(row["proof"], digest(code))
             )
 
-    def redeem(self, code):
+    def begin(self, request):
+        """The browser secret travels only on the private workbench connection."""
+        if not re.fullmatch("[0-9a-f]{32}", request):
+            raise ValueError("无效的连接请求")
+        now = int(time.time())
+        code = secrets.token_urlsafe(32)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT mode FROM settings").fetchone()[0] != "private":
+                raise ValueError("未启用私有工作站")
+            db.execute("DELETE FROM handoffs WHERE issued<=?", (now - 120,))
+            if db.execute("SELECT count(*) FROM handoffs").fetchone()[0] >= 16:
+                raise ValueError("请求过多")
+            db.execute(
+                "INSERT INTO handoffs(request,proof,issued) VALUES(?,?,?)",
+                (request, digest(code), now),
+            )
+        return dict(code=code, check=digest(code)[:8])
+
+    def challenge(self, request):
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT proof,issued FROM handoffs WHERE request=? AND approved=0", (request,)
+            ).fetchone()
+            return row["proof"][:8] if row and 0 <= time.time() - row["issued"] < 120 else None
+
+    def decide(self, request, check, approve):
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT proof,issued FROM handoffs WHERE request=? AND approved=0", (request,)
+            ).fetchone()
+            if not row or not 0 <= time.time() - row["issued"] < 120 or row["proof"][:8] != check:
+                return False
+            if approve:
+                db.execute("UPDATE handoffs SET approved=1 WHERE request=?", (request,))
+            else:
+                db.execute("DELETE FROM handoffs WHERE request=?", (request,))
+            return True
+
+    def redeem(self, code, request=None):
         now = int(time.time())
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT * FROM ticket WHERE id=1").fetchone()
+            if request is not None:
+                item = db.execute(
+                    "SELECT * FROM handoffs WHERE request=? AND proof=?", (request, digest(code))
+                ).fetchone()
+                if not item or not 0 <= now - item["issued"] < 120:
+                    raise PermissionError()
+                if not item["approved"]:
+                    return None
+                db.execute("DELETE FROM handoffs WHERE request=?", (request,))
+                row = dict(item, scope="chat", kind="private")
+            else:
+                row = db.execute("SELECT * FROM ticket WHERE id=1").fetchone()
             if (
                 not row
                 or not 0 <= now - row["issued"] < 120
                 or not secrets.compare_digest(row["proof"], digest(code))
             ):
                 return None
-            db.execute("DELETE FROM ticket")
+            if request is None:
+                db.execute("DELETE FROM ticket")
             db.execute("DELETE FROM grants WHERE expires<=?", (now,))
             token = secrets.token_urlsafe(32)
             db.execute(
@@ -149,6 +206,7 @@ class Access:
     def reset(self):
         # Session tokens only exist in the running service. Don't list stale pairings after restart.
         with self.connect() as db:
+            db.execute("DELETE FROM handoffs")
             db.execute("DELETE FROM grants")
 
 

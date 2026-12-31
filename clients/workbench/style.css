@@ -61,3 +61,4 @@ footer{padding-top:6px}.composer{border:1px solid #ddd6ed;border-radius:19px;pad
 #shareHistory,#shareText{white-space:pre-wrap}
 #shareHistory{border-top:1px solid #ded9eb;padding-top:14px;margin-top:14px}
 @media(max-width:850px){header:has(#mode:not([hidden])) #account,header:has(#mode:not([hidden])) strong{display:none}#tool{min-width:0}#refresh{white-space:nowrap;margin-left:auto}}
+#stationCheck{font-size:28px;letter-spacing:.14em;text-align:center;color:#553297;margin-top:16px}

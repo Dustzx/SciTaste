@@ -406,7 +406,7 @@ $('feed').addEventListener('scroll',()=>{
   latest.hidden=f.scrollHeight-f.scrollTop-f.clientHeight<90;
 });
 function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
-async function history(older){
+async function loadHistory(older){
   const page=await api('history',{id,cursor:older?cursor:''});
   const frag=document.createDocumentFragment();
   for(const [role,text,speaker,imported] of page.messages)append(role,text,frag,speaker,imported);
@@ -431,7 +431,7 @@ async function openThread(next, resume=false){
   $('text').value=store.getItem(slot())||'';
   updateTools();controls(); list(); note(id?'正在读取对话…':'');
   try{
-    if(id && !(resume && store.job)) await history(false);
+    if(id && !(resume && store.job)) await loadHistory(false);
     ready=true; note('');
   }catch(e){note(e.message)}
   busy=false;controls();
@@ -524,7 +524,7 @@ $('send').onclick=async()=>{
 };
 $('older').onclick=async()=>{
   busy=true;controls();
-  try{await history(true)}catch(e){note(e.message)}
+  try{await loadHistory(true)}catch(e){note(e.message)}
   finally{busy=false;controls()}
 };
 $('refresh').onclick=async()=>{
@@ -670,6 +670,32 @@ $('pair').onsubmit=async e=>{
     await init();
   }catch(err){$('err').textContent=err.message}
 };
+async function connectStation(request){
+  window.history.replaceState(null,'',location.pathname);
+  $('pair').hidden=$('manualPair').hidden=true;
+  const status=$('err');
+  try{
+    const {code,check}=await api('station-begin',{request});
+    $('stationCheck').textContent=check;
+    $('stationPrompt').hidden=false;
+    for(let i=0;i<60;i++){
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      const result=await api('station-finish',{request,code});
+      if(!result.token)continue;
+      token=store.token=result.token;
+      status.textContent='';
+      await init();return;
+    }
+  }catch(e){
+    if(token){status.textContent=e.message;return}
+  }finally{
+    $('stationPrompt').hidden=true;$('stationCheck').textContent='';
+    $('pair').hidden=$('manualPair').hidden=false;
+  }
+  status.textContent='连接未确认或已过期。请检查工作站与转发后重新发起。';
+}
+const stationRequest=/^#connect=([0-9a-f]{32})$/.exec(location.hash);
+if(stationRequest&&!token&&$('stationPrompt'))connectStation(stationRequest[1]);
 if(token)init().catch(e=>$('err').textContent=e.message);
 
 // Read through to the selected computer. Never persist or replay a transcript.

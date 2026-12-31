@@ -310,3 +310,11 @@ async function run(reset){
 $('#compose').onsubmit=e=>{e.preventDefault();run(false);};
 $('#reset').onclick=()=>{if(confirm(current.name==='shared'?'清空共享文字和草稿？':'结束 '+labels[current.name]+' 原会话并清空本页记录和草稿？'))run(true);};
 $('#leave').onclick=()=>{if(confirm('清空本页并断开？工作站会话仍保留。'))leave();};
+
+// The starter runs an echo-only service on an ephemeral loopback port.
+const localDemo=/^#demo=([A-Za-z0-9_-]{32})$/.exec(location.hash);
+if(localDemo&&location.hostname==='127.0.0.1'){
+  window.history.replaceState(null,'',location.pathname);
+  $('#key').value=localDemo[1];
+  $('#login').requestSubmit();
+}

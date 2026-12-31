@@ -6,6 +6,14 @@ You decide which questions matter and what counts as convincing evidence. SciTas
 
 Start with portable **skills** in your AI coding assistant; add the optional **local workspace** or **native runtime** as needed. Skill installation requires only Git and Python 3.9+.
 
+### Try the client beta
+
+[Download the source ZIP](https://github.com/Dustzx/SciTaste/archive/refs/heads/beta/clients-hub-20261231.zip) · [中文上手指南](README.zh-CN.md#快速体验客户端) · [Connect a workstation](workspace/README.md#service-hub-preview)
+
+Extract the ZIP and open a terminal in the folder containing `start.py`. With Python 3.12, run `py -3.12 start.py` on Windows or `python3 start.py` on Linux or macOS. A local echo chat opens in your browser. Send a line to check the interface. No account, model, GPU or package install is needed. Press Ctrl+C to stop.
+
+Add `--check` for a local tool inventory. With an existing signed-in Codex CLI, use `--codex` and paste the private code shown in the terminal into the local page. That starts a separate chat in a temporary folder. Sending a message can use your provider quota. Keep the code private.
+
 **[Try the service hub from source](workspace/README.md#service-hub-preview)** · Explore the community, download skills and register devices. This beta keeps model credentials and conversations on each user's own workstation. The downloadable clients below come from an earlier release.
 
 **[Client setup](clients/README.md)** · Get Windows x64 0.3.0, Linux desktop sources and Android Open 0.4.1 from the [preview release](https://github.com/Dustzx/SciTaste/releases/tag/clients-20261229-2). On desktop, run Windows independently or link it to Linux for live conversation history. On mobile, pair Android by QR code or use the mobile browser.

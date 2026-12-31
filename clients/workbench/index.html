@@ -10,10 +10,11 @@
 <section id="gate">
  <div class="panel">
  <div class="brand"><img src="/brand.png" width="42" height="42" alt=""> SciTaste</div><h1>连接工作台</h1>
- <p>在 Linux 桌面版的「常用入口」选择「配对网页版」，或在工作站终端运行</p>
- <code>scitaste-workbench pair</code>
+ <div id="manualPair"><p>在 Linux 桌面版的「常用入口」选择「配对网页版」，或在工作站终端运行</p>
+ <code>scitaste-workbench pair</code></div>
  <form id="pair"><label for="code">一次性配对码 · 两分钟内有效</label>
  <input id="code" type="password" autocomplete="off" required placeholder="粘贴配对码"><button class="primary">连接工作台</button></form>
+ <div id="stationPrompt" hidden><p>在本人工作站终端输入下方确认码。授权后可读取历史并对话，最长 8 小时。</p><code id="stationCheck"></code><p>两分钟内有效。请勿转发此码。</p></div>
  <p id="err" role="alert"></p>
  </div>
 </section>
