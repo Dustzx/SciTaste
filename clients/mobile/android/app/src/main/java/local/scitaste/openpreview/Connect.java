@@ -18,7 +18,7 @@ public final class Connect extends Activity {
     boolean reading,active;
     final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
     final Runnable poll=new Runnable(){
-        public void run(){if(active){sync();timer.postDelayed(this,3000);}}
+        public void run(){if(active){refreshDesk();sync();timer.postDelayed(this,3000);}}
     };
     protected void onResume(){super.onResume();active=true;poll.run();}
     protected void onPause(){active=false;timer.removeCallbacks(poll);super.onPause();}
@@ -32,7 +32,7 @@ public final class Connect extends Activity {
         new Thread(()->{
             JSONObject response=null;
             try{
-                response=new JSONObject(current.call("/history",new JSONObject().put("slot",key).put("version",seen)));
+                response=new JSONObject(current.call("/history",new JSONObject().put("slot",key).put("version",seen).put("deskPulse","1")));
             }catch(Exception ignored){}
             final JSONObject data=response;
             runOnUiThread(()->{
@@ -41,6 +41,7 @@ public final class Connect extends Activity {
                    ||!hasWindowFocus()||chat.version!=seen)return;
                 if(data==null){status.setText("同步失败，请检查网络并更新工作站");return;}
                 if(data.optBoolean("busy")){status.setText("另一端正在处理…");return;}
+                updateBadge(data.optJSONObject("deskPulse"));
                 if(data.has("turns"))apply(data);
             });
         }).start();
@@ -276,7 +277,8 @@ public final class Connect extends Activity {
     void chat(){
         init();
         LinearLayout top=new LinearLayout(this);page.addView(top,-1,-2);
-        top.addView(button("科研台",false,v->desk("home","",-1,"")),new LinearLayout.LayoutParams(0,-2,1));
+        deskButton=button("科研台",false,v->desk("home","",-1,""));
+        top.addView(deskButton,new LinearLayout.LayoutParams(0,-2,1));
         Button guideButton=button("指引",false);
         guideButton.setOnClickListener(v->showGuide(false,0));top.addView(guideButton);
         ((LinearLayout.LayoutParams)guideButton.getLayoutParams()).rightMargin=dp(6);
@@ -475,8 +477,47 @@ public final class Connect extends Activity {
         }).start();
     }
     AlertDialog panel;
+    Button deskButton;
+    ScrollView deskView;
+    String deskPage="";
+    int deskVersion=-1,deskDue=0;
+    boolean refreshing;
+    void updateBadge(JSONObject pulse){
+        if(pulse==null||deskButton==null)return;
+        int due=pulse.optInt("due");
+        deskButton.setText(due>0?"Tavi · "+due:"科研台");
+    }
+    void refreshDesk(){
+        final AlertDialog shown=panel;
+        final Link station=link;
+        if(refreshing||station==null||shown==null||!shown.isShowing()||!shown.getWindow().getDecorView().hasWindowFocus()
+            ||deskVersion<0||deskPage.equals("island"))return;
+        final String section=deskPage;
+        final int seen=deskVersion, due=deskDue;
+        refreshing=true;
+        new Thread(()->{
+            JSONObject updated=null;
+            try{
+                JSONObject pulse=new JSONObject(station.call("/desk",new JSONObject().put("page","pulse")));
+                if(pulse.optInt("version")>seen||pulse.optInt("due")!=due)
+                    updated=new JSONObject(station.call("/desk",new JSONObject().put("page",section)));
+            }catch(Exception ignored){}
+            final JSONObject result=updated;
+            runOnUiThread(()->{
+                refreshing=false;
+                if(!active||isDestroyed()||station!=link||shown!=panel||!shown.isShowing()
+                    ||!shown.getWindow().getDecorView().hasWindowFocus()||result==null||!result.has("cards"))return;
+                int y=deskView.getScrollY();
+                shown.dismiss();
+                showDesk(section,result);
+                ScrollView view=deskView;
+                view.post(()->view.scrollTo(0,y));
+            });
+        }).start();
+    }
     void desk(String section,String op,int rev,String text){
         final Link station=link;
+        deskVersion=-1;
         if(panel!=null)panel.dismiss();
         panel=new AlertDialog.Builder(this).setMessage("正在连接工作站…").setNegativeButton("关闭",null).show();
         AlertDialog loading=panel;
@@ -492,7 +533,7 @@ public final class Connect extends Activity {
                 });
             }catch(Exception e){
                 runOnUiThread(()->{
-                    if(!isDestroyed()&&loading.isShowing())loading.setMessage("请检查连接并使用 0.5.0 工作站。未自动重发。");
+                    if(!isDestroyed()&&loading.isShowing())loading.setMessage("请检查连接并使用 0.5.1 工作站。未自动重发。");
                 });
             }
         }).start();
@@ -503,6 +544,8 @@ public final class Connect extends Activity {
         JSONArray cards=result.optJSONArray("cards");
         if(cards==null)stack.addView(label(result.optString("error","请刷新核对"),16,INK));
         int rev=result.optInt("version",-1);
+        deskView=view;deskPage=section;deskVersion=rev;deskDue=result.optInt("due");
+        updateBadge(result);
         for(int i=0;cards!=null&&i<cards.length();i++){
             JSONObject card=cards.optJSONObject(i);
             stack.addView(label(card.optString("title"),18,PURPLE));

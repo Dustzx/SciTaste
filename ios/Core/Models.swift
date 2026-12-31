@@ -100,6 +100,10 @@ struct DeskAction: Decodable, Identifiable {
     var id: String { op }
 }
 
+struct DeskPulse: Decodable {
+    let version, due: Int
+}
+
 struct DeskCard: Decodable {
     let title, body: String
     let actions: [DeskAction]
