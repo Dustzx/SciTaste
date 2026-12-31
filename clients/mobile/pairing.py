@@ -68,6 +68,12 @@ class Ticket:
                 self.expiry = time.monotonic() + 180
             return self.prefix + self.nonce
 
+    def renew(self):
+        with self.guard:
+            if self.used:
+                self.used = False
+                self.expiry = 0
+
     def consume(self, auth):
         with self.guard:
             if self.used or time.monotonic() >= self.expiry:
@@ -116,6 +122,19 @@ class Desktop(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_POST(self):
+        if (
+            self.headers.get("Host") != self.server.host
+            or self.path != self.server.path
+            or self.headers.get("Origin") != "http://" + self.server.host
+        ):
+            self.send_error(403)
+            return
+        self.server.ticket.renew()
+        self.send_response(303)
+        self.send_header("Location", self.server.path)
+        self.end_headers()
+
     def do_GET(self):
         if self.headers.get("Host") != self.server.host or self.path != self.server.path:
             self.send_error(404)
@@ -133,7 +152,7 @@ class Desktop(BaseHTTPRequestHandler):
             )
             content += "<p>打开 SciTaste Open，轻点「扫码连接电脑」。</p><small>仅限本人扫码 · 三分钟内有效 · 过期后刷新此页</small>"
         else:
-            content = "<h2>配对码已使用</h2><p>请回到手机查看连接结果。此页可以关闭。</p>"
+            content = "<h2>配对码已使用</h2><p>新设备能查看当前工作站的近期文字并使用已启用的助手。仅限本人。</p><form method=post><button>为另一台设备生成一次性二维码</button></form>"
         body = (
             '<!doctype html><meta charset="utf-8"><title>SciTaste Open</title>'
             "<style>body{margin:6vh auto;text-align:center;color:#342348;background:#f6f4fc;font:18px system-ui}"
@@ -146,7 +165,7 @@ class Desktop(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'",
+            "default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'",
         )
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -163,7 +182,11 @@ def start(stack, server):
     stack.callback(server.shutdown)
 
 
-def serve(agents, port, handler, addresses=None, advertise=None, launch=True):
+def serve(agents, port, handler, addresses=None, advertise=None, launch=True, transcripts=None):
+    if transcripts is None:
+        from server import conversations
+
+        transcripts = conversations(agents)
     addresses = discover() if addresses is None else addresses
     with ExitStack() as stack:
         sockets = []
@@ -194,7 +217,12 @@ def serve(agents, port, handler, addresses=None, advertise=None, launch=True):
             loop.close()
 
         stack.callback(stop)
+        browser = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        browser.auth, browser.agents, browser.locks, browser.loop = token, agents, locks, loop
+        browser.transcripts = transcripts
+        start(stack, browser)
         for s in sockets:
+            s.transcripts = transcripts
             s.auth, s.ticket, s.agents, s.locks, s.loop = token, ticket, agents, locks, loop
             s.socket = ctx.wrap_socket(s.socket, server_side=True, do_handshake_on_connect=False)
             start(stack, s)
@@ -205,6 +233,13 @@ def serve(agents, port, handler, addresses=None, advertise=None, launch=True):
         start(stack, viewer)
         url = "http://" + viewer.host + viewer.path
         print("在这台电脑打开配对页", url, flush=True)
+        print(
+            "本机对话",
+            "http://127.0.0.1:" + str(browser.server_port),
+            "连接码",
+            token[7:].decode(),
+            flush=True,
+        )
         if launch:
             webbrowser.open(url)
         try:

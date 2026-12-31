@@ -15,6 +15,58 @@ public final class Connect extends Activity {
     Button action,choose,forget;
     Link link;
     String agent;
+    boolean reading,active;
+    final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
+    final Runnable poll=new Runnable(){
+        public void run(){if(active){sync();timer.postDelayed(this,3000);}}
+    };
+    protected void onResume(){super.onResume();active=true;poll.run();}
+    protected void onPause(){active=false;timer.removeCallbacks(poll);super.onPause();}
+    void sync(){
+        if(link==null||reading||!action.isEnabled()||!hasWindowFocus())return;
+        final Link current=link;
+        final Conversation chat=thread();
+        final String key=slot();
+        final long seen=chat.version;
+        reading=true;
+        new Thread(()->{
+            JSONObject response=null;
+            try{
+                response=new JSONObject(current.call("/history",new JSONObject().put("slot",key).put("version",seen)));
+            }catch(Exception ignored){}
+            final JSONObject data=response;
+            runOnUiThread(()->{
+                reading=false;
+                if(!active||isDestroyed()||link!=current||thread()!=chat||!action.isEnabled()
+                   ||!hasWindowFocus()||chat.version!=seen)return;
+                if(data==null){status.setText("同步失败，请检查网络并更新工作站");return;}
+                if(data.optBoolean("busy")){status.setText("另一端正在处理…");return;}
+                if(data.has("turns"))apply(data);
+            });
+        }).start();
+    }
+    void apply(JSONObject data){
+        Conversation chat=thread();
+        JSONArray rows=data.optJSONArray("turns");
+        if(rows==null||data.optLong("version",-1)<chat.version)return;
+        chat.version=data.optLong("version");
+        chat.pairs.clear();
+        String remote=data.optString("receiver");
+        chat.scoped=slot().equals("shared")||!remote.isEmpty();
+        if(!slot().equals("shared"))chat.receiver=remote.isEmpty()?slot():remote;
+        list.removeAllViews();
+        for(int i=0;i<rows.length();i++){
+            JSONArray row=rows.optJSONArray(i);
+            String question=row.optString(0),answer=row.optString(1),author=name(row.optString(2));
+            message(question,true);
+            list.addView(label(author,14,PURPLE));
+            message(answer,false);
+            chat.complete(question,author,answer);
+        }
+        refreshPlatform();
+        if(rows.length()==0)list.addView(label("暂无消息，发送后将同步到本人已配对设备",15,INK));
+        if(data.optBoolean("persistent"))status.append(" · 工作站本地保存");
+    }
     final Map<String,Conversation> conversations=new HashMap<>();
     String model="",effort="";
     Button settings;
@@ -266,7 +318,27 @@ public final class Connect extends Activity {
             labels.add(id.startsWith("shared-")?"共享对话":name(id)+" 会话");
         }
         new AlertDialog.Builder(this).setTitle("切换会话")
-            .setItems(labels.toArray(new String[0]),(d,i)->openSlot(ids.get(i))).show();
+            .setItems(labels.toArray(new String[0]),(d,i)->openSlot(ids.get(i)))
+            .setNeutralButton("清空当前对话",(d,i)->confirmReset()).show();
+    }
+    void confirmReset(){
+        final long seen=thread().version;
+        final String key=slot();
+        final Link current=link;
+        if(seen<0){status.setText("请等待同步");return;}
+        new AlertDialog.Builder(this).setTitle("清空所有已连接设备的当前对话？")
+          .setNegativeButton("取消",null).setPositiveButton("清空",(dialog,index)->{
+            busy(true);
+            new Thread(()->{
+                try{
+                    JSONObject data=new JSONObject(current.call("/reset",new JSONObject()
+                        .put("slot",key).put("agent",key).put("version",seen)));
+                    runOnUiThread(()->{if(!isDestroyed()&&link==current){busy(false);apply(data);}});
+                }catch(Exception e){
+                    runOnUiThread(()->{if(!isDestroyed()&&link==current){busy(false);status.setText("未确认清空，请同步后核对");}});
+                }
+            }).start();
+          }).show();
     }
     void openSlot(String next){
         drafts.put(slot(),input.getText().toString());
@@ -333,11 +405,11 @@ public final class Connect extends Activity {
             list.addView(label(agent.equals("demo")?
                 (agents.length()>1?"先发一条消息检查连接。点上方的「本地演示」可切换到已配置的助手。":
                 "发送后工作站会原样回复。要使用真实助手，请在电脑上启用 Codex 或 ACP，再重新配对。"):
-                shared()?"仅保留本次打开的共享文字。切换两个共享助手可继续对话。":
-                "手机只显示本次打开后的消息。重新连接时，工作站可能保留前文。",15,0xff665778));
+                shared()?"同步工作站近期文字。切换两个共享助手可继续对话。":
+                "正在读取工作站近期记录。",15,0xff665778));
         }
         input.setText(drafts.getOrDefault(slot(),""));
-        bottom();
+        bottom();scroll.post(this::sync);
     }
     void bottom(){scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));}
     void message(String text,boolean mine){
@@ -350,6 +422,7 @@ public final class Connect extends Activity {
     void send(){
         String text=input.getText().toString().trim();if(text.isEmpty())return;
         if(text.length()>8000){status.setText("请缩短到 8000 字以内");return;}
+        if(thread().version<0){sync();status.setText("请等待同步后发送");return;}
         if(!shared()){submit(text,text);return;}
         int maximum=Math.min(12,thread().pairs.size());
         if(maximum==0){preview(text,0);return;}
@@ -378,28 +451,24 @@ public final class Connect extends Activity {
         final boolean sharing=shared();
         final String destination=target();
         final Link current=link;
-        if(list.getChildCount()==2&&"intro".equals(list.getChildAt(0).getTag()))list.removeAllViews();
-        message(text,true);input.setText("");busy(true);status.setText("正在等待回复…");
+        final String key=slot();
+        final long version=thread().version;
+        input.setText("");input.setEnabled(false);busy(true);status.setText("正在等待回复…");
         new Thread(()->{
             try{
-                JSONObject request=new JSONObject().put("agent",destination).put("text",body);
+                JSONObject request=new JSONObject().put("agent",destination).put("text",body).put("slot",key).put("version",version);
                 if("codex".equals(destination)&&!model.isEmpty())request.put("model",model).put("effort",effort);
-                if(sharing)request.put("consent",destination);
-                String reply=new JSONObject(current.call(sharing?"/shared":"/ask",request)).getString("text");
+                if(sharing)request.put("consent",destination).put("question",text);
+                JSONObject reply=new JSONObject(current.call(sharing?"/shared":"/ask",request));
                 runOnUiThread(()->{
                     if(isDestroyed()||link!=current)return;
-                    busy(false);refreshPlatform();
-                    if(Conversation.provider(destination)){
-                        list.addView(label(name(destination),14,PURPLE));
-                        thread().complete(text,name(destination),reply);
-                    }
-                    message(reply,false);
+                    input.setEnabled(true);busy(false);apply(reply);
                 });
             }catch(Exception e){
                 runOnUiThread(()->{
                     if(isDestroyed()||link!=current)return;
                     if(input.getText().length()==0)input.setText(text);
-                    busy(false);status.setText("未确认回复，请核对工作站。未自动重发。");
+                    input.setEnabled(true);busy(false);status.setText("未确认回复，请核对工作站。未自动重发。");
                     list.addView(label("本轮未完成，不带入后续对话",14,PURPLE));
                 });
             }

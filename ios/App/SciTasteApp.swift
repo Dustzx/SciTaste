@@ -157,6 +157,7 @@ struct Chat: View {
                 }.onChange(of: thread.turns.last?.id) { if let id = $0 { proxy.scrollTo(id, anchor: .bottom) } }
             }
             if busy { ProgressView("正在处理…") }
+            Text(thread.persistent ? "近期文字保存在工作站 · 重启后模型上下文不保留" : "近期文字仅在工作站运行期间保留").font(.caption)
             Text(status).font(.footnote).foregroundColor(.secondary)
             composer.disabled(busy)
         }.padding(.horizontal).navigationBarTitleDisplayMode(.inline)
@@ -164,6 +165,12 @@ struct Chat: View {
             origin = agents.first ?? ""
             if !Client.saved { status = "未能保存配对，退出后需要重新扫码" }
         } }
+        .task(id: origin) {
+            while !Task.isCancelled && !origin.isEmpty {
+                await synchronize()
+                do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button("共创榜") { board = true }.disabled(busy)
@@ -172,15 +179,18 @@ struct Chat: View {
                 Button("断开") { disconnect = true }.disabled(busy)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("新对话") { reset = true }.disabled(busy)
+                Button("新对话") { reset = true }.disabled(busy || thread.version < 0)
             }
         }
-        .alert("清空当前记录并结束原会话？", isPresented: $reset) {
+        .alert("清空所有连接设备的当前对话？", isPresented: $reset) {
             Button("取消", role: .cancel) {}
             Button("确认", role: .destructive) {
                 perform {
-                    _ = try await client.post("reset", ["agent":origin])
-                    thread = ThreadState()
+                    let result = try await client.post("reset", ["agent":origin,"slot":origin,"version":String(thread.version)])
+                    try apply(result)
+                    thread.draft = ""
+                    thread.model = ""
+                    thread.effort = ""
                     picture = ""
                 }
             }
@@ -209,11 +219,14 @@ struct Chat: View {
                 ForEach(agents, id: \.self) { name in
                     Button(labels[name] ?? name) {
                         let providers = ["codex","qwen"]
-                        if !thread.turns.isEmpty && providers.contains(origin) && providers.contains(name) && target != name {
+                        if (origin == "shared" || (!thread.turns.isEmpty && providers.contains(origin))) && providers.contains(name) && target != name {
                             thread.receiver = name
                             status = "发送前请确认带入的文字历史"
                         } else if target != name { select(name) }
                     }
+                }
+                if agents.contains("codex") && agents.contains("qwen") {
+                    Button("共享对话") { select("shared") }
                 }
                 Section("返回原会话") {
                     ForEach(agents, id: \.self) { name in
@@ -269,14 +282,34 @@ struct Chat: View {
             Button("发送") {
                 if shared { rounds = min(6,thread.turns.count); preview = true }
                 else { send(thread.draft) }
-            }.disabled(thread.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thread.draft.count > 8000)
+            }.disabled(thread.version < 0 || thread.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thread.draft.count > 8000)
         }.padding(.bottom)
     }
+    func apply(_ result: Response) throws {
+        guard let version = result.version, let rows = result.turns else { throw Failure("请更新工作站") }
+        let destination = origin == "shared" ? (thread.receiver.isEmpty ? "codex" : thread.receiver) : (result.receiver ?? "")
+        try thread.update(version, rows, destination, result.persistent ?? false)
+    }
+    @MainActor func synchronize() async {
+        guard !busy, !preview, !reset, !board, picture.isEmpty else { return }
+        let key = origin, seen = thread.version
+        do {
+            let result = try await client.post("history", ["slot":key,"version":String(seen)], timeout: 8)
+            guard !Task.isCancelled, !busy, !preview, !reset, picture.isEmpty,
+                  origin == key, thread.version == seen, result.busy != true else { return }
+            if result.turns != nil {
+                try apply(result)
+                status = seen < 0 ? "" : "已同步其他设备的记录，请核对后发送"
+            }
+        } catch {
+            if !Task.isCancelled && !busy && origin == key { status = "同步失败，请检查连接和工作站版本" }
+        }
+    }
     func select(_ name: String) {
-        thread.receiver = ""
         slots[origin] = thread
         origin = name
         thread = slots[name] ?? ThreadState()
+        if name == "shared" && thread.receiver.isEmpty { thread.receiver = "codex" }
         status = ""
     }
     func perform(_ work: @escaping @MainActor () async throws -> Void) {
@@ -292,8 +325,8 @@ struct Chat: View {
     func send(_ body: String) {
         let original = thread.draft
         perform {
-            var data = ["agent":target, "text":body]
-            if shared { data["consent"] = target }
+            var data = ["agent":target, "text":body, "slot":origin, "version":String(thread.version)]
+            if shared { data["consent"] = target; data["question"] = original }
             if target == "codex" {
                 data["model"] = thread.model
                 data["effort"] = thread.effort
@@ -309,8 +342,7 @@ struct Chat: View {
             }
             defer { progress.cancel(); status = "" }
             let result = try await client.post(shared ? "shared" : "ask", data)
-            guard let reply = result.text else { throw Failure("未收到完整回复") }
-            thread.turns.append(Turn(prompt: original, reply: reply, agent: target))
+            try apply(result)
             thread.draft = ""
             picture = ""
         }

@@ -83,6 +83,8 @@ class Mobile(unittest.TestCase):
         return res.status, json.loads(res.read())
 
     def test_history(self):
+        self.assertEqual(self.post("/ask", slot="acp", name="acp", version="0")[0], 200)
+        self.assertEqual(self.post("/reset", slot="acp", name="acp", version="1")[0], 200)
         self.assertEqual(self.post("/history", token="wrong", slot="demo")[0], 401)
         self.assertEqual(self.post("/history", slot="other")[0], 400)
         self.assertEqual(self.post("/history", slot="demo")[1]["turns"], [])
@@ -153,3 +155,82 @@ class Mobile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Durable(unittest.TestCase):
+    def test_restore_isolation_and_clear(self):
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from server import Archive, Transcript
+
+        with tempfile.TemporaryDirectory() as home, patch.object(
+            Path, "home", return_value=Path(home)
+        ):
+            root = Path(home)
+            with self.assertRaises(ValueError):
+                Archive("../bad", root)
+            store = Archive("personal", root)
+            log = Transcript("codex", store)
+            log.append("question", "answer", "qwen", True)
+            with self.assertRaises(sqlite3.OperationalError):
+                Archive("personal", root)
+            with patch.object(
+                store, "save", side_effect=sqlite3.OperationalError("full")
+            ), self.assertRaises(sqlite3.OperationalError):
+                log.clear()
+            self.assertEqual(log.version, 1)
+            store.close()
+            for profile, workspace in [("other", root), ("personal", root / "project")]:
+                other = Archive(profile, workspace)
+                self.assertEqual(Transcript("codex", other).turns, [])
+                other.close()
+            store = Archive("personal", root)
+            resumed = Transcript("codex", store)
+            self.assertEqual(resumed.snapshot(), log.snapshot())
+            self.assertEqual(Transcript("qwen", store).turns, [])
+            resumed.clear()
+            store.close()
+            store = Archive("personal", root)
+            cleared = Transcript("codex", store)
+            self.assertEqual((cleared.version, cleared.turns, cleared.receiver), (2, [], ""))
+            store.close()
+
+    def test_presence_only_reports_node_and_reuses_registration(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from server import Archive, announce
+
+        origin = "https://example.org"
+        sent = []
+
+        def call(url, op, data, key=None):
+            self.assertEqual(url, origin)
+            sent.append((op, data, key))
+            if op == "redeem":
+                return {"node": "personal", "key": "proof"}
+            if len(sent) == 3:
+                raise HTTPError(url, 403, "removed", {}, None)
+
+        with tempfile.TemporaryDirectory() as home, patch.object(
+            Path, "home", return_value=Path(home)
+        ), patch("server.threading.Thread") as task, patch(
+            "server.time.sleep", side_effect=StopIteration
+        ):
+            store = Archive("personal", None)
+            self.addCleanup(store.close)
+            store.save("codex", {"private": "local"})
+            announce(origin, store, call, lambda _: "invitation")
+            with self.assertRaises(StopIteration):
+                task.call_args.kwargs["target"]()
+            announce(origin, store, call, lambda _: self.fail("duplicate registration"))
+            task.call_args.kwargs["target"]()
+            self.assertIsNone(store.read("presence:" + origin))
+            self.assertEqual(
+                sent,
+                [("redeem", {"invite": "invitation"}, None)]
+                + [("heartbeat", {"node": "personal", "protocol": "1"}, "proof")] * 2,
+            )

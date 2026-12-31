@@ -94,7 +94,11 @@ function showNodes(nodes){
   const box=$('nodes');box.replaceChildren();
   if(!me){box.append(empty('登录后查看你的设备','也可以先逛研究岛、下载技能或浏览服务通知。',action('浏览公开技能',()=>show('skills'))));return}
   if(!nodes.length)box.append(empty('还没有登记设备','可以先登记当前浏览器，也可以为个人工作站生成连接码。'));
-  for(const n of nodes){
+  const online=nodes.filter(n=>n.kind==='station'&&n.online);
+  if(online.length){
+    box.append(el('p','已发现 '+online.length+' 台本人在线工作站。已启用扫码的工作站可在电脑配对页为每台手机生成独立二维码。'));
+  }
+  for(const n of [...online,...nodes.filter(n=>!online.includes(n))]){
     const row=el('div','','row'),main=el('div','');
     main.append(el('h3',n.label),el('small',(n.kind==='browser'?'浏览器':'工作站')+' · 最近在线 '+new Date(n.seen*1000).toLocaleString()));
     row.append(main,el('span',n.online?'在线':'离线',n.online?'tag online':'tag'),action('移除',()=>{
@@ -149,6 +153,9 @@ function add(station=false){
       hint('需要查看历史和对话时，在 Linux 工作站解压目录运行第一条命令。保持此窗口打开，按提示输入下方连接码。');
       const launch=input('Linux · 连接工作台并逐次确认', 'text', 256);
       launch.value='python3 start.py --station --origin '+location.origin;launch.readOnly=true;
+      hint('手机和电脑同步近期文字可改用新版配对程序。在程序所在目录执行下方命令，仅向服务中心报告在线状态。重启请复用同一名称。');
+      const paired=input('扫码工作站 · 本机保存文字','text',256);
+      paired.value='python3 SciTaste-Station.pyz --history personal --hub-origin '+location.origin;paired.readOnly=true;
       hint('以下两条只登记在线状态，不能用于对话。Windows 和 macOS 请使用完整源码。');
       for(const [os,script] of [['Windows · PowerShell','.\\workspace\\scripts\\station_link.ps1'],['Linux / macOS','python3 workspace/scripts/station_link.py']]){
         const cmd=input(os);cmd.value=script+' '+location.origin;cmd.readOnly=true;

@@ -21,6 +21,9 @@ class Pairing(unittest.TestCase):
         with concurrent.futures.ThreadPoolExecutor(8) as pool:
             self.assertEqual(sum(pool.map(ticket.consume, [auth] * 10)), 1)
         self.assertIsNone(ticket.issue())
+        ticket.renew()
+        self.assertNotEqual(ticket.issue(), "prefix:" + nonce)
+        self.assertFalse(ticket.consume(auth))
 
     def test_expiration(self):
         t = Ticket("")

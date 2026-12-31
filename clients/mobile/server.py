@@ -6,6 +6,11 @@ import base64
 import json
 import secrets
 import threading
+import time
+import sqlite3
+import re
+import sys
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from agents import Agent, ProtocolError
@@ -36,11 +41,106 @@ ASSETS = {
 }
 
 
-class Transcript:
-    """A bounded, in-memory view of completed turns in one browser conversation."""
+class Archive:
+    """Private local archive. Hold the profile exclusively for the station lifetime."""
 
-    def __init__(self):
+    def __init__(self, profile, workspace):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", profile):
+            raise ValueError("记录名称请使用 1–48 位英文字母、数字、下划线或短横线")
+        root = Path.home() / ".scitaste-history"
+        root.mkdir(mode=0o700, exist_ok=True)
+        if root.is_symlink() or (sys.platform != "win32" and root.stat().st_mode & 0o077):
+            raise ValueError("请检查本地记录目录的私有权限")
+        scope = str(workspace.resolve()) if workspace else "demo"
+        db = root / (hashlib.sha256((profile + "\0" + scope).encode()).hexdigest() + ".sqlite")
+        if db.is_symlink():
+            raise ValueError("记录文件不能是链接")
+        self.guard = threading.Lock()
+        self.connection = sqlite3.connect(db, timeout=0, check_same_thread=False)
+        try:
+            with self.connection as c:
+                c.execute("PRAGMA locking_mode=EXCLUSIVE")
+                c.execute("PRAGMA secure_delete=ON")
+                c.execute("BEGIN EXCLUSIVE")
+                c.execute(
+                    "CREATE TABLE IF NOT EXISTS history(slot TEXT PRIMARY KEY, data TEXT NOT NULL)"
+                )
+        except Exception:
+            self.close()
+            raise
+
+    def close(self):
+        self.connection.close()
+
+    def read(self, slot):
+        with self.guard:
+            row = self.connection.execute(
+                "SELECT data FROM history WHERE slot=?", (slot,)
+            ).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save(self, slot, snapshot):
+        with self.guard, self.connection as c:
+            c.execute("INSERT OR REPLACE INTO history VALUES(?,?)", (slot, json.dumps(snapshot)))
+
+
+def announce(origin, archive, call, prompt):
+    """Publish only presence. A hub session never grants access to chat."""
+    from urllib.error import HTTPError
+
+    slot = "presence:" + origin
+    device = archive.read(slot)
+    if not device:
+        ticket = prompt("输入本人服务中心的工作站登记码 ").strip()
+        data = call(origin, "redeem", {"invite": ticket})
+        device = {"node": data["node"], "key": data["key"]}
+        archive.save(slot, device)
+
+    def pulse():
+        try:
+            call(origin, "heartbeat", {"node": device["node"], "protocol": "1"}, device["key"])
+        except HTTPError as exc:
+            if exc.code in (401, 403):
+                archive.save(slot, None)
+                print("服务中心登记已撤销。下次启动可重新登记。本机配对未变。", flush=True)
+                return False
+            raise
+        return True
+
+    def watch():
+        while True:
+            try:
+                if not pulse():
+                    return
+            except (OSError, ValueError):
+                print("在线状态暂时无法更新，将重试。", flush=True)
+
+            time.sleep(30)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
+def conversations(agents, archive=None):
+    slots = list(agents)
+    if {"codex", "qwen"}.issubset(agents):
+        slots.append("shared")
+    return {slot: Transcript(slot, archive) for slot in slots}
+
+
+class Transcript:
+    """Bounded completed turns shared by all authorized personal devices."""
+
+    def __init__(self, slot="", archive=None):
+        self.archive, self.slot = archive, slot
         self.lock = threading.Lock()
+        self.restore()
+
+    def restore(self):
+        saved = self.archive.read(self.slot) if self.archive else None
+        if saved:
+            self.version, self.turns = saved["version"], saved["turns"]
+            self.receiver, self.trimmed = saved["receiver"], saved["trimmed"]
+            return
         self.version = 0
         self.turns = []
         self.receiver = ""
@@ -49,8 +149,22 @@ class Transcript:
     def snapshot(self, known=None):
         result = {"version": self.version}
         if known != self.version:
-            result.update(turns=self.turns.copy(), receiver=self.receiver, trimmed=self.trimmed)
+            result.update(
+                persistent=self.archive is not None,
+                turns=self.turns.copy(),
+                receiver=self.receiver,
+                trimmed=self.trimmed,
+            )
         return result
+
+    def commit(self):
+        self.version += 1
+        if self.archive:
+            try:
+                self.archive.save(self.slot, self.snapshot())
+            except sqlite3.Error:
+                self.restore()
+                raise
 
     def append(self, question, answer, author, shared):
         self.receiver = author if shared else ""
@@ -61,13 +175,13 @@ class Transcript:
         while len(self.turns) > 50 or sum(len(q) + len(a) for q, a, _ in self.turns) > 250000:
             self.turns.pop(0)
             self.trimmed = True
-        self.version += 1
+        self.commit()
 
     def clear(self):
-        self.version += 1
         self.turns.clear()
         self.receiver = ""
         self.trimmed = False
+        self.commit()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def reply(self, code, body, mime="application/json"):
         if not isinstance(body, bytes):
-            body = json.dumps(body).encode()
+            body = json.dumps(body, ensure_ascii=False).encode("utf-8", "backslashreplace")
         self.send_response(code)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -95,9 +209,22 @@ class Handler(BaseHTTPRequestHandler):
         if hasattr(self.server, "ticket") or self.path not in ASSETS:
             return self.reply(404, {})
         name, mime = ASSETS[self.path]
-        self.reply(200, (WEB / name).read_bytes(), mime)
+        if Path(__file__).is_file():
+            body = (WEB / name).read_bytes()
+        else:
+            from zipfile import ZipFile
+
+            with ZipFile(sys.argv[0]) as package:
+                body = package.read("web/" + name)
+        self.reply(200, body, mime)
 
     def do_POST(self):
+        try:
+            self.handle_post()
+        except sqlite3.Error:
+            self.reply(503, {"error": "工作站保存失败，请检查磁盘并核对结果，勿自动重发"})
+
+    def handle_post(self):
         s = self.server
         auth = self.headers.get("Authorization", "").encode()
         if self.path == "/probe" and hasattr(s, "ticket"):
@@ -139,6 +266,8 @@ class Handler(BaseHTTPRequestHandler):
                 slot = data["slot"]
                 log = s.transcripts[slot]
                 version = data.get("version")
+                if isinstance(version, str) and re.fullmatch("[0-9]{1,16}", version):
+                    version = int(version)
                 if self.path == "/history":
                     if not log.lock.acquire(False):
                         return self.reply(200, {"busy": True})
@@ -261,14 +390,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(409, {"error": "另一端已更新或正在回复，请同步后核对。"})
 
 
-def create(port, agents, bind="127.0.0.1"):
+def create(port, agents, bind="127.0.0.1", archive=None):
+    logs = conversations(agents, archive)
     server = ThreadingHTTPServer((bind, port), Handler)
     server.agents = agents
     server.auth = ("Bearer " + secrets.token_urlsafe(24)).encode()
     server.locks = {name: threading.Lock() for name in agents}
-    server.transcripts = {name: Transcript() for name in agents}
-    if {"codex", "qwen"}.issubset(agents):
-        server.transcripts["shared"] = Transcript()
+    server.transcripts = logs
     server.loop = asyncio.new_event_loop()
     server.worker = threading.Thread(target=server.loop.run_forever, daemon=True)
     server.worker.start()
@@ -301,7 +429,13 @@ if __name__ == "__main__":
         action="store_true",
         help="show a one-use QR and listen on available private IPv4 and IPv6 interfaces",
     )
+    parser.add_argument(
+        "--history", metavar="PROFILE", help="Save recent text locally under a private profile"
+    )
+    parser.add_argument("--hub-origin", help="Register this paired station in your hub account")
     args = parser.parse_args()
+    if args.hub_origin and not (args.history and args.pair):
+        parser.error("--hub-origin requires --pair and --history")
     if args.pair and (args.android or args.bind != "127.0.0.1"):
         parser.error("--pair automatically selects interfaces")
     if args.bind != "127.0.0.1":
@@ -324,7 +458,6 @@ if __name__ == "__main__":
     if args.codex:
         agents["codex"] = Agent("codex", ["codex", "app-server"], args.workspace)
     if args.workbench_qwen:
-        import sys
         from qwen import StationQwen
 
         clients = Path(__file__).resolve().parent.parent
@@ -352,12 +485,36 @@ if __name__ == "__main__":
         ):
             parser.error("Expected a nonempty array of strings")
         agents["acp"] = Agent("acp", args.acp, args.workspace)
+    archive = None
+    if args.history is not None:
+        import atexit
+
+        try:
+            archive = Archive(args.history, args.workspace)
+        except (OSError, sqlite3.Error, ValueError):
+            parser.error("无法打开个人记录。请检查名称、目录权限或该记录是否已在使用。")
+        atexit.register(archive.close)
+        print("已启用本机文字存储。所有配对设备均可查看，重启后请重新连接。", flush=True)
     if args.pair:
         from pairing import serve
 
-        serve(agents, args.port, Handler)
+        if args.hub_origin:
+            import getpass
+
+            if Path(__file__).is_file():
+                sys.path.insert(
+                    0, str(Path(__file__).resolve().parents[2] / "workspace" / "scripts")
+                )
+            from station_link import call
+
+            try:
+                announce(args.hub_origin, archive, call, getpass.getpass)
+            except (OSError, ValueError, KeyError, sqlite3.Error):
+                parser.error("登记失败。请检查服务中心地址及两分钟登记码。")
+
+        serve(agents, args.port, Handler, transcripts=conversations(agents, archive))
         raise SystemExit
-    with create(args.port, agents, args.bind) as server:
+    with create(args.port, agents, args.bind, archive) as server:
         if args.android:
             from android_pair import enable_tls
 
