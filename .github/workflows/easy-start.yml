@@ -1,0 +1,49 @@
+name: SciTaste Quick Start
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'clients/mobile/**'
+      - '.github/workflows/easy-start.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'clients/mobile/**'
+      - '.github/workflows/easy-start.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, platform: Windows-x64 }
+          - { os: macos-15, platform: macOS-arm64 }
+          - { os: ubuntu-22.04, platform: Linux-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: clients/mobile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-quick.txt
+      - run: python -m unittest quick_checks
+      - run: python build_quick.py
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/SciTaste.app SciTaste-macOS-arm64.zip
+      - if: runner.os == 'Linux'
+        run: tar -czf SciTaste-Linux-x64.tar.gz -C dist SciTaste
+      - if: runner.os == 'Windows'
+        run: Copy-Item dist/SciTaste.exe SciTaste-Windows-x64.exe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Quick-${{ matrix.platform }}
+          path: clients/mobile/SciTaste-${{ matrix.platform }}.*
+          if-no-files-found: error

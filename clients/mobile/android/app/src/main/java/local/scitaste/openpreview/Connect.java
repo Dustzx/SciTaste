@@ -123,7 +123,7 @@ public final class Connect extends Activity {
         welcome();
         boolean first=!getSharedPreferences("guide",0).getBoolean("qrSeen",false)
                 &&!getSharedPreferences("pair",0).contains("station");
-        if(first||(b!=null&&b.containsKey("guideStep")))showGuide(first,b==null?0:b.getInt("guideStep",0));
+        if(b!=null&&b.containsKey("guideStep"))showGuide(first,b==null?0:b.getInt("guideStep",0));
         try{String old=Link.vault(this,null);if(!old.isEmpty())connect(old,true);}
         catch(Exception e){status.setText("请重新配对");}
     }
@@ -182,10 +182,12 @@ public final class Connect extends Activity {
         body.addView(label("SciTaste   /   OPEN",19,PURPLE));
         ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.icon);
         body.addView(icon,dp(64),dp(85));
-        TextView title=label("连接你的工作站",27,INK);title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);body.addView(title);
-        body.addView(label("在电脑上打开 SciTaste 配对页，扫描页面上的二维码。连接方式会自动选择。",16,INK));
+        TextView title=label("今天想让 AI 做什么？",25,INK);title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);body.addView(title);
+        body.addView(label("只用手机也可以开始，无需注册 SciTaste。",16,INK));
+        body.addView(button("在手机上使用 AI",true,v->new DirectChat(this).choose()),-1,dp(54));
+        body.addView(label("使用电脑上的 Codex、群聊和 Skill？打开电脑端「账号与设备 → 连接手机」。",15,INK));
         body.addView(status);
-        action=button("扫码连接电脑",true);body.addView(action,-1,dp(54));
+        action=button("扫码连接电脑",false);body.addView(action,-1,dp(54));
         action.setOnClickListener(v->scan());
         gallery=button("从相册识别",false);body.addView(gallery,-1,dp(50));
         ((LinearLayout.LayoutParams)gallery.getLayoutParams()).topMargin=dp(12);
@@ -255,7 +257,7 @@ public final class Connect extends Activity {
             }
         }).start();
     }
-    String name(String id){if(id.startsWith("shared-"))return "共享 · "+name(id.substring(7));return "qwen".equals(id)?"Qwen Code": "codex".equals(id)?"Codex":"demo".equals(id)?"本地演示":"ACP 助手";}
+    String name(String id){if("dash".equals(id))return "千问 · 百炼";if(id.startsWith("shared-"))return "共享 · "+name(id.substring(7));return "qwen".equals(id)?"Qwen Code": "codex".equals(id)?"Codex":"demo".equals(id)?"本地演示":"ACP 助手";}
     Button button(String title,boolean primary,View.OnClickListener handler){
         Button b=button(title,primary);b.setOnClickListener(handler);return b;
     }
@@ -357,7 +359,7 @@ public final class Connect extends Activity {
     }
     void platforms(){
         ArrayList<String> rows=new ArrayList<>();
-        for(String id:new String[]{"codex","qwen"}){
+        for(String id:new String[]{"codex","qwen","dash"}){
             boolean enabled=false;
             for(int i=0;i<agents.length();i++)enabled|=id.equals(agents.optString(i));
             rows.add(name(id)+"  ·  "+(!enabled?"未启用，请在工作站配置后重新连接":

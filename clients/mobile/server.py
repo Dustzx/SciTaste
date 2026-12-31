@@ -201,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+            "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
         )
         self.end_headers()
         self.wfile.write(body)
@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
         if hasattr(self.server, "ticket") or self.path not in ASSETS:
             return self.reply(404, {})
         name, mime = ASSETS[self.path]
-        if Path(__file__).is_file():
+        if Path(__file__).is_file() or getattr(sys, "frozen", False):
             body = (WEB / name).read_bytes()
         else:
             from zipfile import ZipFile
@@ -404,9 +404,9 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(409, {"error": "另一端已更新或正在回复，请同步后核对。"})
 
 
-def create(port, agents, bind="127.0.0.1", archive=None):
+def create(port, agents, bind="127.0.0.1", archive=None, handler=Handler):
     logs = conversations(agents, archive)
-    server = ThreadingHTTPServer((bind, port), Handler)
+    server = ThreadingHTTPServer((bind, port), handler)
     server.agents = agents
     server.auth = ("Bearer " + secrets.token_urlsafe(24)).encode()
     server.locks = {name: threading.Lock() for name in agents}

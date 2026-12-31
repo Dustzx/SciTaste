@@ -45,3 +45,15 @@ textarea{flex:1;resize:none}.box button{font-size:23px;width:46px;height:46px;pa
 #cards section{background:white;padding:16px;border-radius:16px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #cards p{margin:6px 0}
 #cards button:first-of-type{background:#5932a3;color:white}
+#quick{width:min(94vw,470px);max-height:92dvh;border:0;border-radius:22px;padding:26px;color:inherit;background:#fff;box-shadow:0 16px 60px #29153a22}
+#quick::backdrop{background:#f6f5fa}
+#quick h1{font-size:26px}
+#quick button,#quick summary{display:block;width:100%;cursor:pointer;font-size:15px;border-radius:13px;padding:12px;text-align:center;font-weight:600;background:#f1edfa;color:#553591;margin:8px 0}
+#quick button[hidden]{display:none}
+#quick #useCodex,#quick form button,#quick #quickReturn{background:#5832a3;color:white}
+#quick .hint,#quick #quickStatus{font-size:13px;overflow-wrap:anywhere}
+#quick input{background:#f6f5fa}
+#quick #quickDemo,#quick #quickQuit{background:white;color:#665879;font-weight:400;margin:0}
+#quickQr{display:block;margin:auto;width:min(100%,295px)}
+#quickStatus{color:#6741aa}
+@media(max-width:490px){header:has(#quickMenu:not([hidden])) strong{display:none}header:has(#quickMenu:not([hidden])) button{padding:6px}header:has(#quickMenu:not([hidden])){gap:4px}}

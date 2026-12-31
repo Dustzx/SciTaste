@@ -1,5 +1,9 @@
 # SciTaste clients · Preview
 
+[Open 0.6.0](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.6.0) · 电脑打开 SciTaste，选择 ChatGPT 登录 Codex 或输入百炼北京地域 API Key。手机单独文字聊天可直接输入 OpenAI 或百炼北京地域 API Key，可能产生费用。要使用科研台，在电脑「账号与设备 → 连接手机」生成二维码，同一可信网络内扫码。退出程序会断开所有设备，清除内存对话。研究岛登录可跳过。
+
+## 旧版桌面与源码安装
+
 Windows 安装后在开始菜单打开「SciTaste 科研台」，便携版运行 ResearchDesk.cmd。Linux 解压后运行 `bash clients/research-desk.sh`。科研台使用浏览器与手机共享，和原有桌面对话独立。需 Python 3.10+、OpenSSL，打包前安装 clients/mobile/requirements.txt。
 
 [Download the preview](https://github.com/Dustzx/SciTaste/releases/tag/clients-0.5.1) · [中文安装说明](#安装与连接) · [Research workspace](../README.md)

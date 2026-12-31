@@ -1,6 +1,10 @@
 name: SciTaste iOS
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/scitaste-ios.yml'
   push:
     branches: [main]
     paths:

@@ -8,7 +8,35 @@
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
-<header><img src="/icon.png" alt="" width="36" height="36"><strong>SciTaste</strong><button id="deskOpen" hidden>科研台</button><button id="leave" hidden>断开</button></header>
+<header><img src="/icon.png" alt="" width="36" height="36"><strong>SciTaste</strong><button id="quickMenu" hidden>账号与设备</button><button id="deskOpen" hidden>科研台</button><button id="leave" hidden>断开</button></header>
+<dialog id="quick" aria-label="开始使用">
+  <small>SCITASTE &nbsp; / &nbsp; OPEN</small>
+  <h1>今天想让谁帮忙？</h1>
+  <p>直接使用自己的 AI 账号，无需注册 SciTaste。模型调用可能计费。本次聊天记录保留到退出程序。</p>
+  <button id="useCodex">用 ChatGPT 登录 Codex</button>
+  <p class="hint">首次使用自动下载并验证官方 Codex。登录由官方浏览器页面完成，后续复用本机授权。</p>
+  <details id="dashBox"><summary>千问 · 阿里云百炼</summary>
+    <form id="dashLogin"><label>北京地域 API Key<input id="dashKey" type="password" required autocomplete="off" placeholder="sk-…"></label>
+    <p class="hint">使用 qwen-plus，密钥只在本次进程中使用。最近 6 轮文字会随下一条消息发送给千问。</p>
+    <button>连接千问</button></form>
+  </details>
+  <a id="official" target="_blank" rel="noreferrer" hidden>没有跳转？打开官方登录页面</a>
+  <div id="activeAccounts"></div>
+  <button id="quickPhone" hidden>连接手机</button>
+  <div id="pairCode" hidden><img id="quickQr" alt="本人设备配对码"><p>手机和电脑连同一 Wi-Fi，在手机端扫码。三分钟内有效。已配对设备可使用本次启用的所有平台与社区身份。</p></div>
+  <details id="islandBox"><summary>SciTaste 研究岛账号（可选）</summary>
+    <form id="islandLogin">
+    <p class="hint">仅填写你信任的服务中心。登录后配对设备可使用此身份公开发帖。</p>
+    <input type="url" required id="islandUrl" aria-label="服务中心地址" placeholder="邀请中的服务中心地址">
+    <input required id="islandUser" autocomplete="username" aria-label="研究岛用户名" placeholder="研究岛用户名">
+    <input required type="password" id="islandPass" autocomplete="current-password" aria-label="研究岛密码" placeholder="研究岛密码">
+    <button>登录研究岛</button></form>
+  </details>
+  <p id="quickStatus" role="status"></p>
+  <button id="quickReturn" hidden>返回对话</button>
+  <button id="quickDemo">只体验本地回显</button>
+  <button id="quickQuit">退出程序</button>
+</dialog>
 <main id="pair">
 <small>SCITASTE &nbsp; / &nbsp; MOBILE</small>
 <h1>连接工作站</h1>

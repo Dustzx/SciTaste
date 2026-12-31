@@ -12,7 +12,13 @@ ROLES = {
     "figure": "你是绘图窗口。检查坐标、单位、误差和图注。",
 }
 NAMES = {"tavi": "Tavi", "experiment": "实验", "writing": "写作", "figure": "绘图"}
-PLATFORMS = {"demo": "本地演示", "codex": "Codex", "qwen": "Qwen Code", "acp": "ACP"}
+PLATFORMS = {
+    "dash": "千问 · 百炼",
+    "demo": "本地演示",
+    "codex": "Codex",
+    "qwen": "Qwen Code",
+    "acp": "ACP",
+}
 PAGES = {
     "tavi": "Tavi 科研助手",
     "group": "多窗口群聊",
@@ -176,9 +182,11 @@ class Desk:
         finally:
             self.lock.release()
 
-    @staticmethod
-    def target(s, role):
-        return s["targets"].get(role, "demo")
+    quick = False
+    default = "demo"
+
+    def target(self, s, role):
+        return s["targets"].get(role, self.default)
 
     def change(self, server, s, page, op, text):
         homes = getattr(server.agents.get("codex"), "profiles", {})
@@ -365,7 +373,9 @@ class Desk:
             else:
                 card(
                     "尚未连接研究岛",
-                    "请在电脑启动工作站时使用 --community-origin 加上服务中心地址。",
+                    "请在电脑「账号与设备」登录研究岛。"
+                    if self.quick
+                    else "请在电脑启动工作站时使用 --community-origin 加上服务中心地址。",
                 )
         elif page == "providers":
             card("窗口设置", "仅作用于科研工作台。普通对话保留原设置。未启用的平台需在电脑上配置。")
@@ -394,11 +404,14 @@ class Desk:
                         else []
                     ),
                 )
-            for name in ("codex", "qwen"):
+            for name in ("codex", "dash" if self.quick else "qwen"):
                 if name not in server.agents:
                     card(
                         PLATFORMS[name] + " 未启用",
-                        "请在工作站启动时配置 " + ("--codex" if name == "codex" else "--qwen ROOT"),
+                        "请在电脑「账号与设备」添加平台。"
+                        if self.quick
+                        else "请在工作站启动时配置 "
+                        + ("--codex" if name == "codex" else "--qwen ROOT"),
                     )
         elif page == "skills":
             card(
